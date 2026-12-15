@@ -17,10 +17,8 @@ elles se lancent en un toucher : pas de compte, pas de publicité, pas de serveu
   <img src="docs/screenshots/reglages.png" alt="Réglages" width="240">
 </p>
 
-*Captures réelles des écrans de l'application, rendues sur ordinateur par les
-tests (voir [Régénérer les captures](#régénérer-les-captures)) ; elles montrent
-des stations d'exemple. Le thème clair est aussi disponible
-([capture](docs/screenshots/liste-clair.png)).*
+*Captures réelles des écrans de l'application, avec des stations d'exemple. Le
+thème clair est aussi disponible ([capture](docs/screenshots/liste-clair.png)).*
 
 ## Fonctionnalités
 
@@ -85,37 +83,6 @@ sinon, indiquer le chemin du SDK via la variable `ANDROID_HOME` ou un fichier
 
 L'APK est produit dans `app/build/outputs/apk/debug/app-debug.apk`. Pile
 technique : Kotlin 2.5, Jetpack Compose, AndroidX Media3, Coil ; minSdk 26.
-
-### Régénérer les captures
-
-Les captures de `docs/screenshots/` sont produites par `ScreenshotsTest`
-(Robolectric, sans émulateur), désactivé par défaut :
-
-```sh
-SCREENSHOTS_DIR=$PWD/docs/screenshots ./gradlew testDebugUnitTest --tests '*ScreenshotsTest'
-```
-
-## Publier une version
-
-Un tag `X.Y.Z` poussé sur le dépôt déclenche `.github/workflows/release.yml` :
-il compile l'APK **signé**, vérifie que le tag correspond à `versionName`,
-et crée la Release GitHub (APK + `SHA256SUMS.txt`) avec les notes tirées de la
-section correspondante de `changelog.md`.
-
-Mise en place unique de la signature :
-
-```sh
-keytool -genkeypair -v -keystore autowebradio-release.jks -alias autowebradio \
-  -keyalg RSA -keysize 4096 -validity 10000
-base64 -w0 autowebradio-release.jks   # valeur du premier secret
-```
-
-Dans *Settings → Secrets and variables → Actions* du dépôt, créer :
-`AUTOWEBRADIO_KEYSTORE_BASE64` (sortie de `base64`), `AUTOWEBRADIO_KEYSTORE_PASSWORD`,
-`AUTOWEBRADIO_KEY_ALIAS` (`autowebradio`) et `AUTOWEBRADIO_KEY_PASSWORD`.
-**Conservez le fichier `.jks` et ses mots de passe en lieu sûr** : sans eux, les
-versions suivantes ne pourront plus s'installer par-dessus celles déjà
-installées. Ne les ajoutez jamais au dépôt.
 
 ## Organisation du dépôt
 
