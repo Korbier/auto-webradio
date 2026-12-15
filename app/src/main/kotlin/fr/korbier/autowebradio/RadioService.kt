@@ -74,7 +74,7 @@ class RadioService : MediaLibraryService() {
             LibraryResult.ofItemList(ImmutableList.copyOf(Stations.items), params)
         )
 
-        @OptIn(UnstableApi::class)
+        @UnstableApi
         override fun onGetItem(
             session: MediaLibrarySession,
             browser: MediaSession.ControllerInfo,
