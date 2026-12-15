@@ -7,6 +7,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -122,3 +123,6 @@ fun EqualizerBars(active: Boolean, color: Color, modifier: Modifier = Modifier, 
         }
     }
 }
+
+/** Fait défiler en boucle un texte d'une seule ligne trop long pour sa place (nom de la station en lecture) ; sans effet s'il tient. */
+internal fun Modifier.marqueeWhen(enabled: Boolean): Modifier = if (enabled) basicMarquee(iterations = Int.MAX_VALUE) else this
