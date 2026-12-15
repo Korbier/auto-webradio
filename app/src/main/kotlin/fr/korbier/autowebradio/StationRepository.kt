@@ -40,6 +40,39 @@ class StationRepository(private val store: StationStore) {
         return true
     }
 
+    /** Modifie nom, flux et logo en conservant l'identifiant et la position. Retourne null si la station n'existe pas. */
+    @Synchronized
+    fun update(id: String, name: String, url: String, logoUrl: String?): Station? {
+        val current = all()
+        val existing = current.firstOrNull { it.id == id } ?: return null
+        val updated = existing.copy(name = name, url = url, logoUrl = logoUrl)
+        save(current.map { if (it.id == id) updated else it })
+        return updated
+    }
+
+    /**
+     * Applique un nouvel ordre (ST-07), repris tel quel par Android Auto et le zapping.
+     * Les identifiants inconnus sont ignorés, les stations omises restent à la suite dans leur ordre actuel.
+     */
+    @Synchronized
+    fun reorder(orderedIds: List<String>) {
+        val current = all()
+        val byId = current.associateBy { it.id }
+        val ordered = orderedIds.distinct().mapNotNull { byId[it] }
+        val rest = current.filter { it.id !in ordered.map(Station::id).toSet() }
+        save(ordered + rest)
+    }
+
+    /** Ajoute les stations importées (ST-09) dont le flux n'est pas déjà dans la liste ; retourne le nombre ajouté. */
+    @Synchronized
+    fun import(drafts: List<StationDraft>): Int {
+        val current = all()
+        val known = current.map { it.url }.toMutableSet()
+        val added = drafts.filter { known.add(it.url) }.map { Station(UUID.randomUUID().toString(), it.name, it.url, it.logoUrl) }
+        if (added.isNotEmpty()) save(current + added)
+        return added.size
+    }
+
     private fun save(stations: List<Station>): List<Station> {
         val normalized = stations.mapIndexed { index, station -> station.copy(position = index) }
         store.write(StationCodec.encode(normalized))

@@ -1,8 +1,8 @@
 package fr.korbier.autowebradio.ui
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,10 +15,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -26,12 +28,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -39,16 +44,19 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import coil3.compose.AsyncImage
 import fr.korbier.autowebradio.PlaybackUiState
 import fr.korbier.autowebradio.ProbeResult
 import fr.korbier.autowebradio.R
 import fr.korbier.autowebradio.Station
+import fr.korbier.autowebradio.moveItem
 import fr.korbier.autowebradio.trackTitle
 
 private val RowHeight = 72.dp
 private val LogoSize = 56.dp
 private val PlayButtonSize = 56.dp
+private val ActionSize = 48.dp
 
 /** Écran principal : liste des stations (UI-01) et mini-lecteur persistant en bas (UI-02). */
 @Composable
@@ -58,10 +66,15 @@ fun StationListScreen(
     onPlayStation: (Station) -> Unit,
     onTogglePlayPause: () -> Unit,
     onDeleteStation: (Station) -> Unit,
+    onReorder: (List<String>) -> Unit,
     probeStream: suspend (String) -> ProbeResult,
-    onAddStation: (name: String, url: String, logoUrl: String?) -> Unit
+    onAddStation: (name: String, url: String, logoUrl: String?) -> Unit,
+    onEditStation: (Station, name: String, url: String, logoUrl: String?) -> Unit,
+    onImport: () -> Unit,
+    onExport: () -> Unit
 ) {
     var stationToDelete by remember { mutableStateOf<Station?>(null) }
+    var stationToEdit by remember { mutableStateOf<Station?>(null) }
     var showAddDialog by remember { mutableStateOf(false) }
     val current = stations.firstOrNull { it.id == playback.stationId }
 
@@ -80,12 +93,26 @@ fun StationListScreen(
         }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            Text(
-                text = stringResource(R.string.stations_title),
-                style = MaterialTheme.typography.headlineMedium,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 16.dp, bottom = 8.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.stations_title),
+                    style = MaterialTheme.typography.headlineMedium,
+                    modifier = Modifier.weight(1f)
+                )
+                TextButton(onClick = onImport) { Text(stringResource(R.string.import_list)) }
+                TextButton(onClick = onExport) { Text(stringResource(R.string.export_list)) }
+            }
+            StationList(
+                stations = stations,
+                playback = playback,
+                onPlayStation = onPlayStation,
+                onEdit = { stationToEdit = it },
+                onDelete = { stationToDelete = it },
+                onReorder = onReorder
             )
-            StationList(stations, playback, onPlayStation, onLongClick = { stationToDelete = it })
         }
     }
 
@@ -96,6 +123,18 @@ fun StationListScreen(
             onSave = { name, url, logoUrl ->
                 onAddStation(name, url, logoUrl)
                 showAddDialog = false
+            }
+        )
+    }
+
+    stationToEdit?.let { station ->
+        AddStationDialog(
+            initial = station,
+            probe = probeStream,
+            onDismiss = { stationToEdit = null },
+            onSave = { name, url, logoUrl ->
+                onEditStation(station, name, url, logoUrl)
+                stationToEdit = null
             }
         )
     }
@@ -117,7 +156,9 @@ private fun StationList(
     stations: List<Station>,
     playback: PlaybackUiState,
     onPlayStation: (Station) -> Unit,
-    onLongClick: (Station) -> Unit
+    onEdit: (Station) -> Unit,
+    onDelete: (Station) -> Unit,
+    onReorder: (List<String>) -> Unit
 ) {
     if (stations.isEmpty()) {
         Text(
@@ -125,20 +166,65 @@ private fun StationList(
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.padding(16.dp)
         )
-    } else {
-        LazyColumn(
-            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            items(stations, key = { it.id }) { station ->
-                StationRow(
-                    station = station,
-                    isCurrent = station.id == playback.stationId,
-                    isPlaying = station.id == playback.stationId && playback.isPlaying,
-                    onClick = { onPlayStation(station) },
-                    onLongClick = { onLongClick(station) }
-                )
-            }
+        return
+    }
+    val listState = rememberLazyListState()
+    // Ordre affiché pendant le glisser-déposer ; il n'est enregistré qu'au relâchement (ST-07).
+    var items by remember(stations) { mutableStateOf(stations) }
+    var draggingId by remember { mutableStateOf<String?>(null) }
+    var dragOffset by remember { mutableFloatStateOf(0f) }
+
+    fun onDrag(id: String, deltaY: Float) {
+        dragOffset += deltaY
+        val visible = listState.layoutInfo.visibleItemsInfo
+        val dragged = visible.firstOrNull { it.key == id } ?: return
+        val center = dragged.offset + dragged.size / 2f + dragOffset
+        val target = visible.firstOrNull { it.key != id && center >= it.offset && center < it.offset + it.size } ?: return
+        val from = items.indexOfFirst { it.id == id }
+        val to = items.indexOfFirst { it.id == target.key }
+        if (from >= 0 && to >= 0) {
+            items = moveItem(items, from, to)
+            dragOffset -= (target.offset - dragged.offset).toFloat()
+        }
+    }
+
+    fun endDrag() {
+        draggingId = null
+        dragOffset = 0f
+        val ids = items.map { it.id }
+        if (ids != stations.map { it.id }) onReorder(ids)
+    }
+
+    LazyColumn(
+        state = listState,
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        items(items, key = { it.id }) { station ->
+            val dragging = station.id == draggingId
+            StationRow(
+                station = station,
+                isCurrent = station.id == playback.stationId,
+                isPlaying = station.id == playback.stationId && playback.isPlaying,
+                onClick = { onPlayStation(station) },
+                onEdit = { onEdit(station) },
+                onDelete = { onDelete(station) },
+                dragHandle = Modifier.pointerInput(station.id) {
+                    detectDragGestures(
+                        onDragStart = {
+                            draggingId = station.id
+                            dragOffset = 0f
+                        },
+                        onDrag = { change, amount ->
+                            change.consume()
+                            onDrag(station.id, amount.y)
+                        },
+                        onDragEnd = ::endDrag,
+                        onDragCancel = ::endDrag
+                    )
+                },
+                modifier = if (dragging) Modifier.zIndex(1f).graphicsLayer { translationY = dragOffset } else Modifier
+            )
         }
     }
 }
@@ -154,18 +240,26 @@ private fun DeleteStationDialog(station: Station, onConfirm: () -> Unit, onDismi
     )
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun StationRow(station: Station, isCurrent: Boolean, isPlaying: Boolean, onClick: () -> Unit, onLongClick: () -> Unit) {
+private fun StationRow(
+    station: Station,
+    isCurrent: Boolean,
+    isPlaying: Boolean,
+    onClick: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+    dragHandle: Modifier,
+    modifier: Modifier = Modifier
+) {
     val background = if (isCurrent) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .heightIn(min = RowHeight)
             .clip(RoundedCornerShape(16.dp))
             .background(background)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .clickable(onClick = onClick)
             .padding(8.dp)
     ) {
         StationLogo(station, LogoSize)
@@ -183,6 +277,25 @@ private fun StationRow(station: Station, isCurrent: Boolean, isPlaying: Boolean,
                 )
             }
         }
+        RowAction("✎", stringResource(R.string.edit_station), onEdit)
+        RowAction("✕", stringResource(R.string.delete_station), onDelete)
+        val moveLabel = stringResource(R.string.move_station)
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(ActionSize)
+                .semantics { contentDescription = moveLabel }
+                .then(dragHandle)
+        ) {
+            Text(text = "≡", style = MaterialTheme.typography.headlineSmall)
+        }
+    }
+}
+
+@Composable
+private fun RowAction(symbol: String, label: String, onClick: () -> Unit) {
+    IconButton(onClick = onClick, modifier = Modifier.size(ActionSize).semantics { contentDescription = label }) {
+        Text(text = symbol, style = MaterialTheme.typography.titleLarge)
     }
 }
 
