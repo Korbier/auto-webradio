@@ -27,7 +27,7 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: gradle/actions/setup-gradle@v4.4.4
+      - uses: gradle/actions/setup-gradle@v6.5.0
 
       - name: Compiler l'APK
         run: ./gradlew assembleDebug --no-daemon --stacktrace
@@ -49,7 +49,7 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: gradle/actions/setup-gradle@v4.4.4
+      - uses: gradle/actions/setup-gradle@v6.5.0
 
       - name: Lancer les tests unitaires (JUnit)
         run: ./gradlew testDebugUnitTest --no-daemon --stacktrace
@@ -72,7 +72,7 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: gradle/actions/setup-gradle@v4.4.4
+      - uses: gradle/actions/setup-gradle@v6.5.0
 
       # --continue : exécute les trois analyses même si l'une échoue, pour
       # obtenir tous les rapports en un seul passage ; le job échoue si l'une
@@ -101,7 +101,7 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: gradle/actions/setup-gradle@v4.4.4
+      - uses: gradle/actions/setup-gradle@v6.5.0
 
       # Trivy lit les fichiers de verrouillage Gradle (gradle.lockfile).
       - name: Générer le verrouillage des dépendances
