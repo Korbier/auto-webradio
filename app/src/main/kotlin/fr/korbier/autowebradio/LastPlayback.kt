@@ -16,12 +16,11 @@ interface LastPlaybackStore {
 class LastPlaybackRepository(private val store: LastPlaybackStore) {
 
     fun load(): LastPlayback? {
-        val raw = store.read() ?: return null
+        val raw = store.read().orEmpty()
         val separator = raw.lastIndexOf(SEPARATOR)
-        if (separator <= 0) return null
         val state = raw.substring(separator + 1)
-        if (state != PLAYING && state != PAUSED) return null
-        return LastPlayback(raw.substring(0, separator), state == PLAYING)
+        val valid = separator > 0 && (state == PLAYING || state == PAUSED)
+        return if (valid) LastPlayback(raw.substring(0, separator), state == PLAYING) else null
     }
 
     fun save(playback: LastPlayback) {
