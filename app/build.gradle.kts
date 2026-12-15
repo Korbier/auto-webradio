@@ -24,6 +24,12 @@ android {
     lint {
         abortOnError = true
         checkDependencies = true
+        // Affiche le rapport texte complet dans le log CI.
+        textReport = true
+        textOutput = file("stdout")
+        // TODO(AA-05) : la commande vocale (MEDIA_PLAY_FROM_SEARCH) est prévue en V1
+        // mais pas encore implémentée ; retirer cette exclusion à ce moment-là.
+        disable += "MissingIntentFilterForMediaSearch"
     }
     kotlinOptions {
         jvmTarget = "17"
@@ -49,8 +55,11 @@ ktlint {
     android.set(true)
 }
 
-// Verrouillage des dépendances : `./gradlew :app:dependencies --write-locks`
-// produit app/gradle.lockfile, analysé par Trivy en CI.
-dependencyLocking {
-    lockAllConfigurations()
+// Verrouillage des dépendances d'exécution (celles embarquées dans l'APK) :
+// `./gradlew :app:dependencies --write-locks` produit app/gradle.lockfile,
+// analysé par Trivy en CI. Les outils de build (lint, AGP...) sont exclus.
+configurations.matching {
+    it.name == "debugRuntimeClasspath" || it.name == "releaseRuntimeClasspath"
+}.configureEach {
+    resolutionStrategy.activateDependencyLocking()
 }
