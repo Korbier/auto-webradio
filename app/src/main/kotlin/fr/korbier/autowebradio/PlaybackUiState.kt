@@ -12,5 +12,4 @@ data class PlaybackUiState(
  * Titre en cours d'un flux. ExoPlayer republie le nom de la station tant que le flux ne fournit
  * pas de titre (ICY) : dans ce cas, il n'y a pas de titre à afficher en plus du nom.
  */
-fun trackTitle(stationName: String, mediaTitle: String?): String? =
-    mediaTitle?.trim()?.takeIf { it.isNotEmpty() && it != stationName }
+fun trackTitle(stationName: String, mediaTitle: String?): String? = mediaTitle?.trim()?.takeIf { it.isNotEmpty() && it != stationName }

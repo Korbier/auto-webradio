@@ -118,13 +118,7 @@ fun StationListScreen(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun StationRow(
-    station: Station,
-    isCurrent: Boolean,
-    isPlaying: Boolean,
-    onClick: () -> Unit,
-    onLongClick: () -> Unit
-) {
+private fun StationRow(station: Station, isCurrent: Boolean, isPlaying: Boolean, onClick: () -> Unit, onLongClick: () -> Unit) {
     val background = if (isCurrent) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
     Row(
         verticalAlignment = Alignment.CenterVertically,
