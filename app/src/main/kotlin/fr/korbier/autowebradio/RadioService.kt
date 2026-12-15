@@ -272,7 +272,8 @@ class RadioService : MediaLibraryService() {
             val resume = AutoResume.shouldResume(
                 controllerPackage = controller.packageName,
                 last = lastPlayback.loadExisting(repository.all()),
-                alreadyPlaying = player.playWhenReady
+                alreadyPlaying = player.playWhenReady,
+                enabled = SettingsRepository(SharedPreferencesSettingsStore(this@RadioService)).load().autoResume
             )
             if (resume && player.currentMediaItem != null) {
                 player.prepare()

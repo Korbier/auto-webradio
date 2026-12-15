@@ -76,7 +76,7 @@ class EditActions(
 class FileActions(val onImport: () -> Unit, val onExport: () -> Unit)
 
 /** Actions de l'écran principal, regroupées pour garder des signatures lisibles. */
-class StationListActions(val playback: PlaybackActions, val edit: EditActions, val files: FileActions)
+class StationListActions(val playback: PlaybackActions, val edit: EditActions, val files: FileActions, val onOpenSettings: () -> Unit)
 
 /** Boîte de dialogue ouverte au-dessus de la liste. */
 private sealed interface StationDialog {
@@ -108,7 +108,7 @@ fun StationListScreen(stations: List<Station>, playback: PlaybackUiState, action
         }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            ListHeader(actions.files.onImport, actions.files.onExport)
+            ListHeader(actions.files, actions.onOpenSettings)
             StationList(
                 stations = stations,
                 playback = playback,
@@ -122,7 +122,7 @@ fun StationListScreen(stations: List<Station>, playback: PlaybackUiState, action
 }
 
 @Composable
-private fun ListHeader(onImport: () -> Unit, onExport: () -> Unit) {
+private fun ListHeader(files: FileActions, onOpenSettings: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 16.dp, bottom = 8.dp)
@@ -132,8 +132,12 @@ private fun ListHeader(onImport: () -> Unit, onExport: () -> Unit) {
             style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.weight(1f)
         )
-        TextButton(onClick = onImport) { Text(stringResource(R.string.import_list)) }
-        TextButton(onClick = onExport) { Text(stringResource(R.string.export_list)) }
+        TextButton(onClick = files.onImport) { Text(stringResource(R.string.import_list)) }
+        TextButton(onClick = files.onExport) { Text(stringResource(R.string.export_list)) }
+        val settingsLabel = stringResource(R.string.settings_title)
+        IconButton(onClick = onOpenSettings, modifier = Modifier.semantics { contentDescription = settingsLabel }) {
+            Text(text = "⚙", style = MaterialTheme.typography.titleLarge)
+        }
     }
 }
 

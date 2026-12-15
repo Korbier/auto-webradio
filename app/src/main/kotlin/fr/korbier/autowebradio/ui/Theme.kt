@@ -9,11 +9,12 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import fr.korbier.autowebradio.ThemeMode
 
 /** Thème clair / sombre suivant le système ; couleurs dynamiques quand Android les propose (12+). */
 @Composable
-fun AutoWebradioTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
+fun AutoWebradioTheme(mode: ThemeMode = ThemeMode.SYSTEM, content: @Composable () -> Unit) {
+    val dark = mode.isDark(isSystemInDarkTheme())
     val context = LocalContext.current
     val colors = when {
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->

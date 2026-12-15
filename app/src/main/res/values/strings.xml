@@ -41,4 +41,18 @@
     <string name="export_failed">Export failed.</string>
     <string name="import_empty">No station found in this file.</string>
     <string name="import_done">%1$d station(s) added.</string>
+    <string name="settings_title">Settings</string>
+    <string name="back">Back</string>
+    <string name="setting_auto_resume">Resume when Android Auto starts</string>
+    <string name="setting_auto_resume_desc">If the radio was playing when you left, it starts again when the car connects.</string>
+    <string name="setting_bluetooth">Play when the car\'s Bluetooth connects</string>
+    <string name="setting_bluetooth_desc">Saved for a future version: it has no effect yet.</string>
+    <string name="setting_theme">Theme</string>
+    <string name="theme_system">Follow the system</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="about_title">About</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_privacy">Everything stays on this device: your stations and settings are stored locally. No account, no ads, no data collected, no server of ours.</string>
+    <string name="about_libraries">Built with AndroidX Media3, Jetpack Compose and Coil.</string>
 </resources>
