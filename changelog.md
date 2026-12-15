@@ -4,6 +4,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+## [1.1.0] - 2026-12-15
+
 ### Ajouté
 - Favori en un geste : un appui long sur une station propose de l'épingler en tête de liste (une seule à la fois, repère « épinglée » sur sa ligne) ; l'ordre manuel des autres est conservé et la station retrouve sa place si on la désépingle ; la liste d'Android Auto et le zapping suivent le même ordre ; une station épinglée peut avoir un raccourci d'écran d'accueil qui lance directement sa lecture, même application fermée ; désépingler ou supprimer la station désactive le raccourci avec un message clair (#55).
 - Qualité de flux au choix : une station peut avoir plusieurs URL, chacune avec un libellé (« Haute », « Basse »…) ; le formulaire d'ajout et de modification permet de les ajouter, modifier, supprimer et ordonner (le premier est le flux par défaut) et teste chaque flux ; le lecteur propose un sélecteur de qualité seulement si la station a plusieurs flux, le choix est mémorisé par station et appliqué sans couper la lecture ; si le flux choisi est abandonné, le lecteur propose de se replier sur un autre ; l'annuaire Radio Browser propose à l'ajout les variantes de même nom (débit et codec) ; le stockage local existant est lu sans perte (#54).
@@ -52,5 +54,6 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ### Supprimé
 - Réglage « Lire au branchement Bluetooth du véhicule », qui n'avait aucun effet : son interrupteur, ses textes et le champ `bluetoothPlay` sont retirés ; une ancienne valeur enregistrée est simplement ignorée (#46).
 
-[Non publié]: https://github.com/Korbier/auto-webradio/compare/1.0.0...HEAD
+[Non publié]: https://github.com/Korbier/auto-webradio/compare/1.1.0...HEAD
+[1.1.0]: https://github.com/Korbier/auto-webradio/compare/1.0.0...1.1.0
 [1.0.0]: https://github.com/Korbier/auto-webradio/releases/tag/1.0.0
