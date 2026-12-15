@@ -32,6 +32,7 @@ object AfficheIcons {
         strokeIcon("settings", "M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M7 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0", 2.4f)
     val Search: ImageVector = strokeIcon("search", "M4 10a6 6 0 1 0 12 0a6 6 0 1 0-12 0M15 15l5 5", 2.8f)
     val Back: ImageVector = strokeIcon("back", "M15 5l-7 7 7 7", 3f)
+    val Up: ImageVector = strokeIcon("up", "M5 15l7-7 7 7", 3f)
     val Collapse: ImageVector = strokeIcon("collapse", "M5 9l7 7 7-7", 3f)
     val Delete: ImageVector = strokeIcon("delete", "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13", 2.6f)
     val Handle: ImageVector = strokeIcon("handle", "M4 7h16M4 12h16M4 17h16", 3f)

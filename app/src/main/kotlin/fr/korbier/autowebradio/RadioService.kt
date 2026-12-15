@@ -310,6 +310,7 @@ class RadioService : MediaLibraryService() {
                 .setAvailableSessionCommands(
                     MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon()
                         .add(SessionCommand(ACTION_SLEEP_TIMER, Bundle.EMPTY))
+                        .add(SessionCommand(ACTION_RELOAD_STATION, Bundle.EMPTY))
                         .build()
                 )
                 .build()
@@ -321,11 +322,26 @@ class RadioService : MediaLibraryService() {
             customCommand: SessionCommand,
             args: Bundle
         ): ListenableFuture<SessionResult> {
-            if (customCommand.customAction != ACTION_SLEEP_TIMER) {
-                return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
+            when (customCommand.customAction) {
+                ACTION_SLEEP_TIMER -> sleepTimer.start(args.getInt(EXTRA_SLEEP_MINUTES))
+                ACTION_RELOAD_STATION -> args.getString(EXTRA_STATION_ID)?.let(::reloadStation)
+                else -> return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
             }
-            sleepTimer.start(args.getInt(EXTRA_SLEEP_MINUTES))
             return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+        }
+
+        /**
+         * Le flux choisi de [stationId] a changé : son élément est remplacé dans la file (la lecture reprend au direct sur le
+         * nouveau flux) et la reprise réseau repart de zéro, y compris depuis un flux abandonné.
+         */
+        private fun reloadStation(stationId: String) {
+            val station = repository.find(stationId) ?: return
+            val index = (0 until player.mediaItemCount).firstOrNull { player.getMediaItemAt(it).mediaId == stationId } ?: return
+            player.replaceMediaItem(index, station.item())
+            if (index == player.currentMediaItemIndex) {
+                recovery.reset()
+                if (player.playWhenReady && player.playbackState == Player.STATE_IDLE) player.prepare()
+            }
         }
 
         @UnstableApi
@@ -445,5 +461,7 @@ class RadioService : MediaLibraryService() {
         /** Commande personnalisée : démarre (durée en minutes) ou annule (0) la minuterie d'endormissement. */
         const val ACTION_SLEEP_TIMER = "fr.korbier.autowebradio.SLEEP_TIMER"
         const val EXTRA_SLEEP_MINUTES = "minutes"
+        const val ACTION_RELOAD_STATION = "fr.korbier.autowebradio.RELOAD_STATION"
+        const val EXTRA_STATION_ID = "station_id"
     }
 }

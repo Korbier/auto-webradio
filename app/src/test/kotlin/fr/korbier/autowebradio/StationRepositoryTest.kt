@@ -117,4 +117,52 @@ class StationRepositoryTest {
         assertEquals(1, added)
         assertEquals(listOf("Algorythme Drum n Bass", "A"), repository.all().map { it.name })
     }
+
+    private val high = StreamVariant("Haute", "https://r.example/high")
+    private val low = StreamVariant("Basse", "https://r.example/low")
+
+    @Test
+    fun `le stockage d une version precedente est lu sans perte`() {
+        val store = MemoryStore("a\tRadio A\thttps://a.example/s\t\t0\nb\tRadio B\thttps://b.example/s\thttps://b.example/l.png\t1")
+        val stations = StationRepository(store).all()
+        assertEquals(listOf("Radio A", "Radio B"), stations.map { it.name })
+        assertEquals(listOf("https://a.example/s", "https://b.example/s"), stations.map { it.url })
+        assertEquals("https://b.example/l.png", stations[1].logoUrl)
+    }
+
+    @Test
+    fun `le flux choisi est memorise par station`() {
+        val store = MemoryStore()
+        val repository = StationRepository(store)
+        val a = repository.add("A", listOf(high, low))
+        val b = repository.add("B", listOf(high, low))
+        repository.select(a.id, 1)
+        val reloaded = StationRepository(store)
+        assertEquals(low.url, reloaded.find(a.id)?.url)
+        assertEquals(high.url, reloaded.find(b.id)?.url)
+    }
+
+    @Test
+    fun `choisir un flux inexistant est ramene dans la liste et une station inconnue est ignoree`() {
+        val repository = StationRepository(MemoryStore())
+        val a = repository.add("A", listOf(high, low))
+        assertEquals(1, repository.select(a.id, 7)?.selectedIndex)
+        assertNull(repository.select("inconnue", 0))
+    }
+
+    @Test
+    fun `la modification garde le flux choisi s il est toujours present`() {
+        val repository = StationRepository(MemoryStore())
+        val a = repository.add("A", listOf(high, low))
+        repository.select(a.id, 1)
+        assertEquals(low.url, repository.update(a.id, "A", listOf(low, high), null)?.url)
+        assertEquals(high.url, repository.update(a.id, "A", listOf(high), null)?.url)
+    }
+
+    @Test
+    fun `l import ignore un flux deja connu d une autre qualite`() {
+        val repository = StationRepository(MemoryStore())
+        repository.add("A", listOf(high, low))
+        assertEquals(0, repository.import(listOf(StationDraft("A bis", low.url, null))))
+    }
 }

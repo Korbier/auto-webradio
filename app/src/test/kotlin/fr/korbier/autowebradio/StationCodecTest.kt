@@ -38,4 +38,43 @@ class StationCodecTest {
         val decoded = StationCodec.decode("a\tA\thttps://a.example/s\t\t0")
         assertNull(decoded.single().logoUrl)
     }
+
+    private val high = StreamVariant("Haute", "https://a.example/high")
+    private val low = StreamVariant("Basse", "https://a.example/low")
+
+    @Test
+    fun `plusieurs flux et le flux choisi sont conserves`() {
+        val station = Station("a", "Radio A", listOf(high, low), null, 0, selected = 1)
+        val decoded = StationCodec.decode(StationCodec.encode(listOf(station))).single()
+        assertEquals(station, decoded)
+        assertEquals("https://a.example/low", decoded.url)
+    }
+
+    @Test
+    fun `un libelle avec caracteres speciaux est conserve`() {
+        val station = Station("a", "A", listOf(StreamVariant("Haute\tqualite \\ \n", "https://a.example/h"), low), null, 0)
+        assertEquals(station, StationCodec.decode(StationCodec.encode(listOf(station))).single())
+    }
+
+    @Test
+    fun `une station a flux unique garde le format d origine`() {
+        val encoded = StationCodec.encode(listOf(Station("a", "A", "https://a.example/s", null, 0)))
+        assertEquals(5, encoded.split("\t").size)
+    }
+
+    @Test
+    fun `une ancienne ligne a cinq champs devient une station a un seul flux`() {
+        val station = StationCodec.decode("a\tA\thttps://a.example/s\t\t3").single()
+        assertEquals(listOf(StreamVariant("", "https://a.example/s")), station.streams)
+        assertEquals(0, station.selectedIndex)
+        assertEquals(3, station.position)
+    }
+
+    @Test
+    fun `un indice de flux hors bornes est ramene dans la liste`() {
+        val streams = "Haute\u001Fhttps://a.example/high\u001EBasse\u001Fhttps://a.example/low"
+        val decoded = StationCodec.decode("a\tA\thttps://a.example/high\t\t0\t$streams\t9").single()
+        assertEquals(1, decoded.selectedIndex)
+        assertEquals("https://a.example/low", decoded.url)
+    }
 }

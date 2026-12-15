@@ -88,6 +88,15 @@
     <string name="directory_preview_loading">Connecting…</string>
     <string name="directory_preview_playing">Preview playing</string>
     <string name="directory_preview_failed">Cannot play this stream</string>
+    <string name="quality">Quality</string>
+    <string name="quality_fallback">Stream unavailable: try another stream</string>
+    <string name="stream_default_label">Stream %1$d</string>
+    <string name="stream_label_field">Stream %1$d: label (e.g. High)</string>
+    <string name="stream_url_field">Stream URL (or .m3u / .pls playlist)</string>
+    <string name="stream_add">Add a quality</string>
+    <string name="stream_move_up">Move this stream up</string>
+    <string name="stream_move_down">Move this stream down</string>
+    <string name="stream_remove">Remove this stream</string>
     <string name="sleep_timer">Sleep timer</string>
     <string name="sleep_minutes">%1$d min</string>
     <string name="sleep_remaining">Stops in %1$s</string>

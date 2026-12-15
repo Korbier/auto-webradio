@@ -41,87 +41,116 @@ import fr.korbier.autowebradio.ProbeResult
 import fr.korbier.autowebradio.R
 import fr.korbier.autowebradio.Station
 import fr.korbier.autowebradio.StationDraft
+import fr.korbier.autowebradio.StreamVariant
+import fr.korbier.autowebradio.moved
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Étapes de l'ajout : la station n'est enregistrable qu'une fois le flux vérifié (ST-05). */
+/** Étapes de l'ajout : la station n'est enregistrable qu'une fois tous ses flux vérifiés (ST-05). */
 private sealed interface AddStep {
     data object Editing : AddStep
 
     data object Testing : AddStep
 
-    data class Verified(val streamUrl: String) : AddStep
+    data object Verified : AddStep
 
     data class Failed(val failure: ProbeResult.Failure) : AddStep
 }
 
 /** Champs saisis du formulaire. */
-private class FormFields(val url: String, val name: String, val logoUrl: String)
+private class FormFields(val streams: List<StreamVariant>, val name: String, val logoUrl: String)
+
+/** État du formulaire : flux saisis, nom, logo, étape du test, et URL déjà vérifiées (saisie → URL du flux résolue). */
+private class FormState(start: StationDraft?, initial: Station?) {
+    var streams by mutableStateOf(start?.streams?.ifEmpty { null } ?: listOf(StreamVariant("", start?.url.orEmpty())))
+    var name by mutableStateOf(start?.name.orEmpty())
+    var logoUrl by mutableStateOf(start?.logoUrl.orEmpty())
+    var step by mutableStateOf<AddStep>(AddStep.Editing)
+    private var verified by mutableStateOf(initial?.streams?.associate { it.url to it.url }.orEmpty())
+
+    val testing get() = step is AddStep.Testing
+    val ready get() = streams.all { verified.containsKey(it.url.trim()) }
+    val canTest get() = streams.all { it.url.isNotBlank() } && !testing
+
+    /** Les flux enregistrés : URL résolues, libellés vides tant qu'il n'y a qu'un flux. */
+    fun resolvedStreams() = streams.map {
+        StreamVariant(if (streams.size > 1) it.label.trim() else "", verified.getValue(it.url.trim()))
+    }
+
+    fun edit(new: List<StreamVariant>) {
+        streams = new
+        step = AddStep.Editing
+    }
+
+    /** Teste les flux pas encore vérifiés, dans l'ordre, et s'arrête au premier échec. */
+    suspend fun test(probe: suspend (String) -> ProbeResult) {
+        step = AddStep.Testing
+        for (stream in streams) {
+            val typed = stream.url.trim()
+            if (verified.containsKey(typed)) continue
+            when (val result = withContext(Dispatchers.IO) { probe(typed) }) {
+                is ProbeResult.Success -> {
+                    if (name.isBlank()) name = result.name.orEmpty()
+                    verified = verified + (typed to result.streamUrl)
+                }
+                is ProbeResult.Failure -> return run { step = AddStep.Failed(result) }
+            }
+        }
+        step = AddStep.Verified
+    }
+}
+
+private fun Station.toDraft() = StationDraft(name, url, logoUrl, streams.takeIf { hasChoice }.orEmpty())
 
 /**
  * Ajout d'une station par URL (ST-02) : l'utilisateur colle l'URL, teste la lecture, puis enregistre.
  * Le nom est pré-rempli si le flux le fournit (ST-06) et reste modifiable ; le logo est facultatif.
+ * Une station peut avoir plusieurs flux (qualités) libellés et ordonnés ; le premier est le flux par défaut.
  * Avec [prefill] (résultat de l'annuaire), les champs arrivent remplis et le test démarre seul.
- * Avec [initial], le même formulaire modifie une station (ST-07) : le test de lecture n'est redemandé
- * que si l'URL change.
+ * Avec [initial], le même formulaire modifie une station (ST-07) : seuls les flux nouveaux ou modifiés sont testés.
  */
 @Composable
 fun StationFormScreen(
     probe: suspend (String) -> ProbeResult,
     onDismiss: () -> Unit,
-    onSave: (name: String, url: String, logoUrl: String?) -> Unit,
+    onSave: (name: String, streams: List<StreamVariant>, logoUrl: String?) -> Unit,
     initial: Station? = null,
     prefill: StationDraft? = null
 ) {
-    val start = initial?.let { StationDraft(it.name, it.url, it.logoUrl) } ?: prefill
-    var url by remember { mutableStateOf(start?.url.orEmpty()) }
-    var name by remember { mutableStateOf(start?.name.orEmpty()) }
-    var logoUrl by remember { mutableStateOf(start?.logoUrl.orEmpty()) }
-    var step by remember { mutableStateOf<AddStep>(AddStep.Editing) }
+    val form = remember { FormState(initial?.toDraft() ?: prefill, initial) }
     val scope = rememberCoroutineScope()
-    val testing = step is AddStep.Testing
-    val readyUrl = (step as? AddStep.Verified)?.streamUrl ?: initial?.url?.takeIf { it == url.trim() }
     // Pendant le test, on ne quitte pas l'écran (comme la boîte de dialogue d'avant).
-    BackHandler { if (!testing) onDismiss() }
+    BackHandler { if (!form.testing) onDismiss() }
 
-    fun runTest() {
-        step = AddStep.Testing
-        scope.launch {
-            val result = withContext(Dispatchers.IO) { probe(url) }
-            when (result) {
-                is ProbeResult.Success -> {
-                    if (name.isBlank()) name = result.name.orEmpty()
-                    step = AddStep.Verified(result.streamUrl)
-                }
-                is ProbeResult.Failure -> step = AddStep.Failed(result)
-            }
-        }
-    }
-
+    val runTest: () -> Unit = { scope.launch { form.test(probe) } }
     // Un résultat de l'annuaire arrive pré-rempli : le test de lecture démarre tout de suite (ST-05).
-    LaunchedEffect(Unit) { if (prefill != null) runTest() }
+    LaunchedEffect(Unit) { if (prefill != null) form.test(probe) }
 
     Column(Modifier.fillMaxSize().background(Affiche.colors.background).padding(horizontal = 18.dp, vertical = 16.dp)) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            FormHeader(initial != null, name, onDismiss, !testing)
+            FormHeader(initial != null, form.name, onDismiss, !form.testing)
             StationFormFields(
-                fields = FormFields(url, name, logoUrl),
-                editable = !testing,
-                onUrlChange = {
-                    url = it
-                    step = AddStep.Editing
-                },
-                onNameChange = { name = it },
-                onLogoChange = { logoUrl = it }
+                fields = FormFields(form.streams, form.name, form.logoUrl),
+                editable = !form.testing,
+                streamActions = StreamActions(
+                    onChange = { index, value -> form.edit(form.streams.mapIndexed { i, old -> if (i == index) value else old }) },
+                    onMove = { index, delta -> form.edit(form.streams.moved(index, delta)) },
+                    onRemove = { index -> form.edit(form.streams.filterIndexed { i, _ -> i != index }) },
+                    onAdd = { form.edit(form.streams + StreamVariant("", "")) }
+                ),
+                onNameChange = { form.name = it },
+                onLogoChange = { form.logoUrl = it }
             )
-            StatusRow(step)
+            StatusRow(form.step)
         }
         FormButtons(
-            action = if (readyUrl != null) FormAction.SAVE else FormAction.TEST,
-            enabled = if (readyUrl != null) name.isNotBlank() else url.isNotBlank() && !testing,
-            testing = testing,
-            onPrimary = { if (readyUrl != null) onSave(name.trim(), readyUrl, logoUrl.trim().ifEmpty { null }) else runTest() },
+            action = if (form.ready) FormAction.SAVE else FormAction.TEST,
+            enabled = if (form.ready) form.name.isNotBlank() else form.canTest,
+            testing = form.testing,
+            onPrimary = {
+                if (form.ready) onSave(form.name.trim(), form.resolvedStreams(), form.logoUrl.trim().ifEmpty { null }) else runTest()
+            },
             onCancel = onDismiss
         )
     }
@@ -145,12 +174,12 @@ private fun FormHeader(editing: Boolean, name: String, onBack: () -> Unit, backE
 private fun StationFormFields(
     fields: FormFields,
     editable: Boolean,
-    onUrlChange: (String) -> Unit,
+    streamActions: StreamActions,
     onNameChange: (String) -> Unit,
     onLogoChange: (String) -> Unit
 ) {
     Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        UnderlinedField(stringResource(R.string.add_url_label), fields.url, onUrlChange, editable, KeyboardType.Uri)
+        StreamRows(fields.streams, editable, streamActions)
         UnderlinedField(stringResource(R.string.add_name_label), fields.name, onNameChange, true, KeyboardType.Text)
         UnderlinedField(stringResource(R.string.add_logo_label), fields.logoUrl, onLogoChange, true, KeyboardType.Uri)
     }
@@ -203,7 +232,7 @@ private fun StatusRow(step: AddStep) {
                 EqualizerBars(active = true, color = colors.foreground, modifier = Modifier.height(22.dp))
                 Text(stringResource(R.string.add_testing), style = AfficheText.mono(13))
             }
-            is AddStep.Verified -> {
+            AddStep.Verified -> {
                 StatusBadge(AfficheIcons.Check, colors.accent, colors.onAccent)
                 Text(stringResource(R.string.add_verified), style = AfficheText.mono(13))
             }

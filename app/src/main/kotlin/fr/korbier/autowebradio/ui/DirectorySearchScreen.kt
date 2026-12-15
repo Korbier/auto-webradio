@@ -31,10 +31,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import fr.korbier.autowebradio.DirectoryPreview
 import fr.korbier.autowebradio.DirectoryStation
+import fr.korbier.autowebradio.DirectoryVariants
 import fr.korbier.autowebradio.ProbeResult
 import fr.korbier.autowebradio.R
 import fr.korbier.autowebradio.SearchOutcome
-import fr.korbier.autowebradio.StationDraft
+import fr.korbier.autowebradio.StreamVariant
 import fr.korbier.autowebradio.searchQueries
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -57,7 +58,7 @@ private sealed interface SearchUi {
 fun DirectorySearchScreen(
     directory: DirectoryActions,
     probe: suspend (String) -> ProbeResult,
-    onSave: (name: String, url: String, logoUrl: String?) -> Unit,
+    onSave: (name: String, streams: List<StreamVariant>, logoUrl: String?) -> Unit,
     onDismiss: () -> Unit
 ) {
     var query by rememberSaveable { mutableStateOf("") }
@@ -85,12 +86,13 @@ fun DirectorySearchScreen(
     BackHandler { if (pending != null) pending = null else onDismiss() }
 
     val chosen = pending
+    val found = ((ui as? SearchUi.Done)?.outcome as? SearchOutcome.Found)?.stations.orEmpty()
     if (chosen != null) {
         StationFormScreen(
             probe = probe,
             onDismiss = { pending = null },
             onSave = onSave,
-            prefill = StationDraft(chosen.name, chosen.streamUrl, chosen.logoUrl)
+            prefill = DirectoryVariants.draftFor(chosen, found)
         )
     } else {
         SearchContent(
