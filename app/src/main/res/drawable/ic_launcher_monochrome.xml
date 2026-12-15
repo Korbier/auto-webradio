@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Calque monochrome des icônes thématiques (Android 13) : le système le teinte. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#000000"
+        android:pathData="M24,66h62v6h-62z M25,52h4v14h-4z M36,46h4v20h-4z M47,52h4v14h-4z M69,52h4v14h-4z M80,46h4v20h-4z M56,28h8v52h-8z" />
+</vector>

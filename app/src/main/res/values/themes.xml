@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Écran de démarrage (Android 12+ et rétrocompatibilité) : fond noir « Affiche », cadran au centre. -->
+    <style name="Theme.AutoWebradio.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/icon_ink</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.AutoWebradio</item>
+    </style>
+
+    <style name="Theme.AutoWebradio" parent="@android:style/Theme.DeviceDefault.NoActionBar" />
+</resources>

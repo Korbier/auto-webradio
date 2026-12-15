@@ -15,6 +15,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaConstants
 import androidx.media3.session.MediaLibraryService
@@ -62,6 +63,10 @@ class RadioService : MediaLibraryService() {
         setUpAudioFocus()
         player.addListener(LastPlaybackSaver())
         librarySession = MediaLibrarySession.Builder(this, ZappingPlayer(player), LibraryCallback()).build()
+        // Pictogramme monochrome de la barre d'état et de la notification média (le cadran).
+        val notificationProvider = DefaultMediaNotificationProvider.Builder(this).build()
+        notificationProvider.setSmallIcon(R.drawable.ic_notification)
+        setMediaNotificationProvider(notificationProvider)
         publishStatus(NetworkStatus.OK)
         setUpRecovery()
     }

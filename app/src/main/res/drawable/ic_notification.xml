@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pictogramme de barre d'état et de notification : silhouette du cadran, teintée par le système. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M1.5,17h21v2h-21z M2,12h1.5v5h-1.5z M5,9h1.5v8h-1.5z M8,12h1.5v5h-1.5z M10.5,4h3v15h-3z M16,12h1.5v5h-1.5z M19.5,9h1.5v8h-1.5z" />
+</vector>
