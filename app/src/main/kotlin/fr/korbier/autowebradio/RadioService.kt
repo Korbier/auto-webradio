@@ -101,6 +101,7 @@ class RadioService : MediaLibraryService() {
             )
             .build()
 
+        @UnstableApi
         override fun onGetLibraryRoot(
             session: MediaLibrarySession,
             browser: MediaSession.ControllerInfo,
