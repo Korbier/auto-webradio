@@ -26,9 +26,6 @@ android {
     lint {
         abortOnError = true
         checkDependencies = true
-        // TODO(AA-05) : la commande vocale (MEDIA_PLAY_FROM_SEARCH) est prévue en V1
-        // mais pas encore implémentée ; retirer cette exclusion à ce moment-là.
-        disable += "MissingIntentFilterForMediaSearch"
     }
     buildFeatures {
         compose = true

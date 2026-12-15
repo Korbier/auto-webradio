@@ -1,20 +1,25 @@
 package fr.korbier.autowebradio
 
 import android.Manifest
+import android.app.SearchManager
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
@@ -48,6 +53,13 @@ private fun AutoWebradioApp() {
     val playback = remember { PlaybackConnection(context) }
     var stations by remember { mutableStateOf(repository.all()) }
     DisposableEffect(playback) { onDispose { playback.release() } }
+    val activity = LocalActivity.current
+    var searchHandled by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(playback) {
+        val query = activity?.intent?.let(::voiceSearchQuery)
+        if (!searchHandled && query != null) playback.playFromSearch(query)
+        searchHandled = true
+    }
     val refresh = { stations = repository.all() }
     val (importList, exportList) = rememberImportExport(repository, refresh)
 
@@ -122,3 +134,9 @@ private fun writeText(context: Context, uri: Uri, text: String): Boolean = runCa
 private fun readText(context: Context, uri: Uri): String? = runCatching {
     context.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() }
 }.getOrNull()
+
+private const val ACTION_PLAY_FROM_SEARCH = "android.media.action.MEDIA_PLAY_FROM_SEARCH"
+
+/** Requête d'une commande vocale « Mets [station] » (AA-05) ; null si l'intent n'en est pas une. */
+private fun voiceSearchQuery(intent: Intent): String? =
+    if (intent.action == ACTION_PLAY_FROM_SEARCH) intent.getStringExtra(SearchManager.QUERY).orEmpty() else null

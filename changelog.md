@@ -5,6 +5,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ## [Non publié]
 
 ### Ajouté
+- Android Auto : stations en grille de grosses tuiles (logo + nom) dans l'ordre choisi, lancement en un toucher, boutons Suivant / Précédent du volant qui bouclent sur les stations, reprise automatique à la connexion si la radio jouait à la coupure (elle reste en pause sinon), commande vocale « Mets [station] » avec recherche tolérante aux accents et à la casse ; la réception de la requête vocale remplace l'exclusion lint `MissingIntentFilterForMediaSearch` (#8).
 - Lecture en arrière-plan avec notification média (lecture / pause, station suivante / précédente sur toute la liste, y compris Android Auto) et mémorisation de la dernière station et de son état (en lecture / en pause), rechargée en pause au lancement ; le volume reste celui du système (#7).
 - Édition, suppression et réorganisation des stations : boutons modifier (test de lecture redemandé seulement si l'URL change) et supprimer sur chaque ligne, glisser-déposer par la poignée « ≡ », ordre enregistré et repris par la liste Android Auto et le zapping, import / export de la liste au format .m3u (#6).
 - Ajout d'une station par URL : bouton « + », saisie ou collage de l'URL, extraction du flux des playlists .m3u et .pls, flux MP3 / AAC / OGG / HLS, test de lecture obligatoire avant l'enregistrement avec message d'erreur clair, nom pré-rempli depuis l'en-tête ICY et modifiable, logo facultatif (#5).
