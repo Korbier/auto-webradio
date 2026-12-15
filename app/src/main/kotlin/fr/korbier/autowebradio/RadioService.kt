@@ -198,6 +198,21 @@ class RadioService : MediaLibraryService() {
 
         override fun seekToNext() = seekToNextMediaItem()
 
+        // Titre ICY « Artiste - Titre » publié en deux champs, pour la notification, Android Auto et l'écran (le nom de la station
+        // reste visible : artiste de repli, album et station).
+        override fun getMediaMetadata(): MediaMetadata {
+            val base = super.getMediaMetadata()
+            val stationName = currentMediaItem?.mediaMetadata?.title?.toString()
+            val track = stationName?.let { parseTrack(it, base.title?.toString()) }
+            if (stationName == null || track == null) return base
+            return base.buildUpon()
+                .setTitle(track.title)
+                .setArtist(track.artist ?: stationName)
+                .setAlbumTitle(stationName)
+                .setStation(stationName)
+                .build()
+        }
+
         // Après une pause qui a coupé la connexion, on repart toujours au direct (IN-02, IN-03).
         override fun play() {
             if (playbackState == Player.STATE_IDLE && currentMediaItem != null) {

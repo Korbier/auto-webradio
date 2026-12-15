@@ -134,6 +134,7 @@ class PlaybackConnection(context: Context) {
         state = PlaybackUiState(
             stationId = item?.mediaId,
             mediaTitle = player.mediaMetadata.title?.toString(),
+            mediaArtist = player.mediaMetadata.artist?.toString(),
             isPlaying = player.isPlaying,
             isBuffering = player.playWhenReady && player.playbackState == Player.STATE_BUFFERING,
             network = networkStatus()

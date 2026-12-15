@@ -5,6 +5,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ## [Non publié]
 
 ### Ajouté
+- Artiste et titre séparés : le titre ICY « Artiste - Titre » est publié en deux champs dans les métadonnées de la session (notification, Android Auto) et affiché séparément dans le lecteur et le mini-lecteur, le nom de la station restant visible ; un titre vide, absurde (sans lettre ni chiffre) ou non analysable s'affiche en entier sans artiste (#52).
 - Lecture au branchement Bluetooth du véhicule (AA-07) : option des réglages désactivée par défaut, choix de la voiture parmi les appareils appairés, permission `BLUETOOTH_CONNECT` demandée seulement à l'activation, reprise de la dernière station si elle jouait à la coupure, par liaison au service (compatible avec les restrictions Android 12+ sur les services de premier plan lancés en arrière-plan) (#36).
 
 ### Corrigé
