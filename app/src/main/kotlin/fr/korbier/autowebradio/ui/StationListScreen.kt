@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -40,6 +41,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import fr.korbier.autowebradio.PlaybackUiState
+import fr.korbier.autowebradio.ProbeResult
 import fr.korbier.autowebradio.R
 import fr.korbier.autowebradio.Station
 import fr.korbier.autowebradio.trackTitle
@@ -55,12 +57,24 @@ fun StationListScreen(
     playback: PlaybackUiState,
     onPlayStation: (Station) -> Unit,
     onTogglePlayPause: () -> Unit,
-    onDeleteStation: (Station) -> Unit
+    onDeleteStation: (Station) -> Unit,
+    probeStream: suspend (String) -> ProbeResult,
+    onAddStation: (name: String, url: String, logoUrl: String?) -> Unit
 ) {
     var stationToDelete by remember { mutableStateOf<Station?>(null) }
+    var showAddDialog by remember { mutableStateOf(false) }
     val current = stations.firstOrNull { it.id == playback.stationId }
 
     Scaffold(
+        floatingActionButton = {
+            val addLabel = stringResource(R.string.add_station)
+            FloatingActionButton(
+                onClick = { showAddDialog = true },
+                modifier = Modifier.semantics { contentDescription = addLabel }
+            ) {
+                Text(text = "+", style = MaterialTheme.typography.headlineMedium)
+            }
+        },
         bottomBar = {
             if (current != null) MiniPlayer(current, playback, onTogglePlayPause)
         }
@@ -94,6 +108,17 @@ fun StationListScreen(
                 }
             }
         }
+    }
+
+    if (showAddDialog) {
+        AddStationDialog(
+            probe = probeStream,
+            onDismiss = { showAddDialog = false },
+            onSave = { name, url, logoUrl ->
+                onAddStation(name, url, logoUrl)
+                showAddDialog = false
+            }
+        )
     }
 
     stationToDelete?.let { station ->

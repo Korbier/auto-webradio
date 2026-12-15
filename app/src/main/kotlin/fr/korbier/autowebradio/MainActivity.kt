@@ -37,6 +37,11 @@ class MainActivity : ComponentActivity() {
                         playback.stopIfPlaying(station.id)
                         repository.remove(station.id)
                         stations = repository.all()
+                    },
+                    probeStream = { input -> StreamProbe.probe(input) },
+                    onAddStation = { name, url, logoUrl ->
+                        repository.add(name, url, logoUrl)
+                        stations = repository.all()
                     }
                 )
             }

@@ -13,4 +13,19 @@
     <string name="delete_message">“%1$s” will be removed from your list.</string>
     <string name="delete_confirm">Delete</string>
     <string name="cancel">Cancel</string>
+    <string name="add_station">Add a station</string>
+    <string name="add_title">Add a station</string>
+    <string name="add_url_label">Stream URL (or .m3u / .pls playlist)</string>
+    <string name="add_name_label">Name</string>
+    <string name="add_logo_label">Logo URL (optional)</string>
+    <string name="add_test">Test</string>
+    <string name="add_save">Save</string>
+    <string name="add_testing">Testing the stream…</string>
+    <string name="add_verified">The stream works. Check the name, then save.</string>
+    <string name="error_invalid_url">This is not a valid http(s) URL.</string>
+    <string name="error_unreachable">Cannot reach this address. Check the URL and your connection.</string>
+    <string name="error_http">The server answered with error %1$d.</string>
+    <string name="error_not_a_stream">This address is a web page or file, not an audio stream.</string>
+    <string name="error_empty_playlist">The playlist contains no usable stream.</string>
+    <string name="error_no_data">The server answered but sent no audio.</string>
 </resources>
