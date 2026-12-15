@@ -7,6 +7,7 @@ package fr.korbier.autowebradio
 object StationCodec {
     private const val FIELD_SEPARATOR = '\t'
     private const val FIELD_COUNT = 5
+    private const val POSITION_INDEX = 4
 
     fun encode(stations: List<Station>): String = stations.joinToString("\n") { station ->
         listOf(station.id, station.name, station.url, station.logoUrl.orEmpty(), station.position.toString())
@@ -18,18 +19,15 @@ object StationCodec {
 
     private fun decodeLine(line: String): Station? {
         val fields = line.split(FIELD_SEPARATOR)
-        if (fields.size != FIELD_COUNT) return null
-        val position = fields[4].toIntOrNull() ?: return null
-        val id = unescape(fields[0])
-        val url = unescape(fields[2])
-        if (id.isEmpty() || url.isEmpty()) return null
-        return Station(
-            id = id,
-            name = unescape(fields[1]),
-            url = url,
-            logoUrl = unescape(fields[3]).ifEmpty { null },
-            position = position
-        )
+        val position = fields.getOrNull(POSITION_INDEX)?.toIntOrNull()
+        val id = fields.getOrNull(0)?.let(::unescape).orEmpty()
+        val url = fields.getOrNull(2)?.let(::unescape).orEmpty()
+        val valid = fields.size == FIELD_COUNT && position != null && id.isNotEmpty() && url.isNotEmpty()
+        return if (valid) {
+            Station(id, unescape(fields[1]), url, unescape(fields[3]).ifEmpty { null }, position ?: 0)
+        } else {
+            null
+        }
     }
 
     private fun escape(value: String): String = buildString {
