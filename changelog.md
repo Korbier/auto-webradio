@@ -4,6 +4,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Modifié
+- Le workflow `release.yml` fonctionne aussi quand la Release est publiée à la main depuis l'interface GitHub (qui crée le tag à la publication) : l'APK signé est ajouté à la Release existante, les notes du changelog ne sont posées que si son texte est vide, et une même version n'est pas publiée deux fois (#48).
+
 ## [1.0.0] - 2026-12-15
 
 ### Ajouté
