@@ -26,6 +26,7 @@ class PlaybackConnection(context: Context) {
     internal var controller: MediaController? = null
         private set
     private var pendingSearch: String? = null
+    private var pendingStation: Station? = null
     private val controllerFuture: ListenableFuture<MediaController>
 
     private val listener = object : Player.Listener {
@@ -47,6 +48,10 @@ class PlaybackConnection(context: Context) {
                     controller = result
                     result.addListener(listener)
                     refresh(result)
+                    pendingStation?.let { station ->
+                        pendingStation = null
+                        play(station)
+                    }
                     pendingSearch?.let { query ->
                         pendingSearch = null
                         playFromSearch(query)
@@ -63,7 +68,11 @@ class PlaybackConnection(context: Context) {
 
     /** Lance la station en direct ; le service complète l'élément avec l'URL du flux (LE-01). */
     fun play(station: Station) {
-        val player = controller ?: return
+        val player = controller
+        if (player == null) {
+            pendingStation = station
+            return
+        }
         if (player.currentMediaItem?.mediaId != station.id) {
             player.setMediaItem(MediaItem.Builder().setMediaId(station.id).build())
         }

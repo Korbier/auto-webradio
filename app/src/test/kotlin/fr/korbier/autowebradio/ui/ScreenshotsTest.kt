@@ -72,6 +72,6 @@ class ScreenshotsTest {
     private fun listActions(): StationListActions {
         val edit = EditActions({ error("hors capture") }, { _, _, _ -> }, { _, _, _, _ -> }, {}, {})
         val directory = DirectoryActions({ error("hors capture") }, {}, DirectoryPreview(ApplicationProvider.getApplicationContext()), {})
-        return StationListActions(noop, edit, directory) {}
+        return StationListActions(noop, edit, directory, PinActions({ _, _ -> }, {})) {}
     }
 }
