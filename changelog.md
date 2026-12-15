@@ -7,6 +7,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ### Modifié
 - L'écran « Annuaire » s'appelle désormais « Rechercher une station » (« Search for a station » en anglais), ainsi que le bouton de recherche de la liste (#75).
 
+### Supprimé
+- Fonction d'épingle de station : une station ne passe plus en tête de liste (l'ordre se règle par glisser-déposer) et le repère « épinglée » disparaît ; les données déjà enregistrées restent lisibles (l'ancien marqueur d'épingle est ignoré) et les raccourcis d'accueil déjà créés continuent de lancer leur station (#73).
+
 ## [1.1.0] - 2026-12-15
 
 ### Ajouté

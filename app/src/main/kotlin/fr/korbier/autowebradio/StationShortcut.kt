@@ -2,7 +2,6 @@ package fr.korbier.autowebradio
 
 import android.content.Context
 import android.content.Intent
-import android.content.pm.ShortcutManager
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
@@ -11,19 +10,19 @@ import androidx.core.graphics.drawable.IconCompat
 sealed interface ShortcutLaunch {
     data class Play(val station: Station) : ShortcutLaunch
 
-    /** La station a été supprimée ou n'est plus épinglée. */
+    /** La station a été supprimée. */
     data object Unavailable : ShortcutLaunch
 }
 
-/** Raccourci d'écran d'accueil d'une station épinglée : il lance la lecture même si l'application n'est pas ouverte. */
-object PinnedShortcut {
+/** Raccourci d'écran d'accueil d'une station : il lance la lecture même si l'application n'est pas ouverte. */
+object StationShortcut {
     const val ACTION_PLAY_STATION = "fr.korbier.autowebradio.action.PLAY_STATION"
     private const val EXTRA_STATION_ID = "station_id"
-    private const val ID_PREFIX = "pinned-"
+    private const val ID_PREFIX = "pinned-" // préfixe historique : conservé pour retrouver les raccourcis déjà créés
 
-    /** Le raccourci ne fonctionne que tant que la station existe et reste épinglée. */
+    /** Le raccourci ne fonctionne que tant que la station existe. */
     fun resolve(stations: List<Station>, stationId: String?): ShortcutLaunch {
-        val station = stations.firstOrNull { it.id == stationId && it.pinned }
+        val station = stations.firstOrNull { it.id == stationId }
         return if (station != null) ShortcutLaunch.Play(station) else ShortcutLaunch.Unavailable
     }
 
@@ -43,11 +42,6 @@ object PinnedShortcut {
             .setIntent(intent)
             .build()
         return ShortcutManagerCompat.requestPinShortcut(context, info, null)
-    }
-
-    /** Réactive le raccourci d'une station épinglée de nouveau (sans effet s'il n'a jamais été créé). */
-    fun enable(context: Context, stationId: String) {
-        runCatching { context.getSystemService(ShortcutManager::class.java)?.enableShortcuts(listOf(ID_PREFIX + stationId)) }
     }
 
     /** Désactive les raccourcis de ces stations : le lanceur affiche le message au lieu de lancer l'application. */

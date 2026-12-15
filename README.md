@@ -27,9 +27,6 @@ thème clair est aussi disponible ([capture](docs/screenshots/liste-clair.png)).
   (bouton 🔍) : écoute d'essai, puis ajout en un geste.
 - **Liste maîtrisée** : modification, suppression, réorganisation par
   glisser-déposer, import / export au format `.m3u`.
-- **Favori épinglé** : un appui long sur une station permet de l'épingler en
-  tête de liste (une seule à la fois) et de créer un raccourci d'écran
-  d'accueil qui lance directement sa lecture.
 - **Plusieurs qualités par station** : une station peut avoir plusieurs flux
   (« Haute », « Basse »…), présentés en blocs dans le formulaire et testés
   chacun ; le lecteur propose un sélecteur de qualité, mémorisé par station,

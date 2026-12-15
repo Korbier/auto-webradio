@@ -129,7 +129,7 @@ private fun AutoWebradioApp(repository: StationRepository, stations: List<Statio
                 onDeleteStation = { station ->
                     playback.stopIfPlaying(station.id)
                     repository.remove(station.id)
-                    PinnedShortcut.disable(context, listOf(station.id))
+                    StationShortcut.disable(context, listOf(station.id))
                     refresh()
                 },
                 onReorder = { ids ->
@@ -138,7 +138,7 @@ private fun AutoWebradioApp(repository: StationRepository, stations: List<Statio
                 }
             ),
             directory = directory,
-            pin = rememberPinActions(repository, refresh),
+            shortcut = rememberShortcutActions(),
             onOpenSettings = onOpenSettings
         )
     )

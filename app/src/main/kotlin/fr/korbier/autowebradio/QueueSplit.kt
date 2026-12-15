@@ -20,7 +20,7 @@ data class QueueSplit(val before: List<Station>, val after: List<Station>) {
 
 /**
  * Aligne la file de [Player] sur [stations] sans toucher à la station courante (donc sans couper le flux) :
- * ajouts, importations, épinglage, réordonnancement et suppressions faits depuis le choix de la station (#64).
+ * ajouts, importations, réordonnancement et suppressions faits depuis le choix de la station (#64).
  */
 fun Player.syncQueue(stations: List<Station>, toItem: (Station) -> MediaItem) {
     val currentId = currentMediaItem?.mediaId ?: return

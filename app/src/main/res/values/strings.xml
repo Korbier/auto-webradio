@@ -103,12 +103,9 @@
     <string name="sleep_minutes">%1$d min</string>
     <string name="sleep_remaining">Stops in %1$s</string>
     <string name="sleep_cancel">Cancel</string>
-    <string name="pin_station">Pin to top of list</string>
-    <string name="unpin_station">Unpin</string>
-    <string name="pin_shortcut">Add home screen shortcut</string>
-    <string name="pinned_label">Pinned</string>
-    <string name="pin_actions_label">Pin or add a shortcut</string>
+    <string name="create_shortcut">Add home screen shortcut</string>
+    <string name="shortcut_actions_label">Add a shortcut</string>
     <string name="shortcut_unsupported">This launcher cannot add shortcuts.</string>
-    <string name="shortcut_disabled">This station was unpinned or deleted: this shortcut no longer works.</string>
-    <string name="shortcut_unavailable">Shortcut unavailable: the station was unpinned or deleted.</string>
+    <string name="shortcut_disabled">This station was deleted: this shortcut no longer works.</string>
+    <string name="shortcut_unavailable">Shortcut unavailable: the station was deleted.</string>
 </resources>

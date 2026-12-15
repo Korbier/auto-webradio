@@ -13,30 +13,16 @@ interface StationStore {
 /** Liste des stations, stockée localement uniquement (ST-01), partagée entre l'écran et le service. */
 class StationRepository(private val store: StationStore) {
 
-    /** Liste affichée, jouée et exposée à Android Auto : la station épinglée en tête, les autres dans l'ordre manuel. */
+    /** Liste affichée, jouée et exposée à Android Auto, dans l'ordre manuel. */
     @Synchronized
-    fun all(): List<Station> = stored.sortedByDescending { it.pinned }
+    fun all(): List<Station> = stored
 
-    /** Ordre manuel, sans l'épinglage : une station désépinglée retrouve sa place. */
     private val stored: List<Station>
         get() {
             // Au premier lancement, la station de référence est pré-enregistrée (ST-08) ; elle reste supprimable.
             val raw = store.read() ?: return save(listOf(DEFAULT_STATION))
             return StationCodec.decode(raw).sortedBy { it.position }
         }
-
-    /**
-     * Épingle ou désépingle une station ; une seule est épinglée, en épingler une autre désépingle la précédente.
-     * Retourne null si la station n'existe pas.
-     */
-    @Synchronized
-    fun setPinned(id: String, pinned: Boolean): Station? {
-        val current = stored
-        if (current.none { it.id == id }) return null
-        val updated = current.map { it.copy(pinned = pinned && it.id == id) }
-        save(updated)
-        return updated.first { it.id == id }
-    }
 
     fun find(id: String): Station? = all().firstOrNull { it.id == id }
 
@@ -86,18 +72,14 @@ class StationRepository(private val store: StationStore) {
     /**
      * Applique un nouvel ordre (ST-07), repris tel quel par Android Auto et le zapping.
      * Les identifiants inconnus sont ignorés, les stations omises restent à la suite dans leur ordre actuel.
-     * La station épinglée n'est pas déplacée.
      */
     @Synchronized
     fun reorder(orderedIds: List<String>) {
         val current = stored
         val byId = current.associateBy { it.id }
-        val ordered = orderedIds.distinct().mapNotNull { byId[it] }.filterNot { it.pinned }
-        val rest = current.filter { !it.pinned && it.id !in ordered.map(Station::id).toSet() }
-        // La station épinglée garde sa place dans l'ordre manuel : le glisser-déposer ne la concerne pas.
-        val result = (ordered + rest).toMutableList()
-        current.forEachIndexed { index, station -> if (station.pinned) result.add(index.coerceAtMost(result.size), station) }
-        save(result)
+        val ordered = orderedIds.distinct().mapNotNull { byId[it] }
+        val rest = current.filter { it.id !in ordered.map(Station::id).toSet() }
+        save(ordered + rest)
     }
 
     /** Ajoute les stations importées (ST-09) dont le flux n'est pas déjà dans la liste ; retourne le nombre ajouté. */
