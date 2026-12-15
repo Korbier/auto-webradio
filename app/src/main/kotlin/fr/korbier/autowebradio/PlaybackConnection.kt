@@ -23,6 +23,7 @@ class PlaybackConnection(context: Context) {
         private set
 
     private var controller: MediaController? = null
+    private var pendingSearch: String? = null
     private val controllerFuture: ListenableFuture<MediaController>
 
     private val listener = object : Player.Listener {
@@ -40,6 +41,10 @@ class PlaybackConnection(context: Context) {
                     controller = result
                     result.addListener(listener)
                     refresh(result)
+                    pendingSearch?.let { query ->
+                        pendingSearch = null
+                        playFromSearch(query)
+                    }
                 }
 
                 override fun onFailure(t: Throwable) {
@@ -57,6 +62,21 @@ class PlaybackConnection(context: Context) {
             player.setMediaItem(MediaItem.Builder().setMediaId(station.id).build())
         }
         if (player.playbackState == Player.STATE_IDLE) player.prepare()
+        player.play()
+    }
+
+    /** Commande vocale : le service retrouve la station dont le nom correspond à [query] (AA-05). */
+    fun playFromSearch(query: String) {
+        val player = controller
+        if (player == null) {
+            pendingSearch = query
+            return
+        }
+        val item = MediaItem.Builder()
+            .setRequestMetadata(MediaItem.RequestMetadata.Builder().setSearchQuery(query).build())
+            .build()
+        player.setMediaItem(item)
+        player.prepare()
         player.play()
     }
 

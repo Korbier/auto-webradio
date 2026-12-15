@@ -1,13 +1,16 @@
 package fr.korbier.autowebradio
 
+import android.os.Bundle
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.LibraryResult
+import androidx.media3.session.MediaConstants
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
 import androidx.media3.session.SessionError
@@ -22,6 +25,7 @@ class RadioService : MediaLibraryService() {
     private lateinit var lastPlayback: LastPlaybackRepository
     private var librarySession: MediaLibrarySession? = null
 
+    @UnstableApi
     override fun onCreate() {
         super.onCreate()
         repository = StationRepository(SharedPreferencesStationStore(this))
@@ -36,9 +40,22 @@ class RadioService : MediaLibraryService() {
             )
             .setHandleAudioBecomingNoisy(true)
             .build()
+        // Suivante / précédente bouclent d'une station à l'autre, y compris depuis le volant (AA-03).
+        player.repeatMode = Player.REPEAT_MODE_ALL
         restoreLastStation()
         player.addListener(LastPlaybackSaver())
-        librarySession = MediaLibrarySession.Builder(this, player, LibraryCallback()).build()
+        librarySession = MediaLibrarySession.Builder(this, ZappingPlayer(player), LibraryCallback()).build()
+    }
+
+    /**
+     * Une station est un flux sans fin : « précédente » ne doit jamais revenir au début de la station
+     * courante, mais toujours passer à la station précédente (AA-03).
+     */
+    @UnstableApi
+    private class ZappingPlayer(player: Player) : ForwardingPlayer(player) {
+        override fun seekToPrevious() = seekToPreviousMediaItem()
+
+        override fun seekToNext() = seekToNextMediaItem()
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = librarySession
@@ -84,11 +101,36 @@ class RadioService : MediaLibraryService() {
             )
             .build()
 
+        @UnstableApi
         override fun onGetLibraryRoot(
             session: MediaLibrarySession,
             browser: MediaSession.ControllerInfo,
             params: LibraryParams?
-        ): ListenableFuture<LibraryResult<MediaItem>> = Futures.immediateFuture(LibraryResult.ofItem(root, params))
+        ): ListenableFuture<LibraryResult<MediaItem>> = Futures.immediateFuture(LibraryResult.ofItem(root, gridParams()))
+
+        // Les stations s'affichent en grille de grosses tuiles dans Android Auto (AA-01).
+        @UnstableApi
+        private fun gridParams(): LibraryParams {
+            val extras = Bundle().apply {
+                putInt(MediaConstants.EXTRAS_KEY_CONTENT_STYLE_PLAYABLE, MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_GRID_ITEM)
+                putInt(MediaConstants.EXTRAS_KEY_CONTENT_STYLE_BROWSABLE, MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_GRID_ITEM)
+            }
+            return LibraryParams.Builder().setExtras(extras).build()
+        }
+
+        // Android Auto se connecte : si la radio jouait à la coupure précédente, elle reprend (AA-04).
+        @UnstableApi
+        override fun onPostConnect(session: MediaSession, controller: MediaSession.ControllerInfo) {
+            val resume = AutoResume.shouldResume(
+                controllerPackage = controller.packageName,
+                last = lastPlayback.loadExisting(repository.all()),
+                alreadyPlaying = player.playWhenReady
+            )
+            if (resume && player.currentMediaItem != null) {
+                player.prepare()
+                player.play()
+            }
+        }
 
         override fun onGetChildren(
             session: MediaLibrarySession,
@@ -136,7 +178,11 @@ class RadioService : MediaLibraryService() {
             startIndex: Int,
             startPositionMs: Long
         ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
-            val queue = mediaItems.singleOrNull()?.let { StationQueue.of(repository.all(), it.mediaId) }
+            val stations = repository.all()
+            val item = mediaItems.singleOrNull()
+            val searchQuery = item?.requestMetadata?.searchQuery
+            if (searchQuery != null) return resolveVoiceSearch(stations, searchQuery)
+            val queue = item?.let { StationQueue.of(stations, it.mediaId) }
             val result = if (queue != null) {
                 MediaSession.MediaItemsWithStartPosition(queue.stations.map(Station::toMediaItem), queue.startIndex, C.TIME_UNSET)
             } else {
@@ -145,6 +191,17 @@ class RadioService : MediaLibraryService() {
             }
             return Futures.immediateFuture(result)
         }
+    }
+
+    // Commande vocale « Mets [station] » : l'élément porte la requête et aucun identifiant (AA-05).
+    @UnstableApi
+    private fun resolveVoiceSearch(stations: List<Station>, query: String): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+        val last = lastPlayback.load()?.stationId
+        val queue = StationSearch.find(stations, query, last)?.let { StationQueue.of(stations, it.id) }
+            ?: return Futures.immediateFailedFuture(IllegalArgumentException("Aucune station ne correspond à « $query »"))
+        return Futures.immediateFuture(
+            MediaSession.MediaItemsWithStartPosition(queue.stations.map(Station::toMediaItem), queue.startIndex, C.TIME_UNSET)
+        )
     }
 
     companion object {
