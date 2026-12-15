@@ -15,8 +15,27 @@ android {
         applicationId = "fr.korbier.autowebradio"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        // versionCode = major * 10000 + minor * 100 + patch ; versionName doit correspondre au tag Git (voir release.yml).
+        versionCode = 10000
+        versionName = "1.0.0"
+    }
+
+    // Signature de release : le keystore vient de variables d'environnement (secrets GitHub, voir release.yml).
+    val releaseKeystore = System.getenv("AUTOWEBRADIO_KEYSTORE_FILE")
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("AUTOWEBRADIO_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("AUTOWEBRADIO_KEY_ALIAS")
+                keyPassword = System.getenv("AUTOWEBRADIO_KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (releaseKeystore != null) signingConfig = signingConfigs.getByName("release")
+        }
     }
 
     compileOptions {
@@ -29,6 +48,9 @@ android {
     }
     buildFeatures {
         compose = true
+    }
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
     }
 }
 
@@ -50,6 +72,12 @@ dependencies {
     // org.json de l'API Android n'est qu'une coquille vide dans les tests JVM : on la remplace par la vraie.
     testImplementation("org.json:json:20261213")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
+    // Captures d'écran du README (docs/screenshots), générées sur la JVM : voir ScreenshotsTest.
+    testImplementation("org.robolectric:robolectric:4.16.1")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.59.0")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.59.0")
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
 
 detekt {

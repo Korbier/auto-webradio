@@ -52,12 +52,6 @@ fun SettingsScreen(settings: AppSettings, onChange: (AppSettings) -> Unit, files
                 checked = settings.autoResume,
                 onCheckedChange = { onChange(settings.copy(autoResume = it)) }
             )
-            SwitchRow(
-                title = stringResource(R.string.setting_bluetooth),
-                description = stringResource(R.string.setting_bluetooth_desc),
-                checked = settings.bluetoothPlay,
-                onCheckedChange = { onChange(settings.copy(bluetoothPlay = it)) }
-            )
         }
         Rule(3.dp)
         SectionLabel(stringResource(R.string.settings_list), Modifier.padding(top = 16.dp))

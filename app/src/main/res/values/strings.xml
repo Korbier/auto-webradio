@@ -43,8 +43,6 @@
     <string name="back">Back</string>
     <string name="setting_auto_resume">Resume when Android Auto starts</string>
     <string name="setting_auto_resume_desc">If the radio was playing when you left, it starts again when the car connects.</string>
-    <string name="setting_bluetooth">Play when the car\'s Bluetooth connects</string>
-    <string name="setting_bluetooth_desc">Saved for a future version: it has no effect yet.</string>
     <string name="setting_theme">Theme</string>
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>

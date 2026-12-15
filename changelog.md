@@ -4,7 +4,12 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+## [1.0.0] - 2026-12-15
+
 ### Ajouté
+- README.md en français (présentation, fonctionnalités, installation de l'APK et activation des sources inconnues d'Android Auto, compilation, publication, CI, organisation du dépôt, crédits) avec captures d'écran réelles `docs/screenshots/` générées sur la JVM par `ScreenshotsTest` (Robolectric + Roborazzi, désactivé par défaut) (#46).
+- Licence MIT (fichier `LICENSE`) (#46).
+- Workflow GitHub Actions `release.yml` : un tag `X.Y.Z` compile l'APK de release signé avec une clé stockée dans les secrets du dépôt et publie une Release GitHub (APK, `SHA256SUMS.txt`, notes tirées de ce changelog) (#46).
 - Recherche de stations dans l'annuaire Radio Browser (bouton 🔍 de la liste) : saisie temporisée, serveurs découverts par DNS avec liste de secours et repli de l'un à l'autre, User-Agent `AutoWebradio/<version>` sans donnée personnelle, résultats avec pays, codec, débit et logo (pochette générée sinon), écoute d'essai en un toucher, comptage des clics auprès de l'annuaire, ajout via le formulaire pré-rempli dont le test de lecture est relancé, états vide / hors connexion / erreur avec « Réessayer » ; textes en français et en anglais (#44).
 - Icône « Cadran » (échelle de fréquences et aiguille jaune-vert sur noir) : icône adaptative avec calque monochrome pour les icônes thématiques d'Android 13 et icône ronde, pictogramme monochrome de notification média, écran de démarrage Android 12+ sur fond noir, manifeste mis à jour, et assets de présentation dans `docs/store/` (icône 512×512, idée de visuel 1024×500) ; rien n'est publié (#42).
 - Écrans de réglages (bouton ⚙ de la liste) et « À propos » : reprise automatique au démarrage d'Android Auto (activée par défaut, appliquée par le service), lecture au branchement Bluetooth du véhicule (désactivée par défaut, mémorisée pour #36), thème système / clair / sombre, version et engagements sur les données locales ; textes en français et en anglais (#11).
@@ -19,8 +24,15 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Spécifications fonctionnelles v0.1 importées depuis Notion dans `docs/specifications.md` (#3).
 
 ### Modifié
+- Version 1.0.0 (`versionName`, `versionCode` 10000) ; le dépôt passe de « privé sans licence » à public sous licence MIT ; l'issue #36 (lecture au branchement Bluetooth, AA-07) est reportée en V2 (#46).
 - Identité visuelle « Affiche » : thèmes clair et sombre à angles droits, filets épais et accent jaune-vert fluo, polices Bricolage Grotesque et JetBrains Mono, pochettes générées (initiale géante sur aplat de couleur stable) pour les stations sans logo, logos sur plaque claire, lecteur plein écran ouvert depuis le mini-lecteur (titre ICY en bloc inversé), formulaire d'ajout / modification plein écran, mode « Modifier » pour éditer, supprimer et réordonner, import / export et « À propos » déplacés dans les réglages ; la pochette générée est aussi le visuel des stations sans logo dans Android Auto et la notification (#40).
 - Migration de la chaîne d'outils : AGP 9.5.3 (Kotlin intégré), Kotlin 2.5.0 avec le plugin Gradle Compose Compiler, Compose BOM 2026.12.00, Media3 1.11.1, Coil 3, compileSdk 37.1 ; remplace la PR Dependabot #29 (#30).
 - Le projet Android est extrait du workflow CI vers un projet Gradle versionné (wrapper 8.7, `.gitignore`, CI simplifiée à `./gradlew assembleDebug`) (#1).
 - Questions ouvertes de la V1 tranchées : nom « AutoWebradio » et paquet `fr.korbier.autowebradio`, minSdk 26, interface en français et anglais, logos saisis à la main en V1 (automatiques en V2), dépôt privé sans licence, V3 différée, pile Kotlin/Media3/Compose (#2).
 - L'application est renommée « AutoWebradio » et son paquet devient `fr.korbier.autowebradio` (`namespace`, `applicationId`, sources Kotlin, nom de l'artefact CI) (#14).
+
+### Supprimé
+- Réglage « Lire au branchement Bluetooth du véhicule », qui n'avait aucun effet : son interrupteur, ses textes et le champ `bluetoothPlay` sont retirés ; une ancienne valeur enregistrée est simplement ignorée (#46).
+
+[Non publié]: https://github.com/Korbier/auto-webradio/compare/1.0.0...HEAD
+[1.0.0]: https://github.com/Korbier/auto-webradio/releases/tag/1.0.0

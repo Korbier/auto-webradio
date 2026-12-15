@@ -18,20 +18,25 @@ class SettingsTest {
     fun `valeurs par defaut au premier lancement`() {
         val settings = SettingsRepository(MemoryStore()).load()
         assertTrue(settings.autoResume)
-        assertFalse(settings.bluetoothPlay)
         assertEquals(ThemeMode.SYSTEM, settings.theme)
     }
 
     @Test
     fun `les reglages enregistres sont relus`() {
         val store = MemoryStore()
-        SettingsRepository(store).save(AppSettings(autoResume = false, bluetoothPlay = true, theme = ThemeMode.DARK))
-        assertEquals(AppSettings(false, true, ThemeMode.DARK), SettingsRepository(store).load())
+        SettingsRepository(store).save(AppSettings(autoResume = false, theme = ThemeMode.DARK))
+        assertEquals(AppSettings(false, ThemeMode.DARK), SettingsRepository(store).load())
     }
 
     @Test
     fun `valeurs illisibles retombent sur les defauts`() {
         val store = MemoryStore(mutableMapOf("auto_resume" to "peut-etre", "theme" to "VIOLET"))
+        assertEquals(AppSettings(), SettingsRepository(store).load())
+    }
+
+    @Test
+    fun `l ancienne cle bluetooth est ignoree`() {
+        val store = MemoryStore(mutableMapOf("bluetooth_play" to "true"))
         assertEquals(AppSettings(), SettingsRepository(store).load())
     }
 
