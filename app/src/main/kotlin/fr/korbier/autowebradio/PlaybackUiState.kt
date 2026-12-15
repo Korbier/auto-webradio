@@ -7,7 +7,9 @@ data class PlaybackUiState(
     val mediaArtist: String? = null,
     val isPlaying: Boolean = false,
     val isBuffering: Boolean = false,
-    val network: NetworkStatus = NetworkStatus.OK
+    val network: NetworkStatus = NetworkStatus.OK,
+    /** Échéance de la minuterie d'endormissement (horloge `SystemClock.elapsedRealtime`), null si aucune. */
+    val sleepEndsAtMs: Long? = null
 )
 
 /**

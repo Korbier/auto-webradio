@@ -88,4 +88,8 @@
     <string name="directory_preview_loading">Connecting…</string>
     <string name="directory_preview_playing">Preview playing</string>
     <string name="directory_preview_failed">Cannot play this stream</string>
+    <string name="sleep_timer">Sleep timer</string>
+    <string name="sleep_minutes">%1$d min</string>
+    <string name="sleep_remaining">Stops in %1$s</string>
+    <string name="sleep_cancel">Cancel</string>
 </resources>

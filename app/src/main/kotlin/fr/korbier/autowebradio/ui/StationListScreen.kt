@@ -37,7 +37,9 @@ class PlaybackActions(
     val onPlayStation: (Station) -> Unit,
     val onTogglePlayPause: () -> Unit,
     val onNext: () -> Unit,
-    val onPrevious: () -> Unit
+    val onPrevious: () -> Unit,
+    /** Minuterie d'endormissement : durée en minutes, 0 pour l'annuler. */
+    val onSleepTimer: (Int) -> Unit
 )
 
 /** Actions d'ajout, de modification, de suppression et de réorganisation des stations. */
