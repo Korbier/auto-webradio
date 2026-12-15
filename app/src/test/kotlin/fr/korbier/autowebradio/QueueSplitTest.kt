@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-class QueueSyncTest {
+class QueueSplitTest {
     private fun station(id: String) = Station(id, id.uppercase(), "https://$id.example/live", null, 0)
 
     private val a = station("a")

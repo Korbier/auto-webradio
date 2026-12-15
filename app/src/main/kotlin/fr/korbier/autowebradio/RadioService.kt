@@ -67,7 +67,7 @@ class RadioService : MediaLibraryService() {
         restoreLastStation()
         setUpAudioFocus()
         player.addListener(LastPlaybackSaver())
-        librarySession = MediaLibrarySession.Builder(this, ZappingPlayer(player, ::syncQueue), LibraryCallback()).build()
+        librarySession = MediaLibrarySession.Builder(this, ZappingPlayer(player) { player.syncQueue(repository.all()) { it.item() } }, LibraryCallback()).build()
         // Pictogramme monochrome de la barre d'état et de la notification média (le cadran).
         val notificationProvider = DefaultMediaNotificationProvider.Builder(this).build()
         notificationProvider.setSmallIcon(R.drawable.ic_notification)
@@ -262,21 +262,6 @@ class RadioService : MediaLibraryService() {
 
     /** Élément média de la station ; sans logo, sa pochette générée sert de visuel à Android Auto. */
     private fun Station.item(): MediaItem = toMediaItem(if (logoUrl == null) covers.pngFor(name) else null)
-
-    /**
-     * Aligne la file de lecture sur la liste des stations sans toucher à la station courante (donc sans couper le flux) :
-     * ajouts, importations, épinglage, réordonnancement et suppressions faits depuis le choix de la station (#64).
-     */
-    private fun syncQueue() {
-        val currentId = player.currentMediaItem?.mediaId ?: return
-        val queueIds = (0 until player.mediaItemCount).map { player.getMediaItemAt(it).mediaId }
-        val split = QueueSplit.of(repository.all(), queueIds, currentId) ?: return
-        val current = player.currentMediaItemIndex
-        player.removeMediaItems(current + 1, player.mediaItemCount)
-        player.removeMediaItems(0, current)
-        player.addMediaItems(0, split.before.map { it.item() })
-        player.addMediaItems(split.after.map { it.item() })
-    }
 
     /** Recharge la dernière station, en pause et sans connexion au flux, pour que l'écran l'affiche (LE-04). */
     private fun restoreLastStation() {
