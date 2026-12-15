@@ -85,6 +85,11 @@ class PlaybackConnection(context: Context) {
         player.play()
     }
 
+    /** Met la radio en pause, par exemple avant une écoute d'essai de l'annuaire. */
+    fun pause() {
+        controller?.pause()
+    }
+
     fun togglePlayPause() {
         val player = controller ?: return
         if (state.network == NetworkStatus.UNREACHABLE) {

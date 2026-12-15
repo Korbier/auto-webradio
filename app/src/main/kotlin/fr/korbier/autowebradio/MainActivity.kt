@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import fr.korbier.autowebradio.ui.AutoWebradioTheme
+import fr.korbier.autowebradio.ui.DirectoryActions
 import fr.korbier.autowebradio.ui.EditActions
 import fr.korbier.autowebradio.ui.FileActions
 import fr.korbier.autowebradio.ui.PlaybackActions
@@ -83,6 +84,7 @@ private fun AutoWebradioApp(repository: StationRepository, stations: List<Statio
     val context = LocalContext.current
     val playback = remember { PlaybackConnection(context) }
     DisposableEffect(playback) { onDispose { playback.release() } }
+    val directory = rememberDirectoryActions(playback::pause)
     val activity = LocalActivity.current
     var searchHandled by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(playback) {
@@ -122,9 +124,32 @@ private fun AutoWebradioApp(repository: StationRepository, stations: List<Statio
                     refresh()
                 }
             ),
+            directory = directory,
             onOpenSettings = onOpenSettings
         )
     )
+}
+
+/** Annuaire Radio Browser et écoute d'essai (ST-10) ; le lecteur d'essai est libéré avec l'écran. */
+@Composable
+private fun rememberDirectoryActions(pausePlayback: () -> Unit): DirectoryActions {
+    val context = LocalContext.current
+    val client = remember {
+        RadioBrowserClient(ServerList(RadioBrowserServers::discoverByDns)::get, UrlTextFetcher(versionName(context)))
+    }
+    val preview = remember { DirectoryPreview(context) }
+    DisposableEffect(preview) { onDispose { preview.release() } }
+    return remember(client, preview) {
+        DirectoryActions(
+            search = { query -> withContext(Dispatchers.IO) { client.search(query) } },
+            countClick = { uuid ->
+                withContext(Dispatchers.IO) { client.resolve(uuid) }
+                Unit
+            },
+            preview = preview,
+            onPausePlayback = pausePlayback
+        )
+    }
 }
 
 private fun versionName(context: Context): String =

@@ -50,7 +50,7 @@
     <string name="theme_dark">Sombre</string>
     <string name="about_title">À propos</string>
     <string name="about_version">Version %1$s</string>
-    <string name="about_privacy">Tout reste sur cet appareil : vos stations et réglages sont stockés localement. Aucun compte, aucune publicité, aucune donnée collectée, aucun serveur de notre côté.</string>
+    <string name="about_privacy">Tout reste sur cet appareil : vos stations et réglages sont stockés localement. Aucun compte, aucune publicité, aucune donnée collectée, aucun serveur de notre côté. Seule exception, la recherche facultative dans l\'annuaire, qui envoie à Radio Browser le texte que vous tapez.</string>
     <string name="about_libraries">Réalisée avec AndroidX Media3, Jetpack Compose et Coil. Polices : Bricolage Grotesque et JetBrains Mono (licence SIL OFL).</string>
     <plurals name="stations_count">
         <item quantity="one">%1$d station</item>
@@ -67,4 +67,21 @@
     <string name="settings_list">Liste</string>
     <string name="setting_on">OUI</string>
     <string name="setting_off">NON</string>
+    <string name="directory_open">Rechercher dans l\'annuaire Radio Browser</string>
+    <string name="directory_title">Annuaire</string>
+    <string name="directory_query_label">Nom de la station</string>
+    <string name="directory_hint">Tapez au moins 2 lettres du nom d\'une station.</string>
+    <string name="directory_loading">Recherche…</string>
+    <string name="directory_empty">Aucune station trouvée pour « %1$s ».</string>
+    <string name="directory_offline">L\'annuaire est injoignable. Vérifiez votre connexion.</string>
+    <string name="directory_unavailable">L\'annuaire a renvoyé une erreur. Réessayez dans un instant.</string>
+    <string name="directory_retry">Réessayer</string>
+    <string name="directory_source">Données : radio-browser.info</string>
+    <string name="directory_bitrate">%1$d kbit/s</string>
+    <string name="directory_preview_named">Écouter %1$s</string>
+    <string name="directory_stop_named">Arrêter l\'écoute de %1$s</string>
+    <string name="directory_add_named">Ajouter %1$s</string>
+    <string name="directory_preview_loading">Connexion…</string>
+    <string name="directory_preview_playing">Écoute d\'essai en cours</string>
+    <string name="directory_preview_failed">Ce flux ne peut pas être lu</string>
 </resources>

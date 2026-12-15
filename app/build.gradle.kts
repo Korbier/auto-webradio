@@ -47,6 +47,9 @@ dependencies {
     implementation("com.google.guava:guava:33.8.0-android")
 
     testImplementation("junit:junit:4.13.2")
+    // org.json de l'API Android n'est qu'une coquille vide dans les tests JVM : on la remplace par la vraie.
+    testImplementation("org.json:json:20261213")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
 }
 
 detekt {

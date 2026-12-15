@@ -23,3 +23,6 @@ local.properties
 # Système
 .DS_Store
 Thumbs.db
+
+# Cache du compilateur Kotlin
+.kotlin/
