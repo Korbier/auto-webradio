@@ -31,8 +31,6 @@
     <string name="error_empty_playlist">La playlist ne contient aucun flux exploitable.</string>
     <string name="error_no_data">Le serveur répond mais n\'envoie aucun son.</string>
     <string name="edit_title">Modifier la station</string>
-    <string name="edit_station">Modifier</string>
-    <string name="delete_station">Supprimer</string>
     <string name="move_station">Glisser pour réordonner</string>
     <string name="import_list">Importer</string>
     <string name="export_list">Exporter</string>
@@ -47,11 +45,26 @@
     <string name="setting_bluetooth">Lire au branchement Bluetooth du véhicule</string>
     <string name="setting_bluetooth_desc">Enregistré pour une prochaine version : sans effet pour l\'instant.</string>
     <string name="setting_theme">Thème</string>
-    <string name="theme_system">Suivre le système</string>
+    <string name="theme_system">Système</string>
     <string name="theme_light">Clair</string>
     <string name="theme_dark">Sombre</string>
     <string name="about_title">À propos</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_privacy">Tout reste sur cet appareil : vos stations et réglages sont stockés localement. Aucun compte, aucune publicité, aucune donnée collectée, aucun serveur de notre côté.</string>
-    <string name="about_libraries">Réalisée avec AndroidX Media3, Jetpack Compose et Coil.</string>
+    <string name="about_libraries">Réalisée avec AndroidX Media3, Jetpack Compose et Coil. Polices : Bricolage Grotesque et JetBrains Mono (licence SIL OFL).</string>
+    <plurals name="stations_count">
+        <item quantity="one">%1$d station</item>
+        <item quantity="many">%1$d stations</item>
+        <item quantity="other">%1$d stations</item>
+    </plurals>
+    <string name="edit_mode_enter">Modifier la liste</string>
+    <string name="edit_mode_done">Terminer la modification</string>
+    <string name="edit_station_named">Modifier %1$s</string>
+    <string name="delete_station_named">Supprimer %1$s</string>
+    <string name="open_player">Ouvrir le lecteur</string>
+    <string name="close_player">Fermer le lecteur</string>
+    <string name="previous_station">Station précédente</string>
+    <string name="settings_list">Liste</string>
+    <string name="setting_on">OUI</string>
+    <string name="setting_off">NON</string>
 </resources>

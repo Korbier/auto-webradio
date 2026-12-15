@@ -20,4 +20,18 @@ class PlaybackUiStateTest {
         assertNull(trackTitle("Ma radio", null))
         assertNull(trackTitle("Ma radio", "   "))
     }
+
+    @Test
+    fun `le titre ICY est separe en artiste et titre`() {
+        assertEquals("Nina Simone" to "Feeling Good", splitTrackTitle("Nina Simone — Feeling Good"))
+        assertEquals("Bonobo" to "Kerala", splitTrackTitle("Bonobo - Kerala"))
+        assertEquals("A" to "B - C", splitTrackTitle("A - B - C"))
+    }
+
+    @Test
+    fun `sans separateur exploitable tout est le titre`() {
+        assertEquals(null to "Kerala", splitTrackTitle("Kerala"))
+        assertEquals(null to "- Kerala", splitTrackTitle("- Kerala"))
+        assertEquals(null to "Bonobo - ", splitTrackTitle("Bonobo - "))
+    }
 }

@@ -1,39 +1,51 @@
 package fr.korbier.autowebradio.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.korbier.autowebradio.AppSettings
 import fr.korbier.autowebradio.R
 import fr.korbier.autowebradio.ThemeMode
 
-/** Écran de réglages (UI-04). Chaque changement est enregistré aussitôt. */
+/** Écran de réglages (UI-04). Chaque changement est enregistré aussitôt ; l'import / export de la liste et « À propos » y vivent. */
 @Composable
-fun SettingsScreen(settings: AppSettings, onChange: (AppSettings) -> Unit, onAbout: () -> Unit, onBack: () -> Unit) {
+fun SettingsScreen(settings: AppSettings, onChange: (AppSettings) -> Unit, files: FileActions, versionName: String, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
-    Scaffold { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp)) {
-            ScreenHeader(stringResource(R.string.settings_title), onBack)
+    Column(Modifier.fillMaxSize().background(Affiche.colors.background).verticalScroll(rememberScrollState()).padding(18.dp)) {
+        AfficheIconButton(AfficheIcons.Back, stringResource(R.string.back), onBack)
+        Text(
+            text = stringResource(R.string.settings_title),
+            style = AfficheText.display(60, 0.92f, -0.045f),
+            modifier = Modifier.padding(top = 18.dp)
+        )
+        SectionLabel(stringResource(R.string.setting_theme), Modifier.padding(top = 26.dp))
+        ThemeChoice(settings.theme) { onChange(settings.copy(theme = it)) }
+        Column(Modifier.padding(top = 26.dp)) {
             SwitchRow(
                 title = stringResource(R.string.setting_auto_resume),
                 description = stringResource(R.string.setting_auto_resume_desc),
@@ -46,63 +58,98 @@ fun SettingsScreen(settings: AppSettings, onChange: (AppSettings) -> Unit, onAbo
                 checked = settings.bluetoothPlay,
                 onCheckedChange = { onChange(settings.copy(bluetoothPlay = it)) }
             )
-            ThemeChoice(settings.theme) { onChange(settings.copy(theme = it)) }
-            TextButton(onClick = onAbout) { Text(stringResource(R.string.about_title)) }
         }
-    }
-}
-
-/** Écran « À propos » (UI-04) : version et engagements sur les données. */
-@Composable
-fun AboutScreen(versionName: String, onBack: () -> Unit) {
-    BackHandler(onBack = onBack)
-    Scaffold { padding ->
-        Column(
-            modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            ScreenHeader(stringResource(R.string.about_title), onBack)
-            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
-            Text(stringResource(R.string.about_version, versionName))
-            Text(stringResource(R.string.about_privacy))
-            Text(stringResource(R.string.about_libraries), style = MaterialTheme.typography.bodySmall)
+        Rule(3.dp)
+        SectionLabel(stringResource(R.string.settings_list), Modifier.padding(top = 16.dp))
+        Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            AfficheTextButton(stringResource(R.string.import_list), files.onImport, Modifier.weight(1f).height(54.dp))
+            AfficheTextButton(stringResource(R.string.export_list), files.onExport, Modifier.weight(1f).height(54.dp))
         }
+        AboutBlock(versionName, Modifier.padding(top = 30.dp))
     }
 }
 
+/** Bloc « À propos » inversé : version et engagements sur les données (UI-04). */
 @Composable
-private fun ScreenHeader(title: String, onBack: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        TextButton(onClick = onBack) { Text(stringResource(R.string.back)) }
-        Text(text = title, style = MaterialTheme.typography.headlineMedium)
+private fun AboutBlock(versionName: String, modifier: Modifier) {
+    val colors = Affiche.colors
+    Column(modifier.fillMaxWidth().background(colors.foreground).padding(16.dp)) {
+        Text(stringResource(R.string.about_title), style = AfficheText.display(26, 1f, -0.03f), color = colors.background)
+        Text(
+            text = stringResource(R.string.app_name) + " · " + stringResource(R.string.about_version, versionName),
+            style = AfficheText.mono(13),
+            color = colors.background,
+            modifier = Modifier.padding(top = 2.dp)
+        )
+        Text(
+            stringResource(R.string.about_privacy),
+            style = AfficheText.body(14),
+            color = colors.background,
+            modifier = Modifier.padding(top = 10.dp)
+        )
+        Text(
+            stringResource(R.string.about_libraries),
+            style = AfficheText.body(13),
+            color = colors.background,
+            modifier = Modifier.padding(top = 8.dp)
+        )
     }
 }
 
+/** Interrupteur à texte OUI / NON : l'état est écrit, pas seulement coloré. */
 @Composable
 private fun SwitchRow(title: String, description: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().clickable { onCheckedChange(!checked) }.padding(vertical = 8.dp)
-    ) {
-        Column(Modifier.weight(1f).padding(end = 16.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            Text(description, style = MaterialTheme.typography.bodySmall)
+    val colors = Affiche.colors
+    Column {
+        Rule(3.dp)
+        Row(Modifier.padding(vertical = 16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f)) {
+                Text(title, style = AfficheText.body(18).copy(fontWeight = FontWeight.ExtraBold))
+                Text(description, style = AfficheText.body(14), modifier = Modifier.padding(top = 4.dp))
+            }
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(width = 76.dp, height = 48.dp)
+                    .background(if (checked) colors.accent else Color.Transparent)
+                    .border(3.dp, colors.rule)
+                    .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+            ) {
+                Text(
+                    text = stringResource(if (checked) R.string.setting_on else R.string.setting_off),
+                    style = AfficheText.mono(14),
+                    color = if (checked) colors.onAccent else colors.foreground
+                )
+            }
         }
-        Switch(checked = checked, onCheckedChange = null)
     }
 }
 
+/** Choix du thème en trois segments ; le segment retenu est plein et porte une coche. */
 @Composable
 private fun ThemeChoice(selected: ThemeMode, onSelect: (ThemeMode) -> Unit) {
-    Column(Modifier.padding(vertical = 8.dp)) {
-        Text(stringResource(R.string.setting_theme), style = MaterialTheme.typography.titleMedium)
+    val colors = Affiche.colors
+    Row(Modifier.padding(top = 8.dp).fillMaxWidth().border(3.dp, colors.rule)) {
         ThemeMode.entries.forEach { mode ->
+            val isSelected = mode == selected
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth().selectable(selected = mode == selected, role = Role.RadioButton) { onSelect(mode) }
+                horizontalArrangement = Arrangement.Center,
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 52.dp)
+                    .background(if (isSelected) colors.accent else Color.Transparent)
+                    .selectable(selected = isSelected, role = Role.RadioButton) { onSelect(mode) }
             ) {
-                RadioButton(selected = mode == selected, onClick = null)
-                Text(stringResource(themeLabel(mode)), modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 8.dp))
+                if (isSelected) {
+                    Icon(AfficheIcons.Check, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(16.dp))
+                    Box(Modifier.width(4.dp))
+                }
+                Text(
+                    text = stringResource(themeLabel(mode)),
+                    style = AfficheText.display(15, 1f, -0.01f),
+                    color = if (isSelected) colors.onAccent else colors.foreground
+                )
             }
         }
     }

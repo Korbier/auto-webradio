@@ -34,12 +34,14 @@ class RadioService : MediaLibraryService() {
     private lateinit var recovery: PlaybackRecovery
     private lateinit var focusController: AudioFocusController
     private lateinit var focusRequester: AudioFocusRequester
+    private lateinit var covers: CoverArtwork
     private val mainHandler = Handler(Looper.getMainLooper())
 
     @UnstableApi
     override fun onCreate() {
         super.onCreate()
         repository = StationRepository(SharedPreferencesStationStore(this))
+        covers = CoverArtwork(this)
         lastPlayback = LastPlaybackRepository(SharedPreferencesLastPlaybackStore(this))
         player = ExoPlayer.Builder(this)
             .setAudioAttributes(
@@ -203,12 +205,15 @@ class RadioService : MediaLibraryService() {
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = librarySession
 
+    /** Élément média de la station ; sans logo, sa pochette générée sert de visuel à Android Auto. */
+    private fun Station.item(): MediaItem = toMediaItem(if (logoUrl == null) covers.pngFor(name) else null)
+
     /** Recharge la dernière station, en pause et sans connexion au flux, pour que l'écran l'affiche (LE-04). */
     private fun restoreLastStation() {
         val stations = repository.all()
         val last = lastPlayback.loadExisting(stations) ?: return
         val queue = StationQueue.of(stations, last.stationId) ?: return
-        player.setMediaItems(queue.stations.map(Station::toMediaItem), queue.startIndex, C.TIME_UNSET)
+        player.setMediaItems(queue.stations.map { it.item() }, queue.startIndex, C.TIME_UNSET)
     }
 
     /** Mémorise la station courante et son état à chaque changement. */
@@ -289,7 +294,7 @@ class RadioService : MediaLibraryService() {
             pageSize: Int,
             params: LibraryParams?
         ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = Futures.immediateFuture(
-            LibraryResult.ofItemList(ImmutableList.copyOf(repository.all().map(Station::toMediaItem)), params)
+            LibraryResult.ofItemList(ImmutableList.copyOf(repository.all().map { it.item() }), params)
         )
 
         @UnstableApi
@@ -298,7 +303,7 @@ class RadioService : MediaLibraryService() {
             browser: MediaSession.ControllerInfo,
             mediaId: String
         ): ListenableFuture<LibraryResult<MediaItem>> {
-            val item = if (mediaId == ROOT_ID) root else repository.find(mediaId)?.toMediaItem()
+            val item = if (mediaId == ROOT_ID) root else repository.find(mediaId)?.item()
             return Futures.immediateFuture(
                 if (item != null) {
                     LibraryResult.ofItem(item, null)
@@ -314,7 +319,7 @@ class RadioService : MediaLibraryService() {
             controller: MediaSession.ControllerInfo,
             mediaItems: MutableList<MediaItem>
         ): ListenableFuture<MutableList<MediaItem>> {
-            val resolved = mediaItems.map { repository.find(it.mediaId)?.toMediaItem() ?: it }.toMutableList()
+            val resolved = mediaItems.map { repository.find(it.mediaId)?.item() ?: it }.toMutableList()
             return Futures.immediateFuture(resolved)
         }
 
@@ -333,9 +338,9 @@ class RadioService : MediaLibraryService() {
             if (searchQuery != null) return resolveVoiceSearch(stations, searchQuery)
             val queue = item?.let { StationQueue.of(stations, it.mediaId) }
             val result = if (queue != null) {
-                MediaSession.MediaItemsWithStartPosition(queue.stations.map(Station::toMediaItem), queue.startIndex, C.TIME_UNSET)
+                MediaSession.MediaItemsWithStartPosition(queue.stations.map { it.item() }, queue.startIndex, C.TIME_UNSET)
             } else {
-                val resolved = mediaItems.map { repository.find(it.mediaId)?.toMediaItem() ?: it }
+                val resolved = mediaItems.map { repository.find(it.mediaId)?.item() ?: it }
                 MediaSession.MediaItemsWithStartPosition(resolved, startIndex, startPositionMs)
             }
             return Futures.immediateFuture(result)
@@ -349,7 +354,7 @@ class RadioService : MediaLibraryService() {
         val queue = StationSearch.find(stations, query, last)?.let { StationQueue.of(stations, it.id) }
             ?: return Futures.immediateFailedFuture(IllegalArgumentException("Aucune station ne correspond à « $query »"))
         return Futures.immediateFuture(
-            MediaSession.MediaItemsWithStartPosition(queue.stations.map(Station::toMediaItem), queue.startIndex, C.TIME_UNSET)
+            MediaSession.MediaItemsWithStartPosition(queue.stations.map { it.item() }, queue.startIndex, C.TIME_UNSET)
         )
     }
 

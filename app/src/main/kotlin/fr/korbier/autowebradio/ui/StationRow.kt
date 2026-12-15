@@ -1,0 +1,123 @@
+package fr.korbier.autowebradio.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import fr.korbier.autowebradio.R
+import fr.korbier.autowebradio.Station
+
+private val RowHeight = 82.dp
+private val CoverSize = 56.dp
+private val ActionSize = 44.dp
+
+/** Ce que la ligne affiche : la station, son rang, son état de lecture et le mode Modifier. */
+internal class StationRowState(val station: Station, val number: Int, val isCurrent: Boolean, val isPlaying: Boolean, val editMode: Boolean)
+
+/** Actions d'une ligne : toucher, modifier, supprimer et poignée de glisser-déposer. */
+internal class StationRowActions(val onClick: () -> Unit, val onEdit: () -> Unit, val onDelete: () -> Unit, val dragHandle: Modifier)
+
+/**
+ * Ligne de la liste : pochette, nom en gros, état de la station en cours (texte + égaliseur, jamais la seule couleur),
+ * rang à droite ; en mode Modifier, les boutons modifier / supprimer et la poignée de réorganisation remplacent le rang.
+ */
+@Composable
+internal fun StationRow(state: StationRowState, actions: StationRowActions, modifier: Modifier = Modifier) {
+    val colors = Affiche.colors
+    val background = if (state.isCurrent) colors.accent else Color.Transparent
+    val content = if (state.isCurrent) colors.onAccent else colors.foreground
+    Column(modifier) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().background(background).heightIn(min = RowHeight).padding(start = 18.dp, end = 8.dp)
+        ) {
+            RowIdentity(state, content, actions.onClick, Modifier.weight(1f))
+            if (state.editMode) {
+                RowEditActions(state.station.name, actions)
+            } else {
+                if (state.isCurrent && state.isPlaying) {
+                    EqualizerBars(active = true, color = content, modifier = Modifier.padding(horizontal = 8.dp).height(24.dp))
+                }
+                Text(
+                    text = state.number.toString().padStart(2, '0'),
+                    style = AfficheText.mono(14),
+                    color = content,
+                    modifier = Modifier.width(36.dp).padding(start = 4.dp)
+                )
+            }
+        }
+        Rule(3.dp)
+    }
+}
+
+@Composable
+private fun RowIdentity(state: StationRowState, content: Color, onClick: () -> Unit, modifier: Modifier) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .heightIn(min = RowHeight)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { selected = state.isCurrent }
+    ) {
+        StationCoverView(
+            look = CoverLook(state.station.name, inverted = state.isCurrent),
+            logoUrl = state.station.logoUrl,
+            modifier = Modifier.size(CoverSize)
+        )
+        Spacer(Modifier.width(14.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(
+                text = state.station.name,
+                style = AfficheText.display(if (state.editMode) 24 else 30, 1f, -0.035f),
+                color = content,
+                maxLines = if (state.editMode) 2 else 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (state.isCurrent) {
+                Text(
+                    text = stringResource(if (state.isPlaying) R.string.now_playing else R.string.paused),
+                    style = AfficheText.mono(12),
+                    color = content
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RowEditActions(stationName: String, actions: StationRowActions) {
+    val style = AfficheButtonStyle(bordered = false, size = ActionSize)
+    AfficheIconButton(AfficheIcons.Edit, stringResource(R.string.edit_station_named, stationName), actions.onEdit, style = style)
+    AfficheIconButton(AfficheIcons.Delete, stringResource(R.string.delete_station_named, stationName), actions.onDelete, style = style)
+    val moveLabel = stringResource(R.string.move_station)
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier.size(ActionSize).semantics {
+            contentDescription = moveLabel
+        }.then(actions.dragHandle)
+    ) {
+        Icon(AfficheIcons.Handle, contentDescription = null, modifier = Modifier.size(22.dp))
+    }
+}

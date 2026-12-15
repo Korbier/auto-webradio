@@ -104,6 +104,11 @@ class PlaybackConnection(context: Context) {
         controller?.seekToNextMediaItem()
     }
 
+    /** Revient à la station précédente de la liste (boucle sur la dernière). */
+    fun previous() {
+        controller?.seekToPreviousMediaItem()
+    }
+
     /** Arrête la lecture si [stationId] est la station en cours (ex. station supprimée). */
     fun stopIfPlaying(stationId: String) {
         val player = controller ?: return
