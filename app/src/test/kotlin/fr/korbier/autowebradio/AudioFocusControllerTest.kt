@@ -8,11 +8,11 @@ import org.junit.Test
 
 class AudioFocusControllerTest {
     private class FakeHost(override var isPlaying: Boolean) : FocusHost {
-        var volume = 1f
+        var currentVolume = 1f
         val events = mutableListOf<String>()
 
         override fun setVolume(volume: Float) {
-            this.volume = volume
+            currentVolume = volume
         }
 
         override fun pauseAndDisconnect() {
@@ -31,10 +31,10 @@ class AudioFocusControllerTest {
         val host = FakeHost(isPlaying = true)
         val controller = AudioFocusController(host)
         controller.onFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK)
-        assertEquals(0.2f, host.volume, 0f)
+        assertEquals(0.2f, host.currentVolume, 0f)
         assertTrue(host.events.isEmpty())
         controller.onFocusChange(AudioManager.AUDIOFOCUS_GAIN)
-        assertEquals(1f, host.volume, 0f)
+        assertEquals(1f, host.currentVolume, 0f)
         assertTrue(host.events.isEmpty())
     }
 
