@@ -5,6 +5,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ## [Non publié]
 
 ### Ajouté
+- Édition, suppression et réorganisation des stations : boutons modifier (test de lecture redemandé seulement si l'URL change) et supprimer sur chaque ligne, glisser-déposer par la poignée « ≡ », ordre enregistré et repris par la liste Android Auto et le zapping, import / export de la liste au format .m3u (#6).
 - Ajout d'une station par URL : bouton « + », saisie ou collage de l'URL, extraction du flux des playlists .m3u et .pls, flux MP3 / AAC / OGG / HLS, test de lecture obligatoire avant l'enregistrement avec message d'erreur clair, nom pré-rempli depuis l'en-tête ICY et modifiable, logo facultatif (#5).
 - Écran principal avec la liste des stations (logo, nom, station en cours mise en évidence), mini-lecteur persistant (station, titre en cours, lecture / pause), modèle de station stocké localement avec « Algorythme Drum n Bass » pré-enregistrée et supprimable (appui long), lecture en direct au toucher ; interface Compose en français et anglais (#4).
 - CI : tests unitaires JUnit, analyse de code (Android lint, ktlint, detekt) et scan de sécurité des dépendances (Trivy) avec rapports en artefacts, plus Dependabot pour Gradle et GitHub Actions (#17).
