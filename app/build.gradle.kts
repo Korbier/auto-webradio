@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "fr.korbier.autowebradio"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "fr.korbier.autowebradio"
@@ -24,9 +24,6 @@ android {
     lint {
         abortOnError = true
         checkDependencies = true
-        // Affiche le rapport texte complet dans le log CI.
-        textReport = true
-        textOutput = file("stdout")
         // TODO(AA-05) : la commande vocale (MEDIA_PLAY_FROM_SEARCH) est prévue en V1
         // mais pas encore implémentée ; retirer cette exclusion à ce moment-là.
         disable += "MissingIntentFilterForMediaSearch"

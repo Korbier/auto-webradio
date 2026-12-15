@@ -80,6 +80,12 @@ jobs:
       - name: Analyses statiques
         run: ./gradlew lintDebug ktlintCheck detekt --continue --no-daemon --stacktrace
 
+      # Le rapport texte de lint n'est plus redirigé vers stdout (option
+      # retirée par AGP 9) : on l'affiche ici pour le lire dans le log CI.
+      - name: Afficher le rapport lint
+        if: always()
+        run: cat app/build/reports/lint-results-debug.txt || true
+
       - name: Publier les rapports de qualité
         if: always()
         uses: actions/upload-artifact@v7.0.2
