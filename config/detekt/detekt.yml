@@ -4,3 +4,9 @@ style:
     active: false # valeurs d'UI/padding dans le code de démarrage
   MaxLineLength:
     maxLineLength: 140
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+complexity:
+  LongParameterList:
+    functionThreshold: 8

@@ -1,0 +1,101 @@
+package fr.korbier.autowebradio
+
+import android.content.ComponentName
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import com.google.common.util.concurrent.FutureCallback
+import com.google.common.util.concurrent.Futures
+import com.google.common.util.concurrent.ListenableFuture
+
+/** Pilote le lecteur du [RadioService] depuis l'écran via un MediaController, et expose son état à Compose. */
+class PlaybackConnection(context: Context) {
+
+    var state by mutableStateOf(PlaybackUiState())
+        private set
+
+    private var controller: MediaController? = null
+    private val controllerFuture: ListenableFuture<MediaController>
+
+    private val listener = object : Player.Listener {
+        override fun onEvents(player: Player, events: Player.Events) = refresh(player)
+    }
+
+    init {
+        val token = SessionToken(context, ComponentName(context, RadioService::class.java))
+        controllerFuture = MediaController.Builder(context, token).buildAsync()
+        val mainHandler = Handler(Looper.getMainLooper())
+        Futures.addCallback(
+            controllerFuture,
+            object : FutureCallback<MediaController> {
+                override fun onSuccess(result: MediaController) {
+                    controller = result
+                    result.addListener(listener)
+                    refresh(result)
+                }
+
+                override fun onFailure(t: Throwable) {
+                    Log.w(TAG, "Connexion au lecteur impossible", t)
+                }
+            },
+            mainHandler::post
+        )
+    }
+
+    /** Lance la station en direct ; le service complète l'élément avec l'URL du flux (LE-01). */
+    fun play(station: Station) {
+        val player = controller ?: return
+        if (player.currentMediaItem?.mediaId != station.id) {
+            player.setMediaItem(MediaItem.Builder().setMediaId(station.id).build())
+        }
+        if (player.playbackState == Player.STATE_IDLE) player.prepare()
+        player.play()
+    }
+
+    fun togglePlayPause() {
+        val player = controller ?: return
+        if (player.isPlaying || player.playWhenReady) {
+            player.pause()
+        } else {
+            if (player.playbackState == Player.STATE_IDLE) player.prepare()
+            player.play()
+        }
+    }
+
+    /** Arrête la lecture si [stationId] est la station en cours (ex. station supprimée). */
+    fun stopIfPlaying(stationId: String) {
+        val player = controller ?: return
+        if (player.currentMediaItem?.mediaId == stationId) {
+            player.stop()
+            player.clearMediaItems()
+        }
+    }
+
+    fun release() {
+        controller?.removeListener(listener)
+        controller = null
+        MediaController.releaseFuture(controllerFuture)
+    }
+
+    private fun refresh(player: Player) {
+        val item = player.currentMediaItem
+        state = PlaybackUiState(
+            stationId = item?.mediaId,
+            mediaTitle = player.mediaMetadata.title?.toString(),
+            isPlaying = player.isPlaying,
+            isBuffering = player.playWhenReady && player.playbackState == Player.STATE_BUFFERING
+        )
+    }
+
+    private companion object {
+        const val TAG = "PlaybackConnection"
+    }
+}

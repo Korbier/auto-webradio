@@ -1,23 +1,45 @@
 package fr.korbier.autowebradio
 
 import android.Manifest
-import android.app.Activity
 import android.os.Build
 import android.os.Bundle
-import android.widget.TextView
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import fr.korbier.autowebradio.ui.AutoWebradioTheme
+import fr.korbier.autowebradio.ui.StationListScreen
 
-class MainActivity : Activity() {
+class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (Build.VERSION.SDK_INT >= 33) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
-        setContentView(
-            TextView(this).apply {
-                text = "AutoWebradio\n\nOuvre Android Auto et choisis cette appli dans les médias."
-                textSize = 18f
-                setPadding(48, 96, 48, 48)
+        setContent {
+            AutoWebradioTheme {
+                val context = LocalContext.current
+                val repository = remember { StationRepository(SharedPreferencesStationStore(context)) }
+                val playback = remember { PlaybackConnection(context) }
+                var stations by remember { mutableStateOf(repository.all()) }
+                DisposableEffect(playback) { onDispose { playback.release() } }
+
+                StationListScreen(
+                    stations = stations,
+                    playback = playback.state,
+                    onPlayStation = playback::play,
+                    onTogglePlayPause = playback::togglePlayPause,
+                    onDeleteStation = { station ->
+                        playback.stopIfPlaying(station.id)
+                        repository.remove(station.id)
+                        stations = repository.all()
+                    }
+                )
             }
-        )
+        }
     }
 }
