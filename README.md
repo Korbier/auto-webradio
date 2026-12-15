@@ -1,4 +1,4 @@
-# auto-webradio
+# AutoWebradio
 Web radio player for Android Auto.
 
 ## Compiler

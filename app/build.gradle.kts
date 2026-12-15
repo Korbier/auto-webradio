@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "fr.perso.algorythme"
+    namespace = "fr.korbier.autowebradio"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "fr.perso.algorythme"
+        applicationId = "fr.korbier.autowebradio"
         minSdk = 26
         targetSdk = 34
         versionCode = 1
