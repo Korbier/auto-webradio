@@ -178,7 +178,7 @@ private class HeaderActions(val onToggleEdit: () -> Unit, val onAdd: () -> Unit,
 private fun ListHeader(state: HeaderState, actions: HeaderActions) {
     val colors = Affiche.colors
     val resources = LocalResources.current
-    Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 16.dp)) {
+    Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 text = resources.getQuantityString(R.plurals.stations_count, state.count, state.count).uppercase(),
@@ -197,11 +197,6 @@ private fun ListHeader(state: HeaderState, actions: HeaderActions) {
             AfficheIconButton(AfficheIcons.Add, stringResource(R.string.add_station), actions.onAdd, style = addStyle)
             AfficheIconButton(AfficheIcons.Settings, stringResource(R.string.settings_title), actions.onOpenSettings)
         }
-        Text(
-            text = stringResource(R.string.stations_title),
-            style = AfficheText.display(68, 0.9f, -0.05f),
-            modifier = Modifier.padding(top = 10.dp, bottom = 16.dp)
-        )
     }
     Rule(5.dp)
 }

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="stations_title">Stations</string>
     <string name="stations_empty">Aucune station pour le moment.</string>
     <string name="now_playing">En lecture</string>
     <string name="paused">En pause</string>
