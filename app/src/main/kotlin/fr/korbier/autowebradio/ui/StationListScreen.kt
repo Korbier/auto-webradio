@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -40,6 +41,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import fr.korbier.autowebradio.PlaybackUiState
+import fr.korbier.autowebradio.ProbeResult
 import fr.korbier.autowebradio.R
 import fr.korbier.autowebradio.Station
 import fr.korbier.autowebradio.trackTitle
@@ -55,12 +57,24 @@ fun StationListScreen(
     playback: PlaybackUiState,
     onPlayStation: (Station) -> Unit,
     onTogglePlayPause: () -> Unit,
-    onDeleteStation: (Station) -> Unit
+    onDeleteStation: (Station) -> Unit,
+    probeStream: suspend (String) -> ProbeResult,
+    onAddStation: (name: String, url: String, logoUrl: String?) -> Unit
 ) {
     var stationToDelete by remember { mutableStateOf<Station?>(null) }
+    var showAddDialog by remember { mutableStateOf(false) }
     val current = stations.firstOrNull { it.id == playback.stationId }
 
     Scaffold(
+        floatingActionButton = {
+            val addLabel = stringResource(R.string.add_station)
+            FloatingActionButton(
+                onClick = { showAddDialog = true },
+                modifier = Modifier.semantics { contentDescription = addLabel }
+            ) {
+                Text(text = "+", style = MaterialTheme.typography.headlineMedium)
+            }
+        },
         bottomBar = {
             if (current != null) MiniPlayer(current, playback, onTogglePlayPause)
         }
@@ -71,49 +85,73 @@ fun StationListScreen(
                 style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp)
             )
-            if (stations.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.stations_empty),
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.padding(16.dp)
-                )
-            } else {
-                LazyColumn(
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    items(stations, key = { it.id }) { station ->
-                        StationRow(
-                            station = station,
-                            isCurrent = station.id == playback.stationId,
-                            isPlaying = station.id == playback.stationId && playback.isPlaying,
-                            onClick = { onPlayStation(station) },
-                            onLongClick = { stationToDelete = station }
-                        )
-                    }
-                }
-            }
+            StationList(stations, playback, onPlayStation, onLongClick = { stationToDelete = it })
         }
     }
 
-    stationToDelete?.let { station ->
-        AlertDialog(
-            onDismissRequest = { stationToDelete = null },
-            title = { Text(stringResource(R.string.delete_title)) },
-            text = { Text(stringResource(R.string.delete_message, station.name)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        onDeleteStation(station)
-                        stationToDelete = null
-                    }
-                ) { Text(stringResource(R.string.delete_confirm)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { stationToDelete = null }) { Text(stringResource(R.string.cancel)) }
+    if (showAddDialog) {
+        AddStationDialog(
+            probe = probeStream,
+            onDismiss = { showAddDialog = false },
+            onSave = { name, url, logoUrl ->
+                onAddStation(name, url, logoUrl)
+                showAddDialog = false
             }
         )
     }
+
+    stationToDelete?.let { station ->
+        DeleteStationDialog(
+            station = station,
+            onConfirm = {
+                onDeleteStation(station)
+                stationToDelete = null
+            },
+            onDismiss = { stationToDelete = null }
+        )
+    }
+}
+
+@Composable
+private fun StationList(
+    stations: List<Station>,
+    playback: PlaybackUiState,
+    onPlayStation: (Station) -> Unit,
+    onLongClick: (Station) -> Unit
+) {
+    if (stations.isEmpty()) {
+        Text(
+            text = stringResource(R.string.stations_empty),
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.padding(16.dp)
+        )
+    } else {
+        LazyColumn(
+            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            items(stations, key = { it.id }) { station ->
+                StationRow(
+                    station = station,
+                    isCurrent = station.id == playback.stationId,
+                    isPlaying = station.id == playback.stationId && playback.isPlaying,
+                    onClick = { onPlayStation(station) },
+                    onLongClick = { onLongClick(station) }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DeleteStationDialog(station: Station, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.delete_title)) },
+        text = { Text(stringResource(R.string.delete_message, station.name)) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.delete_confirm)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
+    )
 }
 
 @OptIn(ExperimentalFoundationApi::class)
