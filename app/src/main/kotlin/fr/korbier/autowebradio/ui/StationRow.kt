@@ -93,7 +93,8 @@ private fun RowIdentity(state: StationRowState, content: Color, onClick: () -> U
                 style = AfficheText.display(if (state.editMode) 24 else 30, 1f, -0.035f),
                 color = content,
                 maxLines = if (state.editMode) 2 else 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = if (state.isPlaying && !state.editMode) TextOverflow.Clip else TextOverflow.Ellipsis,
+                modifier = Modifier.marqueeWhen(state.isPlaying && !state.editMode)
             )
             if (state.isCurrent) {
                 Text(

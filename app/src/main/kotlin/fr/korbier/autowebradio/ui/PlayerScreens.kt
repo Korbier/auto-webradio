@@ -7,10 +7,11 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import fr.korbier.autowebradio.NetworkStatus
@@ -75,7 +77,8 @@ fun MiniPlayer(station: Station, playback: PlaybackUiState, actions: PlaybackAct
                         style = AfficheText.display(22, 1f, -0.03f),
                         color = colors.onAccent,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = if (playback.isPlaying) TextOverflow.Clip else TextOverflow.Ellipsis,
+                        modifier = Modifier.marqueeWhen(playback.isPlaying)
                     )
                     Text(
                         text = playbackSubtitle(station, playback),
@@ -112,30 +115,47 @@ private fun PlayPauseButton(isPlaying: Boolean, onClick: () -> Unit) {
     )
 }
 
-/** Lecteur plein écran : pochette, titre en cours dans un bloc inversé et commandes précédent / lecture / suivant. */
+/** Lecteur plein écran : pochette à gauche du nom, titre en cours en bloc inversé, minuterie sur une ligne et commandes. */
 @Composable
 fun PlayerScreen(station: Station, playback: PlaybackUiState, actions: PlaybackActions, onClose: () -> Unit) {
     BackHandler(onBack = onClose)
     val colors = Affiche.colors
-    Column(Modifier.fillMaxSize().background(colors.background).padding(horizontal = 18.dp, vertical = 16.dp)) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            PlayerTopBar(playback, onClose)
-            Text(
-                text = station.name,
-                style = AfficheText.display(if (station.name.length > 12) 54 else 76, 0.9f, -0.05f),
-                modifier = Modifier.padding(top = 22.dp)
-            )
-            StationCoverView(
-                look = CoverLook(station.name),
-                logoUrl = station.logoUrl,
-                modifier = Modifier.padding(top = 20.dp).fillMaxWidth().aspectRatio(1.5f)
-            )
-            TrackBlock(station, playback, Modifier.padding(top = 16.dp))
-            SleepTimerRow(playback.sleepEndsAtMs, actions.onSleepTimer, Modifier.padding(top = 16.dp))
+    BoxWithConstraints(Modifier.fillMaxSize().background(colors.background)) {
+        val sizes = if (maxHeight < COMPACT_HEIGHT) PlayerSizes.Compact else PlayerSizes.Regular
+        Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 16.dp)) {
+            // Le défilement n'est qu'un filet de sécurité (police agrandie) : le contenu tient normalement sur un écran.
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                PlayerTopBar(playback, onClose)
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(top = sizes.gap).fillMaxWidth()
+                ) {
+                    StationCoverView(CoverLook(station.name), station.logoUrl, Modifier.size(sizes.cover))
+                    Text(
+                        text = station.name,
+                        style = AfficheText.display(sizes.nameSp, 1f, -0.03f),
+                        maxLines = NAME_MAX_LINES,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                TrackBlock(station, playback, sizes, Modifier.padding(top = sizes.gap))
+                SleepTimerRow(playback.sleepEndsAtMs, actions.onSleepTimer, sizes, Modifier.padding(top = sizes.gap))
+            }
+            PlayerControls(playback, actions, sizes, Modifier.padding(top = 12.dp))
         }
-        PlayerControls(playback, actions, Modifier.padding(top = 12.dp))
     }
 }
+
+/** Dimensions du lecteur : « compact » pour les petits écrans, afin que tout tienne sans défilement. */
+private enum class PlayerSizes(val cover: Dp, val nameSp: Int, val gap: Dp, val trackMin: Dp, val button: Dp, val controls: Dp) {
+    Regular(150.dp, 30, 18.dp, 76.dp, 52.dp, 92.dp),
+    Compact(92.dp, 21, 10.dp, 56.dp, 42.dp, 64.dp)
+}
+
+private val COMPACT_HEIGHT = 620.dp
+private const val NAME_MAX_LINES = 4
 
 @Composable
 private fun PlayerTopBar(playback: PlaybackUiState, onClose: () -> Unit) {
@@ -162,16 +182,18 @@ private fun PlayerTopBar(playback: PlaybackUiState, onClose: () -> Unit) {
 
 /** Bloc inversé du titre ICY (artiste en petit, titre en gros) ; sans titre, il dit l'état de la lecture. */
 @Composable
-private fun TrackBlock(station: Station, playback: PlaybackUiState, modifier: Modifier) {
+private fun TrackBlock(station: Station, playback: PlaybackUiState, sizes: PlayerSizes, modifier: Modifier) {
     val colors = Affiche.colors
     val track = playback.track(station.name)?.takeIf { playback.network == NetworkStatus.OK && !playback.isBuffering }
-    Column(modifier.fillMaxWidth().heightIn(min = 112.dp).background(colors.foreground).padding(horizontal = 16.dp, vertical = 14.dp)) {
+    Column(
+        modifier.fillMaxWidth().heightIn(min = sizes.trackMin).background(colors.foreground).padding(horizontal = 16.dp, vertical = 10.dp)
+    ) {
         if (track != null) {
             val (artist, title) = track
             if (artist != null) {
                 Text(
                     text = artist.uppercase(),
-                    style = AfficheText.mono(13).copy(letterSpacing = 0.04f.em),
+                    style = AfficheText.mono(12).copy(letterSpacing = 0.04f.em),
                     color = colors.background,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -179,9 +201,11 @@ private fun TrackBlock(station: Station, playback: PlaybackUiState, modifier: Mo
             }
             Text(
                 text = title,
-                style = AfficheText.display(28, 1.02f, -0.03f),
+                style = AfficheText.display(if (sizes == PlayerSizes.Compact) 18 else 22, 1.02f, -0.03f),
                 color = colors.background,
-                modifier = Modifier.padding(top = 4.dp)
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 2.dp)
             )
         } else {
             Text(text = playbackSubtitle(station, playback), style = AfficheText.mono(15), color = colors.background)
@@ -189,23 +213,35 @@ private fun TrackBlock(station: Station, playback: PlaybackUiState, modifier: Mo
     }
 }
 
-/** Minuterie d'endormissement : trois durées ; une fois lancée, compte à rebours et bouton d'annulation. */
+/** Minuterie d'endormissement sur une ligne : trois durées ; une fois lancée, compte à rebours et bouton d'annulation les remplacent. */
 @Composable
-private fun SleepTimerRow(endsAtMs: Long?, onSleepTimer: (Int) -> Unit, modifier: Modifier) {
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun SleepTimerRow(endsAtMs: Long?, onSleepTimer: (Int) -> Unit, sizes: PlayerSizes, modifier: Modifier) {
+    val colors = Affiche.colors
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(text = stringResource(R.string.sleep_timer).uppercase(), style = AfficheText.mono(12).copy(letterSpacing = 0.08f.em))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            SleepTimer.DURATIONS_MIN.forEach { minutes ->
-                SleepChip(stringResource(R.string.sleep_minutes, minutes), Modifier.weight(1f)) { onSleepTimer(minutes) }
-            }
-        }
-        if (endsAtMs != null) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    text = stringResource(R.string.sleep_remaining, rememberCountdown(endsAtMs)),
-                    style = AfficheText.mono(15),
-                    modifier = Modifier.weight(1f)
-                )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().height(sizes.button)) {
+            if (endsAtMs == null) {
+                SleepTimer.DURATIONS_MIN.forEach { minutes ->
+                    SleepChip(stringResource(R.string.sleep_minutes, minutes), Modifier.weight(1f)) { onSleepTimer(minutes) }
+                }
+            } else {
+                Box(
+                    contentAlignment = Alignment.CenterStart,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .background(colors.accent)
+                        .border(3.dp, colors.rule)
+                        .padding(horizontal = 10.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.sleep_remaining, rememberCountdown(endsAtMs)),
+                        style = AfficheText.mono(15),
+                        color = colors.onAccent,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
                 SleepChip(stringResource(R.string.sleep_cancel), Modifier) { onSleepTimer(0) }
             }
         }
@@ -230,7 +266,7 @@ private const val COUNTDOWN_TICK_MS = 250L
 private fun SleepChip(label: String, modifier: Modifier, onClick: () -> Unit) {
     Box(
         contentAlignment = Alignment.Center,
-        modifier = modifier.heightIn(min = 48.dp).border(3.dp, Affiche.colors.rule).clickable(role = Role.Button, onClick = onClick)
+        modifier = modifier.fillMaxHeight().border(3.dp, Affiche.colors.rule).clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 12.dp)
     ) {
         Text(text = label, style = AfficheText.mono(14))
@@ -238,15 +274,15 @@ private fun SleepChip(label: String, modifier: Modifier, onClick: () -> Unit) {
 }
 
 @Composable
-private fun PlayerControls(playback: PlaybackUiState, actions: PlaybackActions, modifier: Modifier) {
+private fun PlayerControls(playback: PlaybackUiState, actions: PlaybackActions, sizes: PlayerSizes, modifier: Modifier) {
     val colors = Affiche.colors
-    Row(modifier.fillMaxWidth().height(92.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(modifier.fillMaxWidth().height(sizes.controls), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         AfficheIconButton(
             AfficheIcons.Previous,
             stringResource(R.string.previous_station),
             actions.onPrevious,
-            Modifier.width(92.dp).fillMaxSize(),
-            AfficheButtonStyle(size = 92.dp, iconSize = 28.dp)
+            Modifier.width(sizes.controls).fillMaxSize(),
+            AfficheButtonStyle(size = sizes.controls, iconSize = 28.dp)
         )
         Box(Modifier.weight(1f).fillMaxSize().background(colors.accent)) {
             AfficheIconButton(
@@ -254,15 +290,15 @@ private fun PlayerControls(playback: PlaybackUiState, actions: PlaybackActions, 
                 label = stringResource(if (playback.isPlaying) R.string.pause else R.string.play),
                 onClick = actions.onTogglePlayPause,
                 modifier = Modifier.fillMaxSize(),
-                style = AfficheButtonStyle(filled = true, size = 92.dp, iconSize = 40.dp)
+                style = AfficheButtonStyle(filled = true, size = sizes.controls, iconSize = 40.dp)
             )
         }
         AfficheIconButton(
             AfficheIcons.Next,
             stringResource(R.string.next_station),
             actions.onNext,
-            Modifier.width(92.dp).fillMaxSize(),
-            AfficheButtonStyle(size = 92.dp, iconSize = 28.dp)
+            Modifier.width(sizes.controls).fillMaxSize(),
+            AfficheButtonStyle(size = sizes.controls, iconSize = 28.dp)
         )
     }
 }
