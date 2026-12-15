@@ -5,6 +5,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ## [Non publié]
 
 ### Ajouté
+- CI : tests unitaires JUnit, analyse de code (Android lint, ktlint, detekt) et scan de sécurité des dépendances (Trivy) avec rapports en artefacts, plus Dependabot pour Gradle et GitHub Actions (#17).
 - Spécifications fonctionnelles v0.1 importées depuis Notion dans `docs/specifications.md` (#3).
 
 ### Modifié

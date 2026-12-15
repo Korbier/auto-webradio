@@ -1,4 +1,4 @@
-name: Build APK
+name: CI
 
 on:
   workflow_dispatch:
@@ -6,24 +6,126 @@ on:
     branches: [main]
   pull_request:
 
+# Permissions minimales pour tous les jobs.
+permissions:
+  contents: read
+
+# Annule les exécutions obsolètes d'une même branche / PR.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
+    name: Build APK
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4.2.2
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4.7.1
         with:
           distribution: temurin
           java-version: 17
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v4.4.4
 
       - name: Compiler l'APK
         run: ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Publier l'APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v4.6.2
         with:
           name: AutoWebradio-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+
+  test:
+    name: Tests unitaires
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4.2.2
+
+      - uses: actions/setup-java@v4.7.1
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4.4.4
+
+      - name: Lancer les tests unitaires (JUnit)
+        run: ./gradlew testDebugUnitTest --no-daemon --stacktrace
+
+      - name: Publier les rapports de tests
+        if: always()
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: rapport-tests-unitaires
+          path: app/build/reports/tests/testDebugUnitTest/
+
+  quality:
+    name: Qualité du code (lint, ktlint, detekt)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4.2.2
+
+      - uses: actions/setup-java@v4.7.1
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4.4.4
+
+      # --continue : exécute les trois analyses même si l'une échoue, pour
+      # obtenir tous les rapports en un seul passage ; le job échoue si l'une
+      # d'elles trouve une erreur.
+      - name: Analyses statiques
+        run: ./gradlew lintDebug ktlintCheck detekt --continue --no-daemon --stacktrace
+
+      - name: Publier les rapports de qualité
+        if: always()
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: rapports-qualite
+          path: |
+            app/build/reports/lint-results-debug.*
+            app/build/reports/ktlint/
+            app/build/reports/detekt/
+
+  security:
+    name: Sécurité des dépendances (Trivy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4.2.2
+
+      - uses: actions/setup-java@v4.7.1
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4.4.4
+
+      # Trivy lit les fichiers de verrouillage Gradle (gradle.lockfile).
+      - name: Générer le verrouillage des dépendances
+        run: ./gradlew :app:dependencies --write-locks --no-daemon -q > /dev/null
+
+      - name: Analyse Trivy (HIGH et CRITICAL font échouer le build)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          format: table
+          output: trivy-report.txt
+
+      - name: Afficher le rapport Trivy
+        if: always()
+        run: cat trivy-report.txt || true
+
+      - name: Publier le rapport Trivy
+        if: always()
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: rapport-trivy
+          path: trivy-report.txt

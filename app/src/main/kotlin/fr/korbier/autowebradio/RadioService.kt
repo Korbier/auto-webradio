@@ -1,14 +1,15 @@
 package fr.korbier.autowebradio
 
-import android.os.Bundle
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
+import androidx.media3.session.SessionError
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
@@ -33,8 +34,7 @@ class RadioService : MediaLibraryService() {
         librarySession = MediaLibrarySession.Builder(this, player, LibraryCallback()).build()
     }
 
-    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? =
-        librarySession
+    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = librarySession
 
     override fun onDestroy() {
         librarySession?.release()
@@ -61,8 +61,7 @@ class RadioService : MediaLibraryService() {
             session: MediaLibrarySession,
             browser: MediaSession.ControllerInfo,
             params: LibraryParams?
-        ): ListenableFuture<LibraryResult<MediaItem>> =
-            Futures.immediateFuture(LibraryResult.ofItem(root, params))
+        ): ListenableFuture<LibraryResult<MediaItem>> = Futures.immediateFuture(LibraryResult.ofItem(root, params))
 
         override fun onGetChildren(
             session: MediaLibrarySession,
@@ -71,11 +70,11 @@ class RadioService : MediaLibraryService() {
             page: Int,
             pageSize: Int,
             params: LibraryParams?
-        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> =
-            Futures.immediateFuture(
-                LibraryResult.ofItemList(ImmutableList.copyOf(Stations.items), params)
-            )
+        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = Futures.immediateFuture(
+            LibraryResult.ofItemList(ImmutableList.copyOf(Stations.items), params)
+        )
 
+        @UnstableApi
         override fun onGetItem(
             session: MediaLibrarySession,
             browser: MediaSession.ControllerInfo,
@@ -83,8 +82,11 @@ class RadioService : MediaLibraryService() {
         ): ListenableFuture<LibraryResult<MediaItem>> {
             val item = if (mediaId == ROOT_ID) root else Stations.byId(mediaId)
             return Futures.immediateFuture(
-                if (item != null) LibraryResult.ofItem(item, null)
-                else LibraryResult.ofError(LibraryResult.RESULT_ERROR_BAD_VALUE)
+                if (item != null) {
+                    LibraryResult.ofItem(item, null)
+                } else {
+                    LibraryResult.ofError(SessionError.ERROR_BAD_VALUE)
+                }
             )
         }
 

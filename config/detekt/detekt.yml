@@ -1,0 +1,6 @@
+# Complète la configuration par défaut de detekt (buildUponDefaultConfig = true).
+style:
+  MagicNumber:
+    active: false # valeurs d'UI/padding dans le code de démarrage
+  MaxLineLength:
+    maxLineLength: 140
