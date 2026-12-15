@@ -2,6 +2,7 @@ package fr.korbier.autowebradio
 
 import android.content.ComponentName
 import android.content.Context
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -30,9 +31,13 @@ class PlaybackConnection(context: Context) {
         override fun onEvents(player: Player, events: Player.Events) = refresh(player)
     }
 
+    private val controllerListener = object : MediaController.Listener {
+        override fun onExtrasChanged(controller: MediaController, extras: Bundle) = refresh(controller)
+    }
+
     init {
         val token = SessionToken(context, ComponentName(context, RadioService::class.java))
-        controllerFuture = MediaController.Builder(context, token).buildAsync()
+        controllerFuture = MediaController.Builder(context, token).setListener(controllerListener).buildAsync()
         val mainHandler = Handler(Looper.getMainLooper())
         Futures.addCallback(
             controllerFuture,
@@ -82,12 +87,21 @@ class PlaybackConnection(context: Context) {
 
     fun togglePlayPause() {
         val player = controller ?: return
-        if (player.isPlaying || player.playWhenReady) {
+        if (state.network == NetworkStatus.UNREACHABLE) {
+            // Flux abandonné : un appui relance la connexion au lieu de mettre en pause.
+            player.prepare()
+            player.play()
+        } else if (player.isPlaying || player.playWhenReady) {
             player.pause()
         } else {
             if (player.playbackState == Player.STATE_IDLE) player.prepare()
             player.play()
         }
+    }
+
+    /** Passe à la station suivante, notamment quand le flux courant est injoignable (RE-06). */
+    fun next() {
+        controller?.seekToNextMediaItem()
     }
 
     /** Arrête la lecture si [stationId] est la station en cours (ex. station supprimée). */
@@ -111,8 +125,14 @@ class PlaybackConnection(context: Context) {
             stationId = item?.mediaId,
             mediaTitle = player.mediaMetadata.title?.toString(),
             isPlaying = player.isPlaying,
-            isBuffering = player.playWhenReady && player.playbackState == Player.STATE_BUFFERING
+            isBuffering = player.playWhenReady && player.playbackState == Player.STATE_BUFFERING,
+            network = networkStatus()
         )
+    }
+
+    private fun networkStatus(): NetworkStatus {
+        val name = controller?.sessionExtras?.getString(RadioService.EXTRA_NETWORK_STATUS)
+        return NetworkStatus.entries.firstOrNull { it.name == name } ?: NetworkStatus.OK
     }
 
     private companion object {

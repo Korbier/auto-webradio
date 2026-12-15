@@ -67,7 +67,11 @@ private fun AutoWebradioApp() {
         stations = stations,
         playback = playback.state,
         actions = StationListActions(
-            playback = PlaybackActions(onPlayStation = playback::play, onTogglePlayPause = playback::togglePlayPause),
+            playback = PlaybackActions(
+                onPlayStation = playback::play,
+                onTogglePlayPause = playback::togglePlayPause,
+                onNext = playback::next
+            ),
             edit = EditActions(
                 probeStream = { input -> StreamProbe.probe(input) },
                 onAddStation = { name, url, logoUrl ->

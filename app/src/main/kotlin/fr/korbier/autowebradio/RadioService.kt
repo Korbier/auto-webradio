@@ -1,13 +1,19 @@
 package fr.korbier.autowebradio
 
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.HttpDataSource
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaConstants
@@ -24,6 +30,9 @@ class RadioService : MediaLibraryService() {
     private lateinit var repository: StationRepository
     private lateinit var lastPlayback: LastPlaybackRepository
     private var librarySession: MediaLibrarySession? = null
+    private lateinit var networkWatcher: NetworkWatcher
+    private lateinit var recovery: PlaybackRecovery
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     @UnstableApi
     override fun onCreate() {
@@ -39,12 +48,90 @@ class RadioService : MediaLibraryService() {
                 true
             )
             .setHandleAudioBecomingNoisy(true)
+            .setLoadControl(bufferLoadControl())
             .build()
         // Suivante / précédente bouclent d'une station à l'autre, y compris depuis le volant (AA-03).
         player.repeatMode = Player.REPEAT_MODE_ALL
         restoreLastStation()
         player.addListener(LastPlaybackSaver())
         librarySession = MediaLibrarySession.Builder(this, ZappingPlayer(player), LibraryCallback()).build()
+        publishStatus(NetworkStatus.OK)
+        setUpRecovery()
+    }
+
+    /** Tampon de mobilité (RE-04) : les durées sont dans [PlaybackBuffer], à ajuster après des essais sur route. */
+    @UnstableApi
+    private fun bufferLoadControl(): DefaultLoadControl = DefaultLoadControl.Builder()
+        .setBufferDurationsMs(
+            PlaybackBuffer.MIN_BUFFER_MS,
+            PlaybackBuffer.MAX_BUFFER_MS,
+            PlaybackBuffer.START_PLAYBACK_MS,
+            PlaybackBuffer.RESTART_AFTER_STALL_MS
+        )
+        .build()
+
+    /** Reconnexion automatique et silencieuse après une coupure réseau (RE-01 à RE-06). */
+    private fun setUpRecovery() {
+        recovery = PlaybackRecovery(SystemClock::elapsedRealtime, HandlerScheduler(mainHandler), RecoveryHostImpl())
+        networkWatcher = NetworkWatcher(this) { mainHandler.post { recovery.onNetworkAvailable() } }
+        networkWatcher.start()
+        player.addListener(RecoveryListener())
+    }
+
+    private class HandlerScheduler(private val handler: Handler) : RetryScheduler {
+        private var pending: Runnable? = null
+
+        override fun schedule(delayMs: Long, action: () -> Unit) {
+            cancel()
+            val task = Runnable {
+                pending = null
+                action()
+            }
+            pending = task
+            handler.postDelayed(task, delayMs)
+        }
+
+        override fun cancel() {
+            pending?.let(handler::removeCallbacks)
+            pending = null
+        }
+    }
+
+    private inner class RecoveryHostImpl : RecoveryHost {
+        override fun retry() {
+            if (player.currentMediaItem != null && player.playWhenReady) player.prepare()
+        }
+
+        override fun publish(status: NetworkStatus) = publishStatus(status)
+    }
+
+    private inner class RecoveryListener : Player.Listener {
+        override fun onPlayerError(error: PlaybackException) {
+            if (!player.playWhenReady) return
+            val httpStatus = (error.cause as? HttpDataSource.InvalidResponseCodeException)?.responseCode
+            recovery.onError(ReconnectPolicy.classify(error.errorCode, httpStatus), networkWatcher.isAvailable)
+        }
+
+        override fun onPlaybackStateChanged(playbackState: Int) {
+            when (playbackState) {
+                Player.STATE_READY -> recovery.onPlaying()
+                Player.STATE_BUFFERING -> recovery.onBuffering()
+            }
+        }
+
+        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            if (!playWhenReady) recovery.reset()
+        }
+
+        // « Suivante » depuis un flux en échec : le lecteur est resté à l'arrêt, on relance la nouvelle station.
+        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            recovery.reset()
+            if (player.playWhenReady && player.playbackState == Player.STATE_IDLE) player.prepare()
+        }
+    }
+
+    private fun publishStatus(status: NetworkStatus) {
+        librarySession?.setSessionExtras(Bundle().apply { putString(EXTRA_NETWORK_STATUS, status.name) })
     }
 
     /**
@@ -54,6 +141,9 @@ class RadioService : MediaLibraryService() {
     @UnstableApi
     private class ZappingPlayer(player: Player) : ForwardingPlayer(player) {
         override fun seekToPrevious() = seekToPreviousMediaItem()
+
+        // Une coupure réseau ne doit jamais afficher d'erreur dans la voiture : la reprise est silencieuse (RE-05, RE-06).
+        override fun getPlayerError(): PlaybackException? = null
 
         override fun seekToNext() = seekToNextMediaItem()
     }
@@ -81,6 +171,8 @@ class RadioService : MediaLibraryService() {
     }
 
     override fun onDestroy() {
+        networkWatcher.stop()
+        mainHandler.removeCallbacksAndMessages(null)
         librarySession?.release()
         player.release()
         librarySession = null
@@ -206,5 +298,8 @@ class RadioService : MediaLibraryService() {
 
     companion object {
         private const val ROOT_ID = "root"
+
+        /** Clé des extras de session portant le [NetworkStatus] vers l'écran du téléphone. */
+        const val EXTRA_NETWORK_STATUS = "fr.korbier.autowebradio.NETWORK_STATUS"
     }
 }

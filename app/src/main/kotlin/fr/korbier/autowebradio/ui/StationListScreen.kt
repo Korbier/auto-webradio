@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import coil3.compose.AsyncImage
+import fr.korbier.autowebradio.NetworkStatus
 import fr.korbier.autowebradio.PlaybackUiState
 import fr.korbier.autowebradio.ProbeResult
 import fr.korbier.autowebradio.R
@@ -60,7 +61,7 @@ private val PlayButtonSize = 56.dp
 private val ActionSize = 48.dp
 
 /** Actions de lecture. */
-class PlaybackActions(val onPlayStation: (Station) -> Unit, val onTogglePlayPause: () -> Unit)
+class PlaybackActions(val onPlayStation: (Station) -> Unit, val onTogglePlayPause: () -> Unit, val onNext: () -> Unit)
 
 /** Actions d'ajout, de modification, de suppression et de réorganisation des stations. */
 class EditActions(
@@ -103,7 +104,7 @@ fun StationListScreen(stations: List<Station>, playback: PlaybackUiState, action
             }
         },
         bottomBar = {
-            if (current != null) MiniPlayer(current, playback, actions.playback.onTogglePlayPause)
+            if (current != null) MiniPlayer(current, playback, actions.playback)
         }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
@@ -358,8 +359,11 @@ private fun StationLogo(station: Station, size: Dp) {
 }
 
 @Composable
-private fun MiniPlayer(station: Station, playback: PlaybackUiState, onTogglePlayPause: () -> Unit) {
+private fun MiniPlayer(station: Station, playback: PlaybackUiState, actions: PlaybackActions) {
+    val unreachable = playback.network == NetworkStatus.UNREACHABLE
     val subtitle = when {
+        unreachable -> stringResource(R.string.stream_unreachable)
+        playback.network == NetworkStatus.RECONNECTING -> stringResource(R.string.reconnecting)
         playback.isBuffering -> stringResource(R.string.connecting)
         else -> trackTitle(station.name, playback.mediaTitle) ?: stringResource(R.string.live)
     }
@@ -384,8 +388,11 @@ private fun MiniPlayer(station: Station, playback: PlaybackUiState, onTogglePlay
                     overflow = TextOverflow.Ellipsis
                 )
             }
+            if (unreachable) {
+                TextButton(onClick = actions.onNext) { Text(stringResource(R.string.next_station)) }
+            }
             FilledIconButton(
-                onClick = onTogglePlayPause,
+                onClick = actions.onTogglePlayPause,
                 modifier = Modifier.size(PlayButtonSize).semantics { contentDescription = actionLabel }
             ) {
                 Text(text = if (playback.isPlaying) "❚❚" else "▶", style = MaterialTheme.typography.titleLarge)
