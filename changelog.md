@@ -11,6 +11,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Spécifications fonctionnelles v0.1 importées depuis Notion dans `docs/specifications.md` (#3).
 
 ### Modifié
+- Migration de la chaîne d'outils : AGP 9.5.3 (Kotlin intégré), Kotlin 2.5.0 avec le plugin Gradle Compose Compiler, Compose BOM 2026.12.00, Media3 1.11.1, Coil 3, compileSdk 36 ; remplace la PR Dependabot #29 (#30).
 - Le projet Android est extrait du workflow CI vers un projet Gradle versionné (wrapper 8.7, `.gitignore`, CI simplifiée à `./gradlew assembleDebug`) (#1).
 - Questions ouvertes de la V1 tranchées : nom « AutoWebradio » et paquet `fr.korbier.autowebradio`, minSdk 26, interface en français et anglais, logos saisis à la main en V1 (automatiques en V2), dépôt privé sans licence, V3 différée, pile Kotlin/Media3/Compose (#2).
 - L'application est renommée « AutoWebradio » et son paquet devient `fr.korbier.autowebradio` (`namespace`, `applicationId`, sources Kotlin, nom de l'artefact CI) (#14).
