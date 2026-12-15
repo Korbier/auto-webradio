@@ -39,7 +39,7 @@ class ScreenshotsTest {
         Station("5", "Jazz Radio", "https://example.org/e", position = 4)
     )
     private val playback = PlaybackUiState(stationId = "2", mediaTitle = "Khruangbin - Maria También", isPlaying = true)
-    private val noop = PlaybackActions({}, {}, {}, {}, {})
+    private val noop = PlaybackActions({}, {}, {}, {}, {}, { _, _ -> })
 
     private fun shoot(name: String, dark: Boolean, content: @Composable () -> Unit) {
         assumeTrue(dir != null)

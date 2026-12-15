@@ -108,17 +108,22 @@ private fun AutoWebradioApp(repository: StationRepository, stations: List<Statio
                 onTogglePlayPause = playback::togglePlayPause,
                 onNext = playback::next,
                 onPrevious = playback::previous,
-                onSleepTimer = playback::setSleepTimer
+                onSleepTimer = playback::setSleepTimer,
+                onSelectStream = { station, index ->
+                    repository.select(station.id, index)
+                    refresh()
+                    playback.reloadStation(station.id)
+                }
             ),
             edit = EditActions(
                 probeStream = { input -> StreamProbe.probe(input) },
-                onAddStation = { name, url, logoUrl ->
-                    repository.add(name, url, logoUrl)
+                onAddStation = { name, streams, logoUrl ->
+                    repository.add(name, streams, logoUrl)
                     refresh()
                 },
-                onEditStation = { station, name, url, logoUrl ->
-                    if (url != station.url) playback.stopIfPlaying(station.id)
-                    repository.update(station.id, name, url, logoUrl)
+                onEditStation = { station, name, streams, logoUrl ->
+                    if (streams != station.streams) playback.stopIfPlaying(station.id)
+                    repository.update(station.id, name, streams, logoUrl)
                     refresh()
                 },
                 onDeleteStation = { station ->

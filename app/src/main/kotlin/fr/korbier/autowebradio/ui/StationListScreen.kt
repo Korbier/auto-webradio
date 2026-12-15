@@ -31,6 +31,7 @@ import fr.korbier.autowebradio.PlaybackUiState
 import fr.korbier.autowebradio.ProbeResult
 import fr.korbier.autowebradio.R
 import fr.korbier.autowebradio.Station
+import fr.korbier.autowebradio.StreamVariant
 
 /** Actions de lecture. */
 class PlaybackActions(
@@ -39,14 +40,16 @@ class PlaybackActions(
     val onNext: () -> Unit,
     val onPrevious: () -> Unit,
     /** Minuterie d'endormissement : durée en minutes, 0 pour l'annuler. */
-    val onSleepTimer: (Int) -> Unit
+    val onSleepTimer: (Int) -> Unit,
+    /** Choisit le flux (qualité) de la station : indice dans [Station.streams]. */
+    val onSelectStream: (Station, Int) -> Unit
 )
 
 /** Actions d'ajout, de modification, de suppression et de réorganisation des stations. */
 class EditActions(
     val probeStream: suspend (String) -> ProbeResult,
-    val onAddStation: (name: String, url: String, logoUrl: String?) -> Unit,
-    val onEditStation: (Station, name: String, url: String, logoUrl: String?) -> Unit,
+    val onAddStation: (name: String, streams: List<StreamVariant>, logoUrl: String?) -> Unit,
+    val onEditStation: (Station, name: String, streams: List<StreamVariant>, logoUrl: String?) -> Unit,
     val onDeleteStation: (Station) -> Unit,
     val onReorder: (List<String>) -> Unit
 )
@@ -90,16 +93,16 @@ fun StationListScreen(stations: List<Station>, playback: PlaybackUiState, action
         ListOverlay.Add -> StationFormScreen(
             probe = actions.edit.probeStream,
             onDismiss = close,
-            onSave = { name, url, logoUrl ->
-                actions.edit.onAddStation(name, url, logoUrl)
+            onSave = { name, streams, logoUrl ->
+                actions.edit.onAddStation(name, streams, logoUrl)
                 close()
             }
         )
         ListOverlay.Directory -> DirectorySearchScreen(
             directory = actions.directory,
             probe = actions.edit.probeStream,
-            onSave = { name, url, logoUrl ->
-                actions.edit.onAddStation(name, url, logoUrl)
+            onSave = { name, streams, logoUrl ->
+                actions.edit.onAddStation(name, streams, logoUrl)
                 close()
             },
             onDismiss = close
@@ -108,8 +111,8 @@ fun StationListScreen(stations: List<Station>, playback: PlaybackUiState, action
             initial = shown.station,
             probe = actions.edit.probeStream,
             onDismiss = close,
-            onSave = { name, url, logoUrl ->
-                actions.edit.onEditStation(shown.station, name, url, logoUrl)
+            onSave = { name, streams, logoUrl ->
+                actions.edit.onEditStation(shown.station, name, streams, logoUrl)
                 close()
             }
         )

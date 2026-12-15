@@ -12,7 +12,6 @@ import androidx.compose.runtime.setValue
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
-import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.FutureCallback
 import com.google.common.util.concurrent.Futures
@@ -24,7 +23,8 @@ class PlaybackConnection(context: Context) {
     var state by mutableStateOf(PlaybackUiState())
         private set
 
-    private var controller: MediaController? = null
+    internal var controller: MediaController? = null
+        private set
     private var pendingSearch: String? = null
     private val controllerFuture: ListenableFuture<MediaController>
 
@@ -113,12 +113,6 @@ class PlaybackConnection(context: Context) {
     /** Revient à la station précédente de la liste (boucle sur la dernière). */
     fun previous() {
         controller?.seekToPreviousMediaItem()
-    }
-
-    /** Démarre la minuterie d'endormissement ([minutes] > 0, remplace la précédente) ou l'annule (0). */
-    fun setSleepTimer(minutes: Int) {
-        val args = Bundle().apply { putInt(RadioService.EXTRA_SLEEP_MINUTES, minutes) }
-        controller?.sendCustomCommand(SessionCommand(RadioService.ACTION_SLEEP_TIMER, Bundle.EMPTY), args)
     }
 
     /** Arrête la lecture si [stationId] est la station en cours (ex. station supprimée). */

@@ -141,6 +141,15 @@ fun PlayerScreen(station: Station, playback: PlaybackUiState, actions: PlaybackA
                     )
                 }
                 TrackBlock(station, playback, sizes, Modifier.padding(top = sizes.gap))
+                if (station.hasChoice) {
+                    QualityRow(
+                        station = station,
+                        unreachable = playback.network == NetworkStatus.UNREACHABLE,
+                        onSelect = actions.onSelectStream,
+                        height = sizes.button,
+                        modifier = Modifier.padding(top = sizes.gap)
+                    )
+                }
                 SleepTimerRow(playback.sleepEndsAtMs, actions.onSleepTimer, sizes, Modifier.padding(top = sizes.gap))
             }
             PlayerControls(playback, actions, sizes, Modifier.padding(top = 12.dp))

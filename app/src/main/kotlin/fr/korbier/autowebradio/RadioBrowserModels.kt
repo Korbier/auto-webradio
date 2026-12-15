@@ -83,3 +83,30 @@ object RadioBrowserQuery {
     // La variante avec Charset n'existe qu'à partir de l'API 33 : on passe le nom du jeu de caractères.
     private fun encode(value: String): String = java.net.URLEncoder.encode(value, "UTF-8").replace("+", "%20")
 }
+
+/** Variantes de qualité d'une station de l'annuaire : les résultats qui portent le même nom avec un autre flux. */
+object DirectoryVariants {
+    /** Nombre maximal de flux proposés à l'ajout. */
+    const val MAX_STREAMS = 4
+
+    /**
+     * Brouillon de station pour [chosen] : le flux choisi d'abord, puis les autres flux de [results] au même nom
+     * (casse et espaces ignorés), du plus gros débit au plus petit, chacun libellé par son débit et son codec.
+     */
+    fun draftFor(chosen: DirectoryStation, results: List<DirectoryStation>): StationDraft {
+        val key = normalize(chosen.name)
+        val others = results
+            .filter { it.streamUrl != chosen.streamUrl && normalize(it.name) == key }
+            .distinctBy { it.streamUrl }
+            .sortedByDescending { it.bitrate }
+            .take(MAX_STREAMS - 1)
+        val streams = if (others.isEmpty()) emptyList() else (listOf(chosen) + others).map { StreamVariant(label(it), it.streamUrl) }
+        return StationDraft(chosen.name, chosen.streamUrl, chosen.logoUrl, streams)
+    }
+
+    /** « 128 kbit/s MP3 », « MP3 » sans débit connu, vide sans rien. */
+    fun label(station: DirectoryStation): String =
+        listOfNotNull(station.bitrate.takeIf { it > 0 }?.let { "$it kbit/s" }, station.codec.ifEmpty { null }).joinToString(" ")
+
+    private fun normalize(name: String): String = name.trim().lowercase().replace(Regex("\\s+"), " ")
+}

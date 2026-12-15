@@ -3,7 +3,13 @@ package fr.korbier.autowebradio
 import java.net.URI
 
 /** Station lue dans un fichier importé, avant attribution d'un identifiant (ST-09). */
-data class StationDraft(val name: String, val url: String, val logoUrl: String?)
+data class StationDraft(
+    val name: String,
+    val url: String,
+    val logoUrl: String?,
+    /** Flux de la station quand elle en propose plusieurs (le premier est [url]) ; vide sinon. */
+    val streams: List<StreamVariant> = emptyList()
+)
 
 /** Import / export de la liste au format .m3u étendu (ST-09). Logique pure, testable sans Android. */
 object StationM3u {
