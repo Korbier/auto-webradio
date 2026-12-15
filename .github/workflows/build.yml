@@ -33,7 +33,7 @@ jobs:
         run: ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Publier l'APK
-        uses: actions/upload-artifact@v4.6.2
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: AutoWebradio-apk
           path: app/build/outputs/apk/debug/app-debug.apk
@@ -56,7 +56,7 @@ jobs:
 
       - name: Publier les rapports de tests
         if: always()
-        uses: actions/upload-artifact@v4.6.2
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: rapport-tests-unitaires
           path: app/build/reports/tests/testDebugUnitTest/
@@ -82,7 +82,7 @@ jobs:
 
       - name: Publier les rapports de qualité
         if: always()
-        uses: actions/upload-artifact@v4.6.2
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: rapports-qualite
           path: |
@@ -125,7 +125,7 @@ jobs:
 
       - name: Publier le rapport Trivy
         if: always()
-        uses: actions/upload-artifact@v4.6.2
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: rapport-trivy
           path: trivy-report.txt
