@@ -18,6 +18,7 @@ import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 
+@UnstableApi
 class RadioService : MediaLibraryService() {
 
     private lateinit var player: ExoPlayer
