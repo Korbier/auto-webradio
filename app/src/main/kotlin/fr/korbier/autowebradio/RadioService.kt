@@ -18,7 +18,6 @@ import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 
-@UnstableApi
 class RadioService : MediaLibraryService() {
 
     private lateinit var player: ExoPlayer
@@ -26,6 +25,7 @@ class RadioService : MediaLibraryService() {
     private lateinit var lastPlayback: LastPlaybackRepository
     private var librarySession: MediaLibrarySession? = null
 
+    @UnstableApi
     override fun onCreate() {
         super.onCreate()
         repository = StationRepository(SharedPreferencesStationStore(this))
@@ -51,6 +51,7 @@ class RadioService : MediaLibraryService() {
      * Une station est un flux sans fin : « précédente » ne doit jamais revenir au début de la station
      * courante, mais toujours passer à la station précédente (AA-03).
      */
+    @UnstableApi
     private class ZappingPlayer(player: Player) : ForwardingPlayer(player) {
         override fun seekToPrevious() = seekToPreviousMediaItem()
 
@@ -107,6 +108,7 @@ class RadioService : MediaLibraryService() {
         ): ListenableFuture<LibraryResult<MediaItem>> = Futures.immediateFuture(LibraryResult.ofItem(root, gridParams()))
 
         // Les stations s'affichent en grille de grosses tuiles dans Android Auto (AA-01).
+        @UnstableApi
         private fun gridParams(): LibraryParams {
             val extras = Bundle().apply {
                 putInt(MediaConstants.EXTRAS_KEY_CONTENT_STYLE_PLAYABLE, MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_GRID_ITEM)
