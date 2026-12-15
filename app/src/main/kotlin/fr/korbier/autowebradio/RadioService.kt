@@ -10,8 +10,8 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.LibraryResult
-import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaConstants
+import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
 import androidx.media3.session.SessionError
 import com.google.common.collect.ImmutableList
@@ -191,10 +191,7 @@ class RadioService : MediaLibraryService() {
 
     // Commande vocale « Mets [station] » : l'élément porte la requête et aucun identifiant (AA-05).
     @UnstableApi
-    private fun resolveVoiceSearch(
-        stations: List<Station>,
-        query: String
-    ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+    private fun resolveVoiceSearch(stations: List<Station>, query: String): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
         val last = lastPlayback.load()?.stationId
         val queue = StationSearch.find(stations, query, last)?.let { StationQueue.of(stations, it.id) }
             ?: return Futures.immediateFailedFuture(IllegalArgumentException("Aucune station ne correspond à « $query »"))
