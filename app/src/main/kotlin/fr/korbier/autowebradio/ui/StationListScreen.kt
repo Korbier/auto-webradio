@@ -59,18 +59,23 @@ private val LogoSize = 56.dp
 private val PlayButtonSize = 56.dp
 private val ActionSize = 48.dp
 
-/** Actions de l'écran principal, regroupées pour garder des signatures lisibles. */
-class StationListActions(
-    val onPlayStation: (Station) -> Unit,
-    val onTogglePlayPause: () -> Unit,
-    val onDeleteStation: (Station) -> Unit,
-    val onReorder: (List<String>) -> Unit,
+/** Actions de lecture. */
+class PlaybackActions(val onPlayStation: (Station) -> Unit, val onTogglePlayPause: () -> Unit)
+
+/** Actions d'ajout, de modification, de suppression et de réorganisation des stations. */
+class EditActions(
     val probeStream: suspend (String) -> ProbeResult,
     val onAddStation: (name: String, url: String, logoUrl: String?) -> Unit,
     val onEditStation: (Station, name: String, url: String, logoUrl: String?) -> Unit,
-    val onImport: () -> Unit,
-    val onExport: () -> Unit
+    val onDeleteStation: (Station) -> Unit,
+    val onReorder: (List<String>) -> Unit
 )
+
+/** Actions d'import / export de la liste. */
+class FileActions(val onImport: () -> Unit, val onExport: () -> Unit)
+
+/** Actions de l'écran principal, regroupées pour garder des signatures lisibles. */
+class StationListActions(val playback: PlaybackActions, val edit: EditActions, val files: FileActions)
 
 /** Boîte de dialogue ouverte au-dessus de la liste. */
 private sealed interface StationDialog {
@@ -98,11 +103,11 @@ fun StationListScreen(stations: List<Station>, playback: PlaybackUiState, action
             }
         },
         bottomBar = {
-            if (current != null) MiniPlayer(current, playback, actions.onTogglePlayPause)
+            if (current != null) MiniPlayer(current, playback, actions.playback.onTogglePlayPause)
         }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            ListHeader(actions.onImport, actions.onExport)
+            ListHeader(actions.files.onImport, actions.files.onExport)
             StationList(
                 stations = stations,
                 playback = playback,
@@ -112,7 +117,7 @@ fun StationListScreen(stations: List<Station>, playback: PlaybackUiState, action
             )
         }
     }
-    StationDialogs(dialog, actions) { dialog = null }
+    StationDialogs(dialog, actions.edit) { dialog = null }
 }
 
 @Composable
@@ -132,7 +137,7 @@ private fun ListHeader(onImport: () -> Unit, onExport: () -> Unit) {
 }
 
 @Composable
-private fun StationDialogs(dialog: StationDialog?, actions: StationListActions, onClose: () -> Unit) {
+private fun StationDialogs(dialog: StationDialog?, actions: EditActions, onClose: () -> Unit) {
     when (dialog) {
         null -> Unit
         StationDialog.Add -> AddStationDialog(
@@ -241,10 +246,10 @@ private fun StationList(
                 isCurrent = station.id == playback.stationId,
                 isPlaying = station.id == playback.stationId && playback.isPlaying,
                 actions = StationRowActions(
-                    onClick = { actions.onPlayStation(station) },
+                    onClick = { actions.playback.onPlayStation(station) },
                     onEdit = { onEdit(station) },
                     onDelete = { onDelete(station) },
-                    dragHandle = reorder.handle(station.id, actions.onReorder)
+                    dragHandle = reorder.handle(station.id, actions.edit.onReorder)
                 ),
                 modifier = if (station.id == reorder.draggingId) {
                     Modifier.zIndex(1f).graphicsLayer { translationY = reorder.dragOffset }
@@ -268,12 +273,7 @@ private fun DeleteStationDialog(station: Station, onConfirm: () -> Unit, onDismi
 }
 
 /** Actions d'une ligne : toucher, modifier, supprimer et poignée de glisser-déposer. */
-private class StationRowActions(
-    val onClick: () -> Unit,
-    val onEdit: () -> Unit,
-    val onDelete: () -> Unit,
-    val dragHandle: Modifier
-)
+private class StationRowActions(val onClick: () -> Unit, val onEdit: () -> Unit, val onDelete: () -> Unit, val dragHandle: Modifier)
 
 @Composable
 private fun StationRow(

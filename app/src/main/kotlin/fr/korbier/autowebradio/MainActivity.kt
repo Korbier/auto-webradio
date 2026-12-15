@@ -18,7 +18,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import fr.korbier.autowebradio.ui.AutoWebradioTheme
+import fr.korbier.autowebradio.ui.EditActions
+import fr.korbier.autowebradio.ui.FileActions
+import fr.korbier.autowebradio.ui.PlaybackActions
 import fr.korbier.autowebradio.ui.StationListActions
 import fr.korbier.autowebradio.ui.StationListScreen
 import kotlinx.coroutines.Dispatchers
@@ -51,29 +55,29 @@ private fun AutoWebradioApp() {
         stations = stations,
         playback = playback.state,
         actions = StationListActions(
-            onPlayStation = playback::play,
-            onTogglePlayPause = playback::togglePlayPause,
-            onDeleteStation = { station ->
-                playback.stopIfPlaying(station.id)
-                repository.remove(station.id)
-                refresh()
-            },
-            onReorder = { ids ->
-                repository.reorder(ids)
-                refresh()
-            },
-            probeStream = { input -> StreamProbe.probe(input) },
-            onAddStation = { name, url, logoUrl ->
-                repository.add(name, url, logoUrl)
-                refresh()
-            },
-            onEditStation = { station, name, url, logoUrl ->
-                if (url != station.url) playback.stopIfPlaying(station.id)
-                repository.update(station.id, name, url, logoUrl)
-                refresh()
-            },
-            onImport = importList,
-            onExport = exportList
+            playback = PlaybackActions(onPlayStation = playback::play, onTogglePlayPause = playback::togglePlayPause),
+            edit = EditActions(
+                probeStream = { input -> StreamProbe.probe(input) },
+                onAddStation = { name, url, logoUrl ->
+                    repository.add(name, url, logoUrl)
+                    refresh()
+                },
+                onEditStation = { station, name, url, logoUrl ->
+                    if (url != station.url) playback.stopIfPlaying(station.id)
+                    repository.update(station.id, name, url, logoUrl)
+                    refresh()
+                },
+                onDeleteStation = { station ->
+                    playback.stopIfPlaying(station.id)
+                    repository.remove(station.id)
+                    refresh()
+                },
+                onReorder = { ids ->
+                    repository.reorder(ids)
+                    refresh()
+                }
+            ),
+            files = FileActions(onImport = importList, onExport = exportList)
         )
     )
 }
@@ -82,6 +86,7 @@ private fun AutoWebradioApp() {
 @Composable
 private fun rememberImportExport(repository: StationRepository, onChanged: () -> Unit): Pair<() -> Unit, () -> Unit> {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     fun toast(message: String) = Toast.makeText(context, message, Toast.LENGTH_LONG).show()
 
@@ -89,7 +94,7 @@ private fun rememberImportExport(repository: StationRepository, onChanged: () ->
         if (uri != null) {
             scope.launch {
                 val ok = withContext(Dispatchers.IO) { writeText(context, uri, StationM3u.export(repository.all())) }
-                toast(context.getString(if (ok) R.string.export_done else R.string.export_failed))
+                toast(resources.getString(if (ok) R.string.export_done else R.string.export_failed))
             }
         }
     }
@@ -98,11 +103,11 @@ private fun rememberImportExport(repository: StationRepository, onChanged: () ->
             scope.launch {
                 val drafts = withContext(Dispatchers.IO) { readText(context, uri) }?.let(StationM3u::parse).orEmpty()
                 if (drafts.isEmpty()) {
-                    toast(context.getString(R.string.import_empty))
+                    toast(resources.getString(R.string.import_empty))
                 } else {
                     val added = repository.import(drafts)
                     onChanged()
-                    toast(context.getString(R.string.import_done, added))
+                    toast(resources.getString(R.string.import_done, added))
                 }
             }
         }
