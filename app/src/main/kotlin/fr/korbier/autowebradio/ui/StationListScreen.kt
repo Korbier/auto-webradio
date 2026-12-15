@@ -62,7 +62,7 @@ class StationListActions(
     val playback: PlaybackActions,
     val edit: EditActions,
     val directory: DirectoryActions,
-    val pin: PinActions,
+    val shortcut: ShortcutActions,
     val onOpenSettings: () -> Unit
 )
 
@@ -78,7 +78,7 @@ private sealed interface ListOverlay {
 
     data class Delete(val station: Station) : ListOverlay
 
-    data class Pin(val station: Station) : ListOverlay
+    data class Shortcut(val station: Station) : ListOverlay
 }
 
 /** Écran principal : liste des stations (UI-01), mini-lecteur persistant (UI-02) et mode Modifier. */
@@ -127,9 +127,7 @@ fun StationListScreen(stations: List<Station>, playback: PlaybackUiState, action
                 show = { overlay = it }
             )
             (shown as? ListOverlay.Delete)?.let { DeleteStationDialog(it.station, actions.edit.onDeleteStation, close) }
-            (shown as? ListOverlay.Pin)?.let { pin ->
-                PinDialog(stations.firstOrNull { it.id == pin.station.id } ?: pin.station, actions.pin, close)
-            }
+            (shown as? ListOverlay.Shortcut)?.let { ShortcutDialog(it.station, actions.shortcut, close) }
         }
     }
 }
@@ -161,7 +159,7 @@ private fun ListBody(content: ListContent, actions: StationListActions, editing:
                 actions,
                 { show(ListOverlay.Edit(it)) },
                 { show(ListOverlay.Delete(it)) },
-                { show(ListOverlay.Pin(it)) }
+                { show(ListOverlay.Shortcut(it)) }
             )
             StationList(content.stations, content.playback, content.listState, editing.enabled, callbacks)
         }
@@ -206,7 +204,7 @@ private class ListCallbacks(
     val actions: StationListActions,
     val onEdit: (Station) -> Unit,
     val onDelete: (Station) -> Unit,
-    val onPin: (Station) -> Unit
+    val onShortcut: (Station) -> Unit
 )
 
 @Composable
@@ -233,7 +231,7 @@ private fun StationList(
                 state = StationRowState(station, reorder.items.indexOf(station) + 1, isCurrent, isCurrent && playback.isPlaying, editMode),
                 actions = StationRowActions(
                     onClick = { callbacks.actions.playback.onPlayStation(station) },
-                    onLongClick = { callbacks.onPin(station) },
+                    onLongClick = { callbacks.onShortcut(station) },
                     onEdit = { callbacks.onEdit(station) },
                     onDelete = { callbacks.onDelete(station) },
                     dragHandle = reorder.handle(station.id, callbacks.actions.edit.onReorder)

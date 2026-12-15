@@ -103,12 +103,9 @@
     <string name="sleep_minutes">%1$d min</string>
     <string name="sleep_remaining">Arrêt dans %1$s</string>
     <string name="sleep_cancel">Annuler</string>
-    <string name="pin_station">Épingler en tête de liste</string>
-    <string name="unpin_station">Désépingler</string>
-    <string name="pin_shortcut">Créer un raccourci d\'accueil</string>
-    <string name="pinned_label">Épinglée</string>
-    <string name="pin_actions_label">Épingler ou créer un raccourci</string>
+    <string name="create_shortcut">Créer un raccourci d\'accueil</string>
+    <string name="shortcut_actions_label">Créer un raccourci</string>
     <string name="shortcut_unsupported">Ce lanceur ne permet pas d\'ajouter de raccourci.</string>
-    <string name="shortcut_disabled">Cette station a été désépinglée ou supprimée : ce raccourci ne fonctionne plus.</string>
-    <string name="shortcut_unavailable">Raccourci inopérant : la station a été désépinglée ou supprimée.</string>
+    <string name="shortcut_disabled">Cette station a été supprimée : ce raccourci ne fonctionne plus.</string>
+    <string name="shortcut_unavailable">Raccourci inopérant : la station a été supprimée.</string>
 </resources>

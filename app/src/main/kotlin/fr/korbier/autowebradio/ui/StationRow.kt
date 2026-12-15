@@ -37,7 +37,7 @@ private val ActionSize = 44.dp
 /** Ce que la ligne affiche : la station, son rang, son état de lecture et le mode Modifier. */
 internal class StationRowState(val station: Station, val number: Int, val isCurrent: Boolean, val isPlaying: Boolean, val editMode: Boolean)
 
-/** Actions d'une ligne : toucher, appui long (épingler), modifier, supprimer et poignée de glisser-déposer. */
+/** Actions d'une ligne : toucher, appui long (raccourci d'accueil), modifier, supprimer et poignée de glisser-déposer. */
 internal class StationRowActions(
     val onClick: () -> Unit,
     val onLongClick: () -> Unit,
@@ -67,14 +67,6 @@ internal fun StationRow(state: StationRowState, actions: StationRowActions, modi
                 if (state.isCurrent && state.isPlaying) {
                     EqualizerBars(active = true, color = content, modifier = Modifier.padding(horizontal = 8.dp).height(24.dp))
                 }
-                if (state.station.pinned) {
-                    Icon(
-                        AfficheIcons.Pin,
-                        contentDescription = stringResource(R.string.pinned_label),
-                        tint = content,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
                 Text(
                     text = state.number.toString().padStart(2, '0'),
                     style = AfficheText.mono(14),
@@ -96,7 +88,7 @@ private fun RowIdentity(state: StationRowState, content: Color, actions: Station
             .heightIn(min = RowHeight)
             .combinedClickable(
                 role = Role.Button,
-                onLongClickLabel = if (state.editMode) null else stringResource(R.string.pin_actions_label),
+                onLongClickLabel = if (state.editMode) null else stringResource(R.string.shortcut_actions_label),
                 onLongClick = if (state.editMode) null else actions.onLongClick,
                 onClick = actions.onClick
             )
