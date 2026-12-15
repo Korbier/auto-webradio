@@ -29,12 +29,20 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.korbier.autowebradio.AppSettings
+import fr.korbier.autowebradio.PairedDevice
 import fr.korbier.autowebradio.R
 import fr.korbier.autowebradio.ThemeMode
 
 /** Écran de réglages (UI-04). Chaque changement est enregistré aussitôt ; l'import / export de la liste et « À propos » y vivent. */
 @Composable
-fun SettingsScreen(settings: AppSettings, onChange: (AppSettings) -> Unit, files: FileActions, versionName: String, onBack: () -> Unit) {
+fun SettingsScreen(
+    settings: AppSettings,
+    onChange: (AppSettings) -> Unit,
+    files: FileActions,
+    bluetooth: BluetoothChoices,
+    versionName: String,
+    onBack: () -> Unit
+) {
     BackHandler(onBack = onBack)
     Column(Modifier.fillMaxSize().background(Affiche.colors.background).verticalScroll(rememberScrollState()).padding(18.dp)) {
         AfficheIconButton(AfficheIcons.Back, stringResource(R.string.back), onBack)
@@ -52,6 +60,15 @@ fun SettingsScreen(settings: AppSettings, onChange: (AppSettings) -> Unit, files
                 checked = settings.autoResume,
                 onCheckedChange = { onChange(settings.copy(autoResume = it)) }
             )
+        }
+        SwitchRow(
+            title = stringResource(R.string.setting_bluetooth),
+            description = stringResource(R.string.setting_bluetooth_desc),
+            checked = settings.bluetoothPlay,
+            onCheckedChange = bluetooth.onToggle
+        )
+        if (settings.bluetoothPlay) {
+            DeviceChoice(settings.bluetoothDevice, bluetooth.devices) { onChange(settings.copy(bluetoothDevice = it)) }
         }
         Rule(3.dp)
         SectionLabel(stringResource(R.string.settings_list), Modifier.padding(top = 16.dp))
@@ -153,4 +170,47 @@ private fun themeLabel(mode: ThemeMode): Int = when (mode) {
     ThemeMode.SYSTEM -> R.string.theme_system
     ThemeMode.LIGHT -> R.string.theme_light
     ThemeMode.DARK -> R.string.theme_dark
+}
+
+/** Liste des appareils appairés : celui qui est retenu est plein et porte une coche, comme le choix du thème. */
+@Composable
+private fun DeviceChoice(selected: PairedDevice?, devices: List<PairedDevice>, onSelect: (PairedDevice) -> Unit) {
+    val colors = Affiche.colors
+    Column(Modifier.padding(bottom = 16.dp)) {
+        SectionLabel(stringResource(R.string.bluetooth_choose))
+        when {
+            devices.isEmpty() -> Text(
+                text = stringResource(R.string.bluetooth_no_device),
+                style = AfficheText.body(14),
+                modifier = Modifier.padding(top = 8.dp)
+            )
+            else -> Column(Modifier.padding(top = 8.dp).fillMaxWidth().border(3.dp, colors.rule)) {
+                devices.forEach { device ->
+                    val isSelected = device.address == selected?.address
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 52.dp)
+                            .background(if (isSelected) colors.accent else Color.Transparent)
+                            .selectable(selected = isSelected, role = Role.RadioButton) { onSelect(device) }
+                            .padding(horizontal = 12.dp)
+                    ) {
+                        if (isSelected) {
+                            Icon(AfficheIcons.Check, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(16.dp))
+                            Box(Modifier.width(6.dp))
+                        }
+                        Text(
+                            text = device.name,
+                            style = AfficheText.display(15, 1f, -0.01f),
+                            color = if (isSelected) colors.onAccent else colors.foreground
+                        )
+                    }
+                }
+            }
+        }
+        if (selected == null && devices.isNotEmpty()) {
+            Text(stringResource(R.string.bluetooth_no_selection), style = AfficheText.body(14), modifier = Modifier.padding(top = 8.dp))
+        }
+    }
 }
