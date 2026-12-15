@@ -4,6 +4,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Modifié
+- L'écran « Annuaire » s'appelle désormais « Rechercher une station » (« Search for a station » en anglais), ainsi que le bouton de recherche de la liste (#75).
+
 ## [1.1.0] - 2026-12-15
 
 ### Ajouté

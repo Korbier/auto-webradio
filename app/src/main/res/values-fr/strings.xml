@@ -70,8 +70,8 @@
     <string name="settings_list">Liste</string>
     <string name="setting_on">OUI</string>
     <string name="setting_off">NON</string>
-    <string name="directory_open">Rechercher dans l\'annuaire Radio Browser</string>
-    <string name="directory_title">Annuaire</string>
+    <string name="directory_open">Rechercher une station</string>
+    <string name="directory_title">Rechercher une station</string>
     <string name="directory_query_label">Nom de la station</string>
     <string name="directory_hint">Tapez au moins 2 lettres du nom d\'une station.</string>
     <string name="directory_loading">Recherche…</string>
