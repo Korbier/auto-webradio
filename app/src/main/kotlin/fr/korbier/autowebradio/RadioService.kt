@@ -1,4 +1,4 @@
-package fr.perso.algorythme
+package fr.korbier.autowebradio
 
 import android.os.Bundle
 import androidx.media3.common.AudioAttributes
