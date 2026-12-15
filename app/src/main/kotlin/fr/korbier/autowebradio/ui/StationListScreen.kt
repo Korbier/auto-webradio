@@ -85,28 +85,7 @@ fun StationListScreen(
                 style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp)
             )
-            if (stations.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.stations_empty),
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.padding(16.dp)
-                )
-            } else {
-                LazyColumn(
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    items(stations, key = { it.id }) { station ->
-                        StationRow(
-                            station = station,
-                            isCurrent = station.id == playback.stationId,
-                            isPlaying = station.id == playback.stationId && playback.isPlaying,
-                            onClick = { onPlayStation(station) },
-                            onLongClick = { stationToDelete = station }
-                        )
-                    }
-                }
-            }
+            StationList(stations, playback, onPlayStation, onLongClick = { stationToDelete = it })
         }
     }
 
@@ -130,6 +109,37 @@ fun StationListScreen(
             },
             onDismiss = { stationToDelete = null }
         )
+    }
+}
+
+@Composable
+private fun StationList(
+    stations: List<Station>,
+    playback: PlaybackUiState,
+    onPlayStation: (Station) -> Unit,
+    onLongClick: (Station) -> Unit
+) {
+    if (stations.isEmpty()) {
+        Text(
+            text = stringResource(R.string.stations_empty),
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.padding(16.dp)
+        )
+    } else {
+        LazyColumn(
+            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            items(stations, key = { it.id }) { station ->
+                StationRow(
+                    station = station,
+                    isCurrent = station.id == playback.stationId,
+                    isPlaying = station.id == playback.stationId && playback.isPlaying,
+                    onClick = { onPlayStation(station) },
+                    onLongClick = { onLongClick(station) }
+                )
+            }
+        }
     }
 }
 
