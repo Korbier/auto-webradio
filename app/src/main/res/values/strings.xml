@@ -32,8 +32,6 @@
     <string name="error_empty_playlist">The playlist contains no usable stream.</string>
     <string name="error_no_data">The server answered but sent no audio.</string>
     <string name="edit_title">Edit station</string>
-    <string name="edit_station">Edit</string>
-    <string name="delete_station">Delete</string>
     <string name="move_station">Drag to reorder</string>
     <string name="import_list">Import</string>
     <string name="export_list">Export</string>
@@ -48,11 +46,25 @@
     <string name="setting_bluetooth">Play when the car\'s Bluetooth connects</string>
     <string name="setting_bluetooth_desc">Saved for a future version: it has no effect yet.</string>
     <string name="setting_theme">Theme</string>
-    <string name="theme_system">Follow the system</string>
+    <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="about_title">About</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_privacy">Everything stays on this device: your stations and settings are stored locally. No account, no ads, no data collected, no server of ours.</string>
-    <string name="about_libraries">Built with AndroidX Media3, Jetpack Compose and Coil.</string>
+    <string name="about_libraries">Built with AndroidX Media3, Jetpack Compose and Coil. Fonts: Bricolage Grotesque and JetBrains Mono (SIL Open Font License).</string>
+    <plurals name="stations_count">
+        <item quantity="one">%1$d station</item>
+        <item quantity="other">%1$d stations</item>
+    </plurals>
+    <string name="edit_mode_enter">Edit the list</string>
+    <string name="edit_mode_done">Done editing</string>
+    <string name="edit_station_named">Edit %1$s</string>
+    <string name="delete_station_named">Delete %1$s</string>
+    <string name="open_player">Open the player</string>
+    <string name="close_player">Close the player</string>
+    <string name="previous_station">Previous station</string>
+    <string name="settings_list">List</string>
+    <string name="setting_on">ON</string>
+    <string name="setting_off">OFF</string>
 </resources>

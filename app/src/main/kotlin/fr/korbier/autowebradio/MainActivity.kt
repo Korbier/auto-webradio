@@ -24,7 +24,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import fr.korbier.autowebradio.ui.AboutScreen
 import fr.korbier.autowebradio.ui.AutoWebradioTheme
 import fr.korbier.autowebradio.ui.EditActions
 import fr.korbier.autowebradio.ui.FileActions
@@ -36,8 +35,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Écrans de l'application, sans bibliothèque de navigation (trois écrans seulement). */
-private enum class Screen { LIST, SETTINGS, ABOUT }
+/** Écrans de l'application, sans bibliothèque de navigation (deux écrans seulement). */
+private enum class Screen { LIST, SETTINGS }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -45,36 +44,41 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
-        setContent {
-            val context = LocalContext.current
-            val settingsRepository = remember { SettingsRepository(SharedPreferencesSettingsStore(context)) }
-            var settings by remember { mutableStateOf(settingsRepository.load()) }
-            var screen by rememberSaveable { mutableStateOf(Screen.LIST) }
-            AutoWebradioTheme(settings.theme) {
-                when (screen) {
-                    Screen.LIST -> AutoWebradioApp { screen = Screen.SETTINGS }
-                    Screen.SETTINGS -> SettingsScreen(
-                        settings = settings,
-                        onChange = {
-                            settings = it
-                            settingsRepository.save(it)
-                        },
-                        onAbout = { screen = Screen.ABOUT },
-                        onBack = { screen = Screen.LIST }
-                    )
-                    Screen.ABOUT -> AboutScreen(versionName(context)) { screen = Screen.SETTINGS }
-                }
-            }
+        setContent { AutoWebradioRoot() }
+    }
+}
+
+@Composable
+private fun AutoWebradioRoot() {
+    val context = LocalContext.current
+    val settingsRepository = remember { SettingsRepository(SharedPreferencesSettingsStore(context)) }
+    var settings by remember { mutableStateOf(settingsRepository.load()) }
+    var screen by rememberSaveable { mutableStateOf(Screen.LIST) }
+    val repository = remember { StationRepository(SharedPreferencesStationStore(context)) }
+    var stations by remember { mutableStateOf(repository.all()) }
+    val refresh = { stations = repository.all() }
+    val files = rememberImportExport(repository, refresh)
+    AutoWebradioTheme(settings.theme) {
+        when (screen) {
+            Screen.LIST -> AutoWebradioApp(repository, stations, refresh) { screen = Screen.SETTINGS }
+            Screen.SETTINGS -> SettingsScreen(
+                settings = settings,
+                onChange = {
+                    settings = it
+                    settingsRepository.save(it)
+                },
+                files = files,
+                versionName = versionName(context),
+                onBack = { screen = Screen.LIST }
+            )
         }
     }
 }
 
 @Composable
-private fun AutoWebradioApp(onOpenSettings: () -> Unit) {
+private fun AutoWebradioApp(repository: StationRepository, stations: List<Station>, refresh: () -> Unit, onOpenSettings: () -> Unit) {
     val context = LocalContext.current
-    val repository = remember { StationRepository(SharedPreferencesStationStore(context)) }
     val playback = remember { PlaybackConnection(context) }
-    var stations by remember { mutableStateOf(repository.all()) }
     DisposableEffect(playback) { onDispose { playback.release() } }
     val activity = LocalActivity.current
     var searchHandled by rememberSaveable { mutableStateOf(false) }
@@ -83,8 +87,6 @@ private fun AutoWebradioApp(onOpenSettings: () -> Unit) {
         if (!searchHandled && query != null) playback.playFromSearch(query)
         searchHandled = true
     }
-    val refresh = { stations = repository.all() }
-    val (importList, exportList) = rememberImportExport(repository, refresh)
 
     StationListScreen(
         stations = stations,
@@ -93,7 +95,8 @@ private fun AutoWebradioApp(onOpenSettings: () -> Unit) {
             playback = PlaybackActions(
                 onPlayStation = playback::play,
                 onTogglePlayPause = playback::togglePlayPause,
-                onNext = playback::next
+                onNext = playback::next,
+                onPrevious = playback::previous
             ),
             edit = EditActions(
                 probeStream = { input -> StreamProbe.probe(input) },
@@ -116,7 +119,6 @@ private fun AutoWebradioApp(onOpenSettings: () -> Unit) {
                     refresh()
                 }
             ),
-            files = FileActions(onImport = importList, onExport = exportList),
             onOpenSettings = onOpenSettings
         )
     )
@@ -125,9 +127,9 @@ private fun AutoWebradioApp(onOpenSettings: () -> Unit) {
 private fun versionName(context: Context): String =
     runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
 
-/** Sélecteurs de fichiers système pour l'import et l'export .m3u (ST-09) ; retourne (importer, exporter). */
+/** Sélecteurs de fichiers système pour l'import et l'export .m3u (ST-09) ; retourne les actions pour l'écran de réglages. */
 @Composable
-private fun rememberImportExport(repository: StationRepository, onChanged: () -> Unit): Pair<() -> Unit, () -> Unit> {
+private fun rememberImportExport(repository: StationRepository, onChanged: () -> Unit): FileActions {
     val context = LocalContext.current
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
@@ -155,7 +157,7 @@ private fun rememberImportExport(repository: StationRepository, onChanged: () ->
             }
         }
     }
-    return Pair({ importLauncher.launch(arrayOf("*/*")) }, { exportLauncher.launch("stations.m3u") })
+    return FileActions(onImport = { importLauncher.launch(arrayOf("*/*")) }, onExport = { exportLauncher.launch("stations.m3u") })
 }
 
 private fun writeText(context: Context, uri: Uri, text: String): Boolean = runCatching {

@@ -17,6 +17,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Spécifications fonctionnelles v0.1 importées depuis Notion dans `docs/specifications.md` (#3).
 
 ### Modifié
+- Identité visuelle « Affiche » : thèmes clair et sombre à angles droits, filets épais et accent jaune-vert fluo, polices Bricolage Grotesque et JetBrains Mono, pochettes générées (initiale géante sur aplat de couleur stable) pour les stations sans logo, logos sur plaque claire, lecteur plein écran ouvert depuis le mini-lecteur (titre ICY en bloc inversé), formulaire d'ajout / modification plein écran, mode « Modifier » pour éditer, supprimer et réordonner, import / export et « À propos » déplacés dans les réglages ; la pochette générée est aussi le visuel des stations sans logo dans Android Auto et la notification (#40).
 - Migration de la chaîne d'outils : AGP 9.5.3 (Kotlin intégré), Kotlin 2.5.0 avec le plugin Gradle Compose Compiler, Compose BOM 2026.12.00, Media3 1.11.1, Coil 3, compileSdk 37.1 ; remplace la PR Dependabot #29 (#30).
 - Le projet Android est extrait du workflow CI vers un projet Gradle versionné (wrapper 8.7, `.gitignore`, CI simplifiée à `./gradlew assembleDebug`) (#1).
 - Questions ouvertes de la V1 tranchées : nom « AutoWebradio » et paquet `fr.korbier.autowebradio`, minSdk 26, interface en français et anglais, logos saisis à la main en V1 (automatiques en V2), dépôt privé sans licence, V3 différée, pile Kotlin/Media3/Compose (#2).
