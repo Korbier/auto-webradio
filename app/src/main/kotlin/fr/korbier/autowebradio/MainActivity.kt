@@ -107,7 +107,8 @@ private fun AutoWebradioApp(repository: StationRepository, stations: List<Statio
                 onPlayStation = playback::play,
                 onTogglePlayPause = playback::togglePlayPause,
                 onNext = playback::next,
-                onPrevious = playback::previous
+                onPrevious = playback::previous,
+                onSleepTimer = playback::setSleepTimer
             ),
             edit = EditActions(
                 probeStream = { input -> StreamProbe.probe(input) },

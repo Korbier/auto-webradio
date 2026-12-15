@@ -1,7 +1,9 @@
 package fr.korbier.autowebradio.ui
 
+import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,6 +22,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -30,8 +34,11 @@ import androidx.compose.ui.unit.em
 import fr.korbier.autowebradio.NetworkStatus
 import fr.korbier.autowebradio.PlaybackUiState
 import fr.korbier.autowebradio.R
+import fr.korbier.autowebradio.SleepTimer
 import fr.korbier.autowebradio.Station
+import fr.korbier.autowebradio.formatCountdown
 import fr.korbier.autowebradio.track
+import kotlinx.coroutines.delay
 
 /** État de la lecture en une ligne de texte : le statut réseau prime, puis la connexion, la pause, le titre ICY ou « En direct ». */
 @Composable
@@ -124,6 +131,7 @@ fun PlayerScreen(station: Station, playback: PlaybackUiState, actions: PlaybackA
                 modifier = Modifier.padding(top = 20.dp).fillMaxWidth().aspectRatio(1.5f)
             )
             TrackBlock(station, playback, Modifier.padding(top = 16.dp))
+            SleepTimerRow(playback.sleepEndsAtMs, actions.onSleepTimer, Modifier.padding(top = 16.dp))
         }
         PlayerControls(playback, actions, Modifier.padding(top = 12.dp))
     }
@@ -178,6 +186,54 @@ private fun TrackBlock(station: Station, playback: PlaybackUiState, modifier: Mo
         } else {
             Text(text = playbackSubtitle(station, playback), style = AfficheText.mono(15), color = colors.background)
         }
+    }
+}
+
+/** Minuterie d'endormissement : trois durées ; une fois lancée, compte à rebours et bouton d'annulation. */
+@Composable
+private fun SleepTimerRow(endsAtMs: Long?, onSleepTimer: (Int) -> Unit, modifier: Modifier) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(text = stringResource(R.string.sleep_timer).uppercase(), style = AfficheText.mono(12).copy(letterSpacing = 0.08f.em))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            SleepTimer.DURATIONS_MIN.forEach { minutes ->
+                SleepChip(stringResource(R.string.sleep_minutes, minutes), Modifier.weight(1f)) { onSleepTimer(minutes) }
+            }
+        }
+        if (endsAtMs != null) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = stringResource(R.string.sleep_remaining, rememberCountdown(endsAtMs)),
+                    style = AfficheText.mono(15),
+                    modifier = Modifier.weight(1f)
+                )
+                SleepChip(stringResource(R.string.sleep_cancel), Modifier) { onSleepTimer(0) }
+            }
+        }
+    }
+}
+
+/** Temps restant avant [endsAtMs], rafraîchi chaque seconde. */
+@Composable
+private fun rememberCountdown(endsAtMs: Long): String {
+    val remaining by produceState(endsAtMs - SystemClock.elapsedRealtime(), endsAtMs) {
+        while (true) {
+            value = endsAtMs - SystemClock.elapsedRealtime()
+            delay(COUNTDOWN_TICK_MS)
+        }
+    }
+    return formatCountdown(remaining)
+}
+
+private const val COUNTDOWN_TICK_MS = 250L
+
+@Composable
+private fun SleepChip(label: String, modifier: Modifier, onClick: () -> Unit) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier.heightIn(min = 48.dp).border(3.dp, Affiche.colors.rule).clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 12.dp)
+    ) {
+        Text(text = label, style = AfficheText.mono(14))
     }
 }
 

@@ -20,7 +20,9 @@ import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaConstants
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
+import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionError
+import androidx.media3.session.SessionResult
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
@@ -36,6 +38,9 @@ class RadioService : MediaLibraryService() {
     private lateinit var focusController: AudioFocusController
     private lateinit var focusRequester: AudioFocusRequester
     private lateinit var covers: CoverArtwork
+    private lateinit var sleepTimer: SleepTimer
+    private var networkStatus = NetworkStatus.OK
+    private var sleepEndAtMs: Long? = null
     private val mainHandler = Handler(Looper.getMainLooper())
 
     @UnstableApi
@@ -67,8 +72,25 @@ class RadioService : MediaLibraryService() {
         val notificationProvider = DefaultMediaNotificationProvider.Builder(this).build()
         notificationProvider.setSmallIcon(R.drawable.ic_notification)
         setMediaNotificationProvider(notificationProvider)
+        sleepTimer = SleepTimer(SystemClock::elapsedRealtime, HandlerScheduler(mainHandler), SleepTimerHostImpl())
         publishStatus(NetworkStatus.OK)
         setUpRecovery()
+    }
+
+    private inner class SleepTimerHostImpl : SleepTimerHost {
+        override fun setVolume(volume: Float) {
+            player.volume = volume
+        }
+
+        override fun stopPlayback() {
+            player.pause()
+            player.stop()
+        }
+
+        override fun publish(endAtMs: Long?) {
+            sleepEndAtMs = endAtMs
+            publishStatus()
+        }
     }
 
     /** Tampon de mobilité (RE-04) : les durées sont dans [PlaybackBuffer], à ajuster après des essais sur route. */
@@ -181,8 +203,14 @@ class RadioService : MediaLibraryService() {
         }
     }
 
-    private fun publishStatus(status: NetworkStatus) {
-        librarySession?.setSessionExtras(Bundle().apply { putString(EXTRA_NETWORK_STATUS, status.name) })
+    private fun publishStatus(status: NetworkStatus = networkStatus) {
+        networkStatus = status
+        librarySession?.setSessionExtras(
+            Bundle().apply {
+                putString(EXTRA_NETWORK_STATUS, networkStatus.name)
+                putLong(EXTRA_SLEEP_END, sleepEndAtMs ?: NO_SLEEP_TIMER)
+            }
+        )
     }
 
     /**
@@ -251,6 +279,7 @@ class RadioService : MediaLibraryService() {
     }
 
     override fun onDestroy() {
+        sleepTimer.cancel()
         focusRequester.abandon()
         networkWatcher.stop()
         mainHandler.removeCallbacksAndMessages(null)
@@ -273,6 +302,31 @@ class RadioService : MediaLibraryService() {
                     .build()
             )
             .build()
+
+        // Commande de la minuterie d'endormissement, réservée aux contrôleurs de l'application.
+        @UnstableApi
+        override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult =
+            MediaSession.ConnectionResult.AcceptedResultBuilder(session)
+                .setAvailableSessionCommands(
+                    MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon()
+                        .add(SessionCommand(ACTION_SLEEP_TIMER, Bundle.EMPTY))
+                        .build()
+                )
+                .build()
+
+        @UnstableApi
+        override fun onCustomCommand(
+            session: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            customCommand: SessionCommand,
+            args: Bundle
+        ): ListenableFuture<SessionResult> {
+            if (customCommand.customAction != ACTION_SLEEP_TIMER) {
+                return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
+            }
+            sleepTimer.start(args.getInt(EXTRA_SLEEP_MINUTES))
+            return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+        }
 
         @UnstableApi
         override fun onGetLibraryRoot(
@@ -383,5 +437,13 @@ class RadioService : MediaLibraryService() {
 
         /** Clé des extras de session portant le [NetworkStatus] vers l'écran du téléphone. */
         const val EXTRA_NETWORK_STATUS = "fr.korbier.autowebradio.NETWORK_STATUS"
+
+        /** Extras de session : échéance de la minuterie (horloge `elapsedRealtime`), [NO_SLEEP_TIMER] si aucune. */
+        const val EXTRA_SLEEP_END = "fr.korbier.autowebradio.SLEEP_END"
+        const val NO_SLEEP_TIMER = -1L
+
+        /** Commande personnalisée : démarre (durée en minutes) ou annule (0) la minuterie d'endormissement. */
+        const val ACTION_SLEEP_TIMER = "fr.korbier.autowebradio.SLEEP_TIMER"
+        const val EXTRA_SLEEP_MINUTES = "minutes"
     }
 }

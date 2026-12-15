@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
+import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.FutureCallback
 import com.google.common.util.concurrent.Futures
@@ -114,6 +115,12 @@ class PlaybackConnection(context: Context) {
         controller?.seekToPreviousMediaItem()
     }
 
+    /** Démarre la minuterie d'endormissement ([minutes] > 0, remplace la précédente) ou l'annule (0). */
+    fun setSleepTimer(minutes: Int) {
+        val args = Bundle().apply { putInt(RadioService.EXTRA_SLEEP_MINUTES, minutes) }
+        controller?.sendCustomCommand(SessionCommand(RadioService.ACTION_SLEEP_TIMER, Bundle.EMPTY), args)
+    }
+
     /** Arrête la lecture si [stationId] est la station en cours (ex. station supprimée). */
     fun stopIfPlaying(stationId: String) {
         val player = controller ?: return
@@ -137,16 +144,18 @@ class PlaybackConnection(context: Context) {
             mediaArtist = player.mediaMetadata.artist?.toString(),
             isPlaying = player.isPlaying,
             isBuffering = player.playWhenReady && player.playbackState == Player.STATE_BUFFERING,
-            network = networkStatus()
+            network = controller?.networkStatus() ?: NetworkStatus.OK,
+            sleepEndsAtMs = controller?.sessionExtras?.getLong(RadioService.EXTRA_SLEEP_END, RadioService.NO_SLEEP_TIMER)
+                ?.takeIf { it != RadioService.NO_SLEEP_TIMER }
         )
-    }
-
-    private fun networkStatus(): NetworkStatus {
-        val name = controller?.sessionExtras?.getString(RadioService.EXTRA_NETWORK_STATUS)
-        return NetworkStatus.entries.firstOrNull { it.name == name } ?: NetworkStatus.OK
     }
 
     private companion object {
         const val TAG = "PlaybackConnection"
     }
+}
+
+private fun MediaController.networkStatus(): NetworkStatus {
+    val name = sessionExtras.getString(RadioService.EXTRA_NETWORK_STATUS)
+    return NetworkStatus.entries.firstOrNull { it.name == name } ?: NetworkStatus.OK
 }

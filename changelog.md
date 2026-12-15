@@ -5,6 +5,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ## [Non publié]
 
 ### Ajouté
+- Minuterie d'endormissement (15, 30 ou 60 min) dans le lecteur : compte à rebours visible, annulation à tout moment, fondu de 5 s puis arrêt de la lecture à l'échéance ; elle est gérée par le service (elle survit à la mise en arrière-plan) et une nouvelle durée remplace la précédente (#53).
 - Artiste et titre séparés : le titre ICY « Artiste - Titre » est publié en deux champs dans les métadonnées de la session (notification, Android Auto) et affiché séparément dans le lecteur et le mini-lecteur, le nom de la station restant visible ; un titre vide, absurde (sans lettre ni chiffre) ou non analysable s'affiche en entier sans artiste (#52).
 - Lecture au branchement Bluetooth du véhicule (AA-07) : option des réglages désactivée par défaut, choix de la voiture parmi les appareils appairés, permission `BLUETOOTH_CONNECT` demandée seulement à l'activation, reprise de la dernière station si elle jouait à la coupure, par liaison au service (compatible avec les restrictions Android 12+ sur les services de premier plan lancés en arrière-plan) (#36).
 

@@ -88,4 +88,8 @@
     <string name="directory_preview_loading">Connexion…</string>
     <string name="directory_preview_playing">Écoute d\'essai en cours</string>
     <string name="directory_preview_failed">Ce flux ne peut pas être lu</string>
+    <string name="sleep_timer">Minuterie</string>
+    <string name="sleep_minutes">%1$d min</string>
+    <string name="sleep_remaining">Arrêt dans %1$s</string>
+    <string name="sleep_cancel">Annuler</string>
 </resources>
