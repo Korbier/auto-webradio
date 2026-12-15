@@ -7,6 +7,9 @@
     <string name="paused">Paused</string>
     <string name="connecting">Connecting…</string>
     <string name="live">Live</string>
+    <string name="reconnecting">Reconnecting…</string>
+    <string name="stream_unreachable">Stream unreachable. Tap play to retry.</string>
+    <string name="next_station">Next station</string>
     <string name="play">Play</string>
     <string name="pause">Pause</string>
     <string name="delete_title">Delete this station?</string>

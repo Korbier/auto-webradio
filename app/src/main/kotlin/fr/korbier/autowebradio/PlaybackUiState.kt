@@ -5,7 +5,8 @@ data class PlaybackUiState(
     val stationId: String? = null,
     val mediaTitle: String? = null,
     val isPlaying: Boolean = false,
-    val isBuffering: Boolean = false
+    val isBuffering: Boolean = false,
+    val network: NetworkStatus = NetworkStatus.OK
 )
 
 /**

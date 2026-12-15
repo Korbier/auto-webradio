@@ -6,6 +6,9 @@
     <string name="paused">En pause</string>
     <string name="connecting">Connexion…</string>
     <string name="live">En direct</string>
+    <string name="reconnecting">Reconnexion en cours…</string>
+    <string name="stream_unreachable">Flux injoignable. Appuyez sur lecture pour réessayer.</string>
+    <string name="next_station">Station suivante</string>
     <string name="play">Lecture</string>
     <string name="pause">Pause</string>
     <string name="delete_title">Supprimer cette station ?</string>
