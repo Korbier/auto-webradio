@@ -67,7 +67,8 @@ class RadioService : MediaLibraryService() {
         restoreLastStation()
         setUpAudioFocus()
         player.addListener(LastPlaybackSaver())
-        librarySession = MediaLibrarySession.Builder(this, ZappingPlayer(player) { player.syncQueue(repository.all()) { it.item() } }, LibraryCallback()).build()
+        val zapping = ZappingPlayer(player) { player.syncQueue(repository.all()) { it.item() } }
+        librarySession = MediaLibrarySession.Builder(this, zapping, LibraryCallback()).build()
         // Pictogramme monochrome de la barre d'état et de la notification média (le cadran).
         val notificationProvider = DefaultMediaNotificationProvider.Builder(this).build()
         notificationProvider.setSmallIcon(R.drawable.ic_notification)
