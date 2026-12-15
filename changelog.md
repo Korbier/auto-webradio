@@ -12,6 +12,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Lecture au branchement Bluetooth du véhicule (AA-07) : option des réglages désactivée par défaut, choix de la voiture parmi les appareils appairés, permission `BLUETOOTH_CONNECT` demandée seulement à l'activation, reprise de la dernière station si elle jouait à la coupure, par liaison au service (compatible avec les restrictions Android 12+ sur les services de premier plan lancés en arrière-plan) (#36).
 
 ### Corrigé
+- Zapping : « suivante » et « précédente » (lecteur plein écran, notification, Android Auto) passent par toutes les stations de la liste, y compris celles ajoutées, importées, épinglées ou réordonnées après le choix de la station en cours ; la file de lecture est resynchronisée avec la liste avant chaque saut, sans couper le flux en cours (#64).
 - Workflow `release.yml` : `apksigner` est désormais pris dans la version la plus récente de build-tools (le joker précédent échouait quand le runner en contient plusieurs), le déclencheur « push de tag » est retiré pour qu'une Release publiée depuis l'interface ne lance qu'une seule exécution, et un lancement manuel (tag en paramètre) permet de compléter une Release existante (#50).
 
 ### Modifié

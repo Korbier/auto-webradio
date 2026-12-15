@@ -67,7 +67,7 @@ class RadioService : MediaLibraryService() {
         restoreLastStation()
         setUpAudioFocus()
         player.addListener(LastPlaybackSaver())
-        librarySession = MediaLibrarySession.Builder(this, ZappingPlayer(player), LibraryCallback()).build()
+        librarySession = MediaLibrarySession.Builder(this, ZappingPlayer(player, ::syncQueue), LibraryCallback()).build()
         // Pictogramme monochrome de la barre d'état et de la notification média (le cadran).
         val notificationProvider = DefaultMediaNotificationProvider.Builder(this).build()
         notificationProvider.setSmallIcon(R.drawable.ic_notification)
@@ -218,13 +218,20 @@ class RadioService : MediaLibraryService() {
      * courante, mais toujours passer à la station précédente (AA-03).
      */
     @UnstableApi
-    private class ZappingPlayer(player: Player) : ForwardingPlayer(player) {
-        override fun seekToPrevious() = seekToPreviousMediaItem()
+    private class ZappingPlayer(player: Player, private val syncQueue: () -> Unit) : ForwardingPlayer(player) {
+        // La file est resynchronisée avec la liste avant chaque saut : les stations ajoutées ou réordonnées depuis y figurent (#64).
+        override fun seekToPrevious() {
+            syncQueue()
+            seekToPreviousMediaItem()
+        }
 
         // Une coupure réseau ne doit jamais afficher d'erreur dans la voiture : la reprise est silencieuse (RE-05, RE-06).
         override fun getPlayerError(): PlaybackException? = null
 
-        override fun seekToNext() = seekToNextMediaItem()
+        override fun seekToNext() {
+            syncQueue()
+            seekToNextMediaItem()
+        }
 
         // Titre ICY « Artiste - Titre » publié en deux champs, pour la notification, Android Auto et l'écran (le nom de la station
         // reste visible : artiste de repli, album et station).
@@ -255,6 +262,21 @@ class RadioService : MediaLibraryService() {
 
     /** Élément média de la station ; sans logo, sa pochette générée sert de visuel à Android Auto. */
     private fun Station.item(): MediaItem = toMediaItem(if (logoUrl == null) covers.pngFor(name) else null)
+
+    /**
+     * Aligne la file de lecture sur la liste des stations sans toucher à la station courante (donc sans couper le flux) :
+     * ajouts, importations, épinglage, réordonnancement et suppressions faits depuis le choix de la station (#64).
+     */
+    private fun syncQueue() {
+        val currentId = player.currentMediaItem?.mediaId ?: return
+        val queueIds = (0 until player.mediaItemCount).map { player.getMediaItemAt(it).mediaId }
+        val split = QueueSplit.of(repository.all(), queueIds, currentId) ?: return
+        val current = player.currentMediaItemIndex
+        player.removeMediaItems(current + 1, player.mediaItemCount)
+        player.removeMediaItems(0, current)
+        player.addMediaItems(0, split.before.map { it.item() })
+        player.addMediaItems(split.after.map { it.item() })
+    }
 
     /** Recharge la dernière station, en pause et sans connexion au flux, pour que l'écran l'affiche (LE-04). */
     private fun restoreLastStation() {
