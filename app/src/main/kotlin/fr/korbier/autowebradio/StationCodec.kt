@@ -24,7 +24,7 @@ object StationCodec {
         val url = fields.getOrNull(2)?.let(::unescape).orEmpty()
         val valid = fields.size == FIELD_COUNT && position != null && id.isNotEmpty() && url.isNotEmpty()
         return if (valid) {
-            Station(id, unescape(fields[1]), url, unescape(fields[3]).ifEmpty { null }, position ?: 0)
+            Station(id, unescape(fields[1]), url, unescape(fields[3]).ifEmpty { null }, position)
         } else {
             null
         }
