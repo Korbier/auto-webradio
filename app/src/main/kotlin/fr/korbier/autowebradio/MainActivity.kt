@@ -12,10 +12,12 @@ class MainActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 33) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
-        setContentView(TextView(this).apply {
-            text = "AutoWebradio\n\nOuvre Android Auto et choisis cette appli dans les médias."
-            textSize = 18f
-            setPadding(48, 96, 48, 48)
-        })
+        setContentView(
+            TextView(this).apply {
+                text = "AutoWebradio\n\nOuvre Android Auto et choisis cette appli dans les médias."
+                textSize = 18f
+                setPadding(48, 96, 48, 48)
+            }
+        )
     }
 }
