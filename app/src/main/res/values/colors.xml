@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Palette « Affiche » utilisée par l'icône et l'écran de démarrage. -->
+    <color name="icon_ink">#0C0C0C</color>
+    <color name="icon_paper">#F2EFE6</color>
+    <color name="icon_accent">#D4FF3A</color>
+</resources>
