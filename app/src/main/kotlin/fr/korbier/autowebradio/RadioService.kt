@@ -32,6 +32,8 @@ class RadioService : MediaLibraryService() {
     private var librarySession: MediaLibrarySession? = null
     private lateinit var networkWatcher: NetworkWatcher
     private lateinit var recovery: PlaybackRecovery
+    private lateinit var focusController: AudioFocusController
+    private lateinit var focusRequester: AudioFocusRequester
     private val mainHandler = Handler(Looper.getMainLooper())
 
     @UnstableApi
@@ -45,14 +47,17 @@ class RadioService : MediaLibraryService() {
                     .setUsage(C.USAGE_MEDIA)
                     .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
                     .build(),
-                true
+                // Focus audio géré par AudioFocusController (GPS, appels) : volume réduit ou vraie pause.
+                false
             )
+            // Casque débranché ou sortie audio perdue : pause (IN-03).
             .setHandleAudioBecomingNoisy(true)
             .setLoadControl(bufferLoadControl())
             .build()
         // Suivante / précédente bouclent d'une station à l'autre, y compris depuis le volant (AA-03).
         player.repeatMode = Player.REPEAT_MODE_ALL
         restoreLastStation()
+        setUpAudioFocus()
         player.addListener(LastPlaybackSaver())
         librarySession = MediaLibrarySession.Builder(this, ZappingPlayer(player), LibraryCallback()).build()
         publishStatus(NetworkStatus.OK)
@@ -69,6 +74,45 @@ class RadioService : MediaLibraryService() {
             PlaybackBuffer.RESTART_AFTER_STALL_MS
         )
         .build()
+
+    /** Guidage GPS, appels et débranchement audio (IN-01 à IN-03). */
+    private fun setUpAudioFocus() {
+        focusController = AudioFocusController(FocusHostImpl())
+        focusRequester = AudioFocusRequester(this, mainHandler, focusController::onFocusChange)
+        player.addListener(FocusListener())
+    }
+
+    private inner class FocusHostImpl : FocusHost {
+        override val isPlaying: Boolean get() = player.playWhenReady
+
+        override fun setVolume(volume: Float) {
+            player.volume = volume
+        }
+
+        override fun pauseAndDisconnect() {
+            player.pause()
+            player.stop()
+        }
+
+        override fun resumeLive() {
+            player.seekToDefaultPosition()
+            player.prepare()
+            player.play()
+        }
+    }
+
+    private inner class FocusListener : Player.Listener {
+        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            if (playWhenReady) {
+                focusController.onPlayRequested()
+                focusController.onRequestResult(focusRequester.request())
+                return
+            }
+            if (!focusController.waitingForGain) focusRequester.abandon()
+            // Sortie audio perdue : on coupe aussi la connexion, la reprise se fera au direct.
+            if (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY) player.stop()
+        }
+    }
 
     /** Reconnexion automatique et silencieuse après une coupure réseau (RE-01 à RE-06). */
     private fun setUpRecovery() {
@@ -146,6 +190,15 @@ class RadioService : MediaLibraryService() {
         override fun getPlayerError(): PlaybackException? = null
 
         override fun seekToNext() = seekToNextMediaItem()
+
+        // Après une pause qui a coupé la connexion, on repart toujours au direct (IN-02, IN-03).
+        override fun play() {
+            if (playbackState == Player.STATE_IDLE && currentMediaItem != null) {
+                seekToDefaultPosition()
+                prepare()
+            }
+            super.play()
+        }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = librarySession
@@ -165,12 +218,15 @@ class RadioService : MediaLibraryService() {
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) = save()
 
         private fun save() {
+            // Une pause imposée par un appel n'est pas un choix : la reprise d'Android Auto ne doit pas l'oublier.
+            if (focusController.waitingForGain) return
             val id = player.currentMediaItem?.mediaId ?: return
             lastPlayback.save(LastPlayback(id, player.playWhenReady))
         }
     }
 
     override fun onDestroy() {
+        focusRequester.abandon()
         networkWatcher.stop()
         mainHandler.removeCallbacksAndMessages(null)
         librarySession?.release()
