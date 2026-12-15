@@ -4,6 +4,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Corrigé
+- Workflow `release.yml` : `apksigner` est désormais pris dans la version la plus récente de build-tools (le joker précédent échouait quand le runner en contient plusieurs), le déclencheur « push de tag » est retiré pour qu'une Release publiée depuis l'interface ne lance qu'une seule exécution, et un lancement manuel (tag en paramètre) permet de compléter une Release existante (#50).
+
 ### Modifié
 - Le workflow `release.yml` fonctionne aussi quand la Release est publiée à la main depuis l'interface GitHub (qui crée le tag à la publication) : l'APK signé est ajouté à la Release existante, les notes du changelog ne sont posées que si son texte est vide, et une même version n'est pas publiée deux fois (#48).
 
