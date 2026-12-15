@@ -27,4 +27,14 @@
     <string name="error_not_a_stream">Cette adresse est une page web ou un fichier, pas un flux audio.</string>
     <string name="error_empty_playlist">La playlist ne contient aucun flux exploitable.</string>
     <string name="error_no_data">Le serveur répond mais n\'envoie aucun son.</string>
+    <string name="edit_title">Modifier la station</string>
+    <string name="edit_station">Modifier</string>
+    <string name="delete_station">Supprimer</string>
+    <string name="move_station">Glisser pour réordonner</string>
+    <string name="import_list">Importer</string>
+    <string name="export_list">Exporter</string>
+    <string name="export_done">Liste exportée.</string>
+    <string name="export_failed">L’export a échoué.</string>
+    <string name="import_empty">Aucune station trouvée dans ce fichier.</string>
+    <string name="import_done">%1$d station(s) ajoutée(s).</string>
 </resources>

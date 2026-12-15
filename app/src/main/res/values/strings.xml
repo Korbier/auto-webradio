@@ -28,4 +28,14 @@
     <string name="error_not_a_stream">This address is a web page or file, not an audio stream.</string>
     <string name="error_empty_playlist">The playlist contains no usable stream.</string>
     <string name="error_no_data">The server answered but sent no audio.</string>
+    <string name="edit_title">Edit station</string>
+    <string name="edit_station">Edit</string>
+    <string name="delete_station">Delete</string>
+    <string name="move_station">Drag to reorder</string>
+    <string name="import_list">Import</string>
+    <string name="export_list">Export</string>
+    <string name="export_done">List exported.</string>
+    <string name="export_failed">Export failed.</string>
+    <string name="import_empty">No station found in this file.</string>
+    <string name="import_done">%1$d station(s) added.</string>
 </resources>

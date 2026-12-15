@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import fr.korbier.autowebradio.ProbeFailure
 import fr.korbier.autowebradio.ProbeResult
 import fr.korbier.autowebradio.R
+import fr.korbier.autowebradio.Station
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -40,20 +41,24 @@ private sealed interface AddStep {
 /**
  * Ajout d'une station par URL (ST-02) : l'utilisateur colle l'URL, teste la lecture, puis enregistre.
  * Le nom est pré-rempli si le flux le fournit (ST-06) et reste modifiable ; le logo est facultatif.
+ * Avec [initial], le même formulaire modifie une station (ST-07) : le test de lecture n'est redemandé
+ * que si l'URL change.
  */
 @Composable
 fun AddStationDialog(
     probe: suspend (String) -> ProbeResult,
     onDismiss: () -> Unit,
-    onSave: (name: String, url: String, logoUrl: String?) -> Unit
+    onSave: (name: String, url: String, logoUrl: String?) -> Unit,
+    initial: Station? = null
 ) {
-    var url by remember { mutableStateOf("") }
-    var name by remember { mutableStateOf("") }
-    var logoUrl by remember { mutableStateOf("") }
+    var url by remember { mutableStateOf(initial?.url.orEmpty()) }
+    var name by remember { mutableStateOf(initial?.name.orEmpty()) }
+    var logoUrl by remember { mutableStateOf(initial?.logoUrl.orEmpty()) }
     var step by remember { mutableStateOf<AddStep>(AddStep.Editing) }
     val scope = rememberCoroutineScope()
     val verified = step as? AddStep.Verified
     val testing = step is AddStep.Testing
+    val readyUrl = verified?.streamUrl ?: initial?.url?.takeIf { it == url.trim() }
 
     fun runTest() {
         step = AddStep.Testing
@@ -71,7 +76,7 @@ fun AddStationDialog(
 
     AlertDialog(
         onDismissRequest = { if (!testing) onDismiss() },
-        title = { Text(stringResource(R.string.add_title)) },
+        title = { Text(stringResource(if (initial == null) R.string.add_title else R.string.edit_title)) },
         text = {
             AddStationForm(
                 url = url,
@@ -87,10 +92,10 @@ fun AddStationDialog(
             )
         },
         confirmButton = {
-            if (verified != null) {
+            if (readyUrl != null) {
                 TextButton(
                     enabled = name.isNotBlank(),
-                    onClick = { onSave(name.trim(), verified.streamUrl, logoUrl.trim().ifEmpty { null }) }
+                    onClick = { onSave(name.trim(), readyUrl, logoUrl.trim().ifEmpty { null }) }
                 ) { Text(stringResource(R.string.add_save)) }
             } else {
                 TextButton(enabled = url.isNotBlank() && !testing, onClick = ::runTest) {
