@@ -18,11 +18,7 @@ interface RecoveryHost {
  * Orchestre la reprise après une coupure : tentatives silencieuses puis espacées (RE-01, RE-02),
  * relance immédiate au retour du réseau (RE-03), abandon explicite quand le flux est injoignable (RE-06).
  */
-class PlaybackRecovery(
-    private val clock: () -> Long,
-    private val scheduler: RetryScheduler,
-    private val host: RecoveryHost
-) {
+class PlaybackRecovery(private val clock: () -> Long, private val scheduler: RetryScheduler, private val host: RecoveryHost) {
     private var outageStart: Long? = null
     private var slowAttempts = 0
     private var failuresWithNetwork = 0
@@ -64,7 +60,11 @@ class PlaybackRecovery(
 
     /** Le lecteur repasse en chargement : une relance qui n'est pas la nôtre est une action de l'utilisateur. */
     fun onBuffering() {
-        if (autoRetryPending) autoRetryPending = false else if (outageStart != null) reset()
+        if (autoRetryPending) {
+            autoRetryPending = false
+        } else if (outageStart != null) {
+            reset()
+        }
     }
 
     private fun retryNow() {
