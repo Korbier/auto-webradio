@@ -33,5 +33,5 @@ request et chaque push sur `main`. Quatre jobs indépendants :
   disponible) fait échouer le build.
 - **Dependabot** (`.github/dependabot.yml`) propose chaque semaine les mises à
   jour Gradle et GitHub Actions.
-- Les actions sont épinglées en version exacte ; Dependabot les met à jour.
+- Les actions sont épinglées en version exacte (Trivy par SHA de commit, suite à une attaque de la chaîne d'approvisionnement connue sur ses anciens tags) ; Dependabot les met à jour.
 - Piste ultérieure, optionnelle : SonarCloud (nécessite un compte et un jeton).

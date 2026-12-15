@@ -108,7 +108,7 @@ jobs:
         run: ./gradlew :app:dependencies --write-locks --no-daemon -q > /dev/null
 
       - name: Analyse Trivy (HIGH et CRITICAL font échouer le build)
-        uses: aquasecurity/trivy-action@0.33.1
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
           scan-ref: .
