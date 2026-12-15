@@ -42,8 +42,6 @@
     <string name="back">Retour</string>
     <string name="setting_auto_resume">Reprendre au démarrage d\'Android Auto</string>
     <string name="setting_auto_resume_desc">Si la radio jouait à votre départ, elle repart quand la voiture se connecte.</string>
-    <string name="setting_bluetooth">Lire au branchement Bluetooth du véhicule</string>
-    <string name="setting_bluetooth_desc">Enregistré pour une prochaine version : sans effet pour l\'instant.</string>
     <string name="setting_theme">Thème</string>
     <string name="theme_system">Système</string>
     <string name="theme_light">Clair</string>
