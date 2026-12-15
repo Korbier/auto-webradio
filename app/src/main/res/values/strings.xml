@@ -93,7 +93,10 @@
     <string name="stream_default_label">Stream %1$d</string>
     <string name="stream_label_field">Stream %1$d: label (e.g. High)</string>
     <string name="stream_url_field">Stream URL (or .m3u / .pls playlist)</string>
-    <string name="stream_add">Add a quality</string>
+    <string name="stream_default_tag">DEFAULT</string>
+    <string name="stream_status_verified">VERIFIED</string>
+    <string name="stream_status_pending">TO TEST</string>
+    <string name="stream_status_failed">UNREACHABLE</string>
     <string name="stream_move_up">Move this stream up</string>
     <string name="stream_move_down">Move this stream down</string>
     <string name="stream_remove">Remove this stream</string>
