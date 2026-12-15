@@ -20,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,6 +40,7 @@ import fr.korbier.autowebradio.ProbeFailure
 import fr.korbier.autowebradio.ProbeResult
 import fr.korbier.autowebradio.R
 import fr.korbier.autowebradio.Station
+import fr.korbier.autowebradio.StationDraft
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -60,6 +62,7 @@ private class FormFields(val url: String, val name: String, val logoUrl: String)
 /**
  * Ajout d'une station par URL (ST-02) : l'utilisateur colle l'URL, teste la lecture, puis enregistre.
  * Le nom est pré-rempli si le flux le fournit (ST-06) et reste modifiable ; le logo est facultatif.
+ * Avec [prefill] (résultat de l'annuaire), les champs arrivent remplis et le test démarre seul.
  * Avec [initial], le même formulaire modifie une station (ST-07) : le test de lecture n'est redemandé
  * que si l'URL change.
  */
@@ -68,11 +71,13 @@ fun StationFormScreen(
     probe: suspend (String) -> ProbeResult,
     onDismiss: () -> Unit,
     onSave: (name: String, url: String, logoUrl: String?) -> Unit,
-    initial: Station? = null
+    initial: Station? = null,
+    prefill: StationDraft? = null
 ) {
-    var url by remember { mutableStateOf(initial?.url.orEmpty()) }
-    var name by remember { mutableStateOf(initial?.name.orEmpty()) }
-    var logoUrl by remember { mutableStateOf(initial?.logoUrl.orEmpty()) }
+    val start = initial?.let { StationDraft(it.name, it.url, it.logoUrl) } ?: prefill
+    var url by remember { mutableStateOf(start?.url.orEmpty()) }
+    var name by remember { mutableStateOf(start?.name.orEmpty()) }
+    var logoUrl by remember { mutableStateOf(start?.logoUrl.orEmpty()) }
     var step by remember { mutableStateOf<AddStep>(AddStep.Editing) }
     val scope = rememberCoroutineScope()
     val testing = step is AddStep.Testing
@@ -93,6 +98,9 @@ fun StationFormScreen(
             }
         }
     }
+
+    // Un résultat de l'annuaire arrive pré-rempli : le test de lecture démarre tout de suite (ST-05).
+    LaunchedEffect(Unit) { if (prefill != null) runTest() }
 
     Column(Modifier.fillMaxSize().background(Affiche.colors.background).padding(horizontal = 18.dp, vertical = 16.dp)) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
@@ -150,7 +158,14 @@ private fun StationFormFields(
 
 /** Champ de saisie « affiche » : libellé en capitales au-dessus, gros texte, filet épais dessous. */
 @Composable
-private fun UnderlinedField(label: String, value: String, onChange: (String) -> Unit, enabled: Boolean, keyboardType: KeyboardType) {
+internal fun UnderlinedField(
+    label: String,
+    value: String,
+    onChange: (String) -> Unit,
+    enabled: Boolean,
+    keyboardType: KeyboardType,
+    modifier: Modifier = Modifier
+) {
     val colors = Affiche.colors
     Column {
         SectionLabel(label)
@@ -162,7 +177,7 @@ private fun UnderlinedField(label: String, value: String, onChange: (String) -> 
             textStyle = AfficheText.body(20).copy(color = if (enabled) colors.foreground else colors.muted),
             cursorBrush = SolidColor(colors.foreground),
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-            modifier = Modifier.fillMaxWidth().padding(top = 4.dp).heightIn(min = 54.dp).semantics { contentDescription = label },
+            modifier = modifier.fillMaxWidth().padding(top = 4.dp).heightIn(min = 54.dp).semantics { contentDescription = label },
             decorationBox = { inner ->
                 Column {
                     Box(Modifier.heightIn(min = 46.dp), contentAlignment = Alignment.CenterStart) { inner() }
@@ -201,7 +216,7 @@ private fun StatusRow(step: AddStep) {
 }
 
 @Composable
-private fun StatusBadge(icon: ImageVector, container: Color, content: Color) {
+internal fun StatusBadge(icon: ImageVector, container: Color, content: Color) {
     Box(Modifier.size(24.dp).background(container), contentAlignment = Alignment.Center) {
         Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(16.dp))
     }

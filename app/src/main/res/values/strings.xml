@@ -51,7 +51,7 @@
     <string name="theme_dark">Dark</string>
     <string name="about_title">About</string>
     <string name="about_version">Version %1$s</string>
-    <string name="about_privacy">Everything stays on this device: your stations and settings are stored locally. No account, no ads, no data collected, no server of ours.</string>
+    <string name="about_privacy">Everything stays on this device: your stations and settings are stored locally. No account, no ads, no data collected, no server of ours. The only exception is the optional directory search, which sends the text you type to Radio Browser.</string>
     <string name="about_libraries">Built with AndroidX Media3, Jetpack Compose and Coil. Fonts: Bricolage Grotesque and JetBrains Mono (SIL Open Font License).</string>
     <plurals name="stations_count">
         <item quantity="one">%1$d station</item>
@@ -67,4 +67,21 @@
     <string name="settings_list">List</string>
     <string name="setting_on">ON</string>
     <string name="setting_off">OFF</string>
+    <string name="directory_open">Search the Radio Browser directory</string>
+    <string name="directory_title">Directory</string>
+    <string name="directory_query_label">Station name</string>
+    <string name="directory_hint">Type at least 2 letters of a station name.</string>
+    <string name="directory_loading">Searching…</string>
+    <string name="directory_empty">No station found for “%1$s”.</string>
+    <string name="directory_offline">The directory cannot be reached. Check your connection.</string>
+    <string name="directory_unavailable">The directory returned an error. Try again in a moment.</string>
+    <string name="directory_retry">Retry</string>
+    <string name="directory_source">Data: radio-browser.info</string>
+    <string name="directory_bitrate">%1$d kbit/s</string>
+    <string name="directory_preview_named">Preview %1$s</string>
+    <string name="directory_stop_named">Stop the preview of %1$s</string>
+    <string name="directory_add_named">Add %1$s</string>
+    <string name="directory_preview_loading">Connecting…</string>
+    <string name="directory_preview_playing">Preview playing</string>
+    <string name="directory_preview_failed">Cannot play this stream</string>
 </resources>

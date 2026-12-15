@@ -53,13 +53,20 @@ class EditActions(
 class FileActions(val onImport: () -> Unit, val onExport: () -> Unit)
 
 /** Actions de l'écran principal, regroupées pour garder des signatures lisibles. */
-class StationListActions(val playback: PlaybackActions, val edit: EditActions, val onOpenSettings: () -> Unit)
+class StationListActions(
+    val playback: PlaybackActions,
+    val edit: EditActions,
+    val directory: DirectoryActions,
+    val onOpenSettings: () -> Unit
+)
 
 /** Ce qui recouvre la liste : le lecteur, le formulaire d'ajout / de modification ou la confirmation de suppression. */
 private sealed interface ListOverlay {
     data object Player : ListOverlay
 
     data object Add : ListOverlay
+
+    data object Directory : ListOverlay
 
     data class Edit(val station: Station) : ListOverlay
 
@@ -86,6 +93,15 @@ fun StationListScreen(stations: List<Station>, playback: PlaybackUiState, action
                 close()
             }
         )
+        ListOverlay.Directory -> DirectorySearchScreen(
+            directory = actions.directory,
+            probe = actions.edit.probeStream,
+            onSave = { name, url, logoUrl ->
+                actions.edit.onAddStation(name, url, logoUrl)
+                close()
+            },
+            onDismiss = close
+        )
         is ListOverlay.Edit -> StationFormScreen(
             initial = shown.station,
             probe = actions.edit.probeStream,
@@ -96,26 +112,42 @@ fun StationListScreen(stations: List<Station>, playback: PlaybackUiState, action
             }
         )
         else -> {
-            Scaffold(
-                containerColor = Affiche.colors.background,
-                bottomBar = { if (current != null) MiniPlayer(current, playback, actions.playback) { overlay = ListOverlay.Player } }
-            ) { padding ->
-                Column(Modifier.fillMaxSize().padding(padding)) {
-                    val header = HeaderState(stations.size, editMode)
-                    ListHeader(header, { editMode = !editMode }, { overlay = ListOverlay.Add }, actions.onOpenSettings)
-                    StationList(
-                        stations,
-                        playback,
-                        listState,
-                        editMode,
-                        ListCallbacks(actions, { overlay = ListOverlay.Edit(it) }, {
-                            overlay =
-                                ListOverlay.Delete(it)
-                        })
-                    )
-                }
-            }
+            ListBody(
+                content = ListContent(stations, playback, current, listState),
+                actions = actions,
+                editing = EditingState(editMode) { editMode = !editMode },
+                show = { overlay = it }
+            )
             (shown as? ListOverlay.Delete)?.let { DeleteStationDialog(it.station, actions.edit.onDeleteStation, close) }
+        }
+    }
+}
+
+/** Ce que la liste affiche : stations, état de lecture, station en cours et position de défilement. */
+private class ListContent(val stations: List<Station>, val playback: PlaybackUiState, val current: Station?, val listState: LazyListState)
+
+/** Mode Modifier et sa bascule. */
+private class EditingState(val enabled: Boolean, val onToggle: () -> Unit)
+
+@Composable
+private fun ListBody(content: ListContent, actions: StationListActions, editing: EditingState, show: (ListOverlay) -> Unit) {
+    Scaffold(
+        containerColor = Affiche.colors.background,
+        bottomBar = {
+            if (content.current != null) MiniPlayer(content.current, content.playback, actions.playback) { show(ListOverlay.Player) }
+        }
+    ) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            val header = HeaderState(content.stations.size, editing.enabled)
+            val headerActions = HeaderActions(
+                editing.onToggle,
+                { show(ListOverlay.Add) },
+                { show(ListOverlay.Directory) },
+                actions.onOpenSettings
+            )
+            ListHeader(header, headerActions)
+            val callbacks = ListCallbacks(actions, { show(ListOverlay.Edit(it)) }, { show(ListOverlay.Delete(it)) })
+            StationList(content.stations, content.playback, content.listState, editing.enabled, callbacks)
         }
     }
 }
@@ -123,8 +155,11 @@ fun StationListScreen(stations: List<Station>, playback: PlaybackUiState, action
 /** Compteur et mode de l'en-tête. */
 private class HeaderState(val count: Int, val editMode: Boolean)
 
+/** Boutons de l'en-tête. */
+private class HeaderActions(val onToggleEdit: () -> Unit, val onAdd: () -> Unit, val onSearch: () -> Unit, val onOpenSettings: () -> Unit)
+
 @Composable
-private fun ListHeader(state: HeaderState, onToggleEdit: () -> Unit, onAdd: () -> Unit, onOpenSettings: () -> Unit) {
+private fun ListHeader(state: HeaderState, actions: HeaderActions) {
     val colors = Affiche.colors
     val resources = LocalResources.current
     Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 16.dp)) {
@@ -138,11 +173,13 @@ private fun ListHeader(state: HeaderState, onToggleEdit: () -> Unit, onAdd: () -
             AfficheIconButton(
                 icon = if (state.editMode) AfficheIcons.Check else AfficheIcons.Edit,
                 label = stringResource(if (state.editMode) R.string.edit_mode_done else R.string.edit_mode_enter),
-                onClick = onToggleEdit,
+                onClick = actions.onToggleEdit,
                 style = AfficheButtonStyle(filled = state.editMode)
             )
-            AfficheIconButton(AfficheIcons.Add, stringResource(R.string.add_station), onAdd, style = AfficheButtonStyle(filled = true))
-            AfficheIconButton(AfficheIcons.Settings, stringResource(R.string.settings_title), onOpenSettings)
+            AfficheIconButton(AfficheIcons.Search, stringResource(R.string.directory_open), actions.onSearch)
+            val addStyle = AfficheButtonStyle(filled = true)
+            AfficheIconButton(AfficheIcons.Add, stringResource(R.string.add_station), actions.onAdd, style = addStyle)
+            AfficheIconButton(AfficheIcons.Settings, stringResource(R.string.settings_title), actions.onOpenSettings)
         }
         Text(
             text = stringResource(R.string.stations_title),

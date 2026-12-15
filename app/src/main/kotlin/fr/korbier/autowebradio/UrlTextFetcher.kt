@@ -1,0 +1,49 @@
+package fr.korbier.autowebradio
+
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.io.InputStream
+import java.net.HttpURLConnection
+import java.net.URL
+
+/**
+ * Requêtes HTTP vers l'annuaire. Le User-Agent identifie l'appli et sa version, sans aucune donnée personnelle
+ * (demande de Radio Browser). Pas de cookie, pas d'identifiant : seule la recherche saisie part sur le réseau.
+ */
+class UrlTextFetcher(versionName: String) : TextFetcher {
+    private val userAgent = "AutoWebradio/${versionName.ifBlank { "0" }}"
+
+    override fun fetch(url: String): String {
+        val connection = URL(url).openConnection() as HttpURLConnection
+        try {
+            connection.connectTimeout = TIMEOUT_MS
+            connection.readTimeout = TIMEOUT_MS
+            connection.setRequestProperty("User-Agent", userAgent)
+            connection.setRequestProperty("Accept", "application/json")
+            val code = connection.responseCode
+            if (code !in 200..299) throw HttpStatusException(code)
+            return connection.inputStream.use(::readLimited)
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    /** Lit au plus [MAX_BYTES] octets (l'API d'InputStream.readNBytes n'existe qu'à partir d'Android 13). */
+    private fun readLimited(input: InputStream): String {
+        val out = ByteArrayOutputStream()
+        val buffer = ByteArray(BUFFER_BYTES)
+        while (true) {
+            val read = input.read(buffer)
+            if (read < 0) break
+            out.write(buffer, 0, read)
+            if (out.size() > MAX_BYTES) throw IOException("Réponse trop volumineuse")
+        }
+        return out.toString(Charsets.UTF_8.name())
+    }
+
+    private companion object {
+        const val BUFFER_BYTES = 8192
+        const val TIMEOUT_MS = 6_000
+        const val MAX_BYTES = 2 * 1024 * 1024
+    }
+}
