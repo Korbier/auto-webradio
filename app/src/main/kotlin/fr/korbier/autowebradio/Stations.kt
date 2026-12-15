@@ -1,4 +1,4 @@
-package fr.perso.algorythme
+package fr.korbier.autowebradio
 
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata

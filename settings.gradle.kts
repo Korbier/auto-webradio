@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "AlgorythmeRadio"
+rootProject.name = "AutoWebradio"
 include(":app")

@@ -1,4 +1,4 @@
-package fr.perso.algorythme
+package fr.korbier.autowebradio
 
 import android.Manifest
 import android.app.Activity
@@ -13,7 +13,7 @@ class MainActivity : Activity() {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
         setContentView(TextView(this).apply {
-            text = "Algorythme Radio\n\nOuvre Android Auto et choisis cette appli dans les médias."
+            text = "AutoWebradio\n\nOuvre Android Auto et choisis cette appli dans les médias."
             textSize = 18f
             setPadding(48, 96, 48, 48)
         })
