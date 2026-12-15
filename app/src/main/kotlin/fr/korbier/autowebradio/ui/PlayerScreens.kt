@@ -31,8 +31,7 @@ import fr.korbier.autowebradio.NetworkStatus
 import fr.korbier.autowebradio.PlaybackUiState
 import fr.korbier.autowebradio.R
 import fr.korbier.autowebradio.Station
-import fr.korbier.autowebradio.splitTrackTitle
-import fr.korbier.autowebradio.trackTitle
+import fr.korbier.autowebradio.track
 
 /** État de la lecture en une ligne de texte : le statut réseau prime, puis la connexion, la pause, le titre ICY ou « En direct ». */
 @Composable
@@ -40,7 +39,7 @@ private fun playbackSubtitle(station: Station, playback: PlaybackUiState): Strin
     playback.network == NetworkStatus.UNREACHABLE -> stringResource(R.string.stream_unreachable)
     playback.network == NetworkStatus.RECONNECTING -> stringResource(R.string.reconnecting)
     playback.isBuffering -> stringResource(R.string.connecting)
-    else -> trackTitle(station.name, playback.mediaTitle) ?: stringResource(R.string.live)
+    else -> playback.track(station.name)?.oneLine() ?: stringResource(R.string.live)
 }
 
 /** Mini-lecteur persistant sur l'aplat accent ; toucher la station ouvre le lecteur plein écran. */
@@ -157,10 +156,10 @@ private fun PlayerTopBar(playback: PlaybackUiState, onClose: () -> Unit) {
 @Composable
 private fun TrackBlock(station: Station, playback: PlaybackUiState, modifier: Modifier) {
     val colors = Affiche.colors
-    val track = trackTitle(station.name, playback.mediaTitle)?.takeIf { playback.network == NetworkStatus.OK && !playback.isBuffering }
+    val track = playback.track(station.name)?.takeIf { playback.network == NetworkStatus.OK && !playback.isBuffering }
     Column(modifier.fillMaxWidth().heightIn(min = 112.dp).background(colors.foreground).padding(horizontal = 16.dp, vertical = 14.dp)) {
         if (track != null) {
-            val (artist, title) = splitTrackTitle(track)
+            val (artist, title) = track
             if (artist != null) {
                 Text(
                     text = artist.uppercase(),

@@ -34,4 +34,37 @@ class PlaybackUiStateTest {
         assertEquals(null to "- Kerala", splitTrackTitle("- Kerala"))
         assertEquals(null to "Bonobo - ", splitTrackTitle("Bonobo - "))
     }
+
+    @Test
+    fun `les titres sans lettre ni chiffre sont ignores`() {
+        assertNull(trackTitle("Ma radio", "-"))
+        assertNull(trackTitle("Ma radio", " ... "))
+        assertNull(parseTrack("Ma radio", " - "))
+    }
+
+    @Test
+    fun `l'analyse garde les accents et coupe au premier separateur`() {
+        assertEquals(TrackInfo("Beyonc\u00e9", "Halo - Live"), parseTrack("Ma radio", "Beyonc\u00e9 - Halo - Live"))
+        assertEquals(TrackInfo("\u00c9dith Piaf", "La vie en rose"), parseTrack("Ma radio", "\u00c9dith Piaf \u2014 La vie en rose"))
+    }
+
+    @Test
+    fun `un titre non analysable devient le titre sans artiste`() {
+        assertEquals(TrackInfo(null, "Flash info"), parseTrack("Ma radio", "Flash info"))
+        assertNull(parseTrack("Ma radio", ""))
+    }
+
+    @Test
+    fun `l'ecran utilise l'artiste publie par le service`() {
+        val state = PlaybackUiState(mediaTitle = "B - C", mediaArtist = "A")
+        assertEquals(TrackInfo("A", "B - C"), state.track("Ma radio"))
+        assertEquals("A \u2014 B - C", state.track("Ma radio")?.oneLine())
+    }
+
+    @Test
+    fun `le nom de la station publie comme artiste de repli est ignore`() {
+        val state = PlaybackUiState(mediaTitle = "Flash info", mediaArtist = "Ma radio")
+        assertEquals(TrackInfo(null, "Flash info"), state.track("Ma radio"))
+        assertNull(PlaybackUiState(mediaTitle = "Ma radio").track("Ma radio"))
+    }
 }
