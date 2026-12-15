@@ -1,6 +1,5 @@
 # AutoWebradio
 
-[![CI](https://github.com/Korbier/auto-webradio/actions/workflows/build.yml/badge.svg)](https://github.com/Korbier/auto-webradio/actions/workflows/build.yml)
 [![Dernière version](https://img.shields.io/github/v/release/Korbier/auto-webradio?label=version)](https://github.com/Korbier/auto-webradio/releases/latest)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
@@ -28,6 +27,20 @@ thème clair est aussi disponible ([capture](docs/screenshots/liste-clair.png)).
   (bouton 🔍) : écoute d'essai, puis ajout en un geste.
 - **Liste maîtrisée** : modification, suppression, réorganisation par
   glisser-déposer, import / export au format `.m3u`.
+- **Favori épinglé** : un appui long sur une station permet de l'épingler en
+  tête de liste (une seule à la fois) et de créer un raccourci d'écran
+  d'accueil qui lance directement sa lecture.
+- **Plusieurs qualités par station** : une station peut avoir plusieurs flux
+  (« Haute », « Basse »…), présentés en blocs dans le formulaire et testés
+  chacun ; le lecteur propose un sélecteur de qualité, mémorisé par station,
+  et un repli si le flux choisi est abandonné. La recherche d'annuaire propose
+  les variantes de même nom.
+- **Artiste et titre séparés** : le titre diffusé par la radio est affiché en
+  deux lignes dans le lecteur, la notification et Android Auto.
+- **Minuterie d'endormissement** (15, 30 ou 60 min) : compte à rebours visible,
+  annulable, avec fondu avant l'arrêt.
+- **Lecteur sur un seul écran**, sans défilement même sur un petit écran ; le
+  nom d'une station trop longue défile.
 - **Lecture en arrière-plan** avec notification média (lecture / pause,
   station précédente / suivante) ; reprise de la dernière station.
 - **Résilience réseau** : reconnexion automatique du flux, tampon de 15 à 20 s,
@@ -35,7 +48,10 @@ thème clair est aussi disponible ([capture](docs/screenshots/liste-clair.png)).
 - **Interruptions gérées** : le guidage GPS baisse le volume, un appel met la
   radio en pause, le débranchement du casque aussi.
 - **Android Auto** : grille de grosses tuiles, boutons du volant,
-  commande vocale « Mets [station] », reprise automatique à la connexion.
+  commande vocale « Mets [station] », reprise automatique à la connexion, et
+  option **« Lire au branchement Bluetooth »** (désactivée par défaut) qui
+  relance la dernière station quand le téléphone se connecte à la voiture
+  choisie.
 - Interface en **français et anglais**, thèmes clair et sombre.
 
 ## Android Auto
@@ -93,33 +109,8 @@ technique : Kotlin 2.5, Jetpack Compose, AndroidX Media3, Coil ; minSdk 26.
 | `app/src/test/` | Tests unitaires et générateur de captures |
 | `docs/specifications.md` | Spécifications fonctionnelles |
 | `docs/store/`, `docs/licences/`, `docs/screenshots/` | Visuels de présentation, licences des polices, captures du README |
-| `.github/workflows/` | CI (`build.yml`) et publication (`release.yml`) |
-| `config/detekt/` | Configuration de detekt |
+| `.github/workflows/` | Publication des versions (`release.yml`) |
 | `changelog.md` | Journal des modifications ([Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)) |
-
-## Intégration continue
-
-La CI GitHub Actions (`.github/workflows/build.yml`) s'exécute sur chaque pull
-request et chaque push sur `main`. Quatre jobs indépendants :
-
-| Job | Commande locale | Rapport (artefact) |
-|---|---|---|
-| Build APK | `./gradlew assembleDebug` | `AutoWebradio-apk` |
-| Tests unitaires (JUnit) | `./gradlew testDebugUnitTest` | `rapport-tests-unitaires` |
-| Qualité du code | `./gradlew lintDebug ktlintCheck detekt` | `rapports-qualite` |
-| Sécurité des dépendances (Trivy) | voir ci-dessous | `rapport-trivy` |
-
-- **Qualité** : Android lint, ktlint (style `android_studio`, voir `.editorconfig`)
-  et detekt (`config/detekt/detekt.yml`). Toute erreur fait échouer le build.
-  `./gradlew ktlintFormat` corrige automatiquement le formatage.
-- **Sécurité** : le job génère le verrouillage Gradle
-  (`./gradlew :app:dependencies --write-locks`) puis lance Trivy en mode
-  système de fichiers ; une vulnérabilité HIGH ou CRITICAL (avec correctif
-  disponible) fait échouer le build.
-- **Dependabot** (`.github/dependabot.yml`) propose chaque semaine les mises à
-  jour Gradle et GitHub Actions.
-- Les actions sont épinglées en version exacte (Trivy par SHA de commit, suite à une attaque de la chaîne d'approvisionnement connue sur ses anciens tags) ; Dependabot les met à jour.
-- Piste ultérieure, optionnelle : SonarCloud (nécessite un compte et un jeton).
 
 ## Licence et crédits
 
