@@ -4,6 +4,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Ajouté
+- Raccourci d'écran d'accueil pour n'importe quelle station : un appui long sur une ligne de la liste propose « Créer un raccourci d'accueil » (plus seulement pour la station épinglée) ; lancer le raccourci ouvre l'application et lance directement cette station, et supprimer la station désactive son raccourci avec un message clair (#74).
+
 ### Modifié
 - L'écran « Annuaire » s'appelle désormais « Rechercher une station » (« Search for a station » en anglais), ainsi que le bouton de recherche de la liste (#75).
 

@@ -28,4 +28,22 @@ class StationShortcutTest {
         assertEquals(2, decoded[1].streams.size)
         assertEquals(single.substringBeforeLast('\t'), StationCodec.encode(decoded.take(1)))
     }
+
+    @Test
+    fun `le raccourci d'une station supprimee devient inoperant`() {
+        val store = object : StationStore {
+            var value: String? = null
+
+            override fun read(): String? = value
+
+            override fun write(value: String) {
+                this.value = value
+            }
+        }
+        val repository = StationRepository(store)
+        val added = repository.add("A", "https://a.example/a")
+        assertEquals(ShortcutLaunch.Play(added), StationShortcut.resolve(repository.all(), added.id))
+        repository.remove(added.id)
+        assertEquals(ShortcutLaunch.Unavailable, StationShortcut.resolve(repository.all(), added.id))
+    }
 }

@@ -27,6 +27,9 @@ thème clair est aussi disponible ([capture](docs/screenshots/liste-clair.png)).
   (bouton 🔍) : écoute d'essai, puis ajout en un geste.
 - **Liste maîtrisée** : modification, suppression, réorganisation par
   glisser-déposer, import / export au format `.m3u`.
+- **Raccourci d'accueil** : un appui long sur n'importe quelle station propose
+  de créer un raccourci d'écran d'accueil qui ouvre l'application et lance
+  directement cette station ; il est désactivé si la station est supprimée.
 - **Plusieurs qualités par station** : une station peut avoir plusieurs flux
   (« Haute », « Basse »…), présentés en blocs dans le formulaire et testés
   chacun ; le lecteur propose un sélecteur de qualité, mémorisé par station,
