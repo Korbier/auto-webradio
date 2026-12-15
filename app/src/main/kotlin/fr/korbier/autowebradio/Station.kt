@@ -6,6 +6,7 @@ data class StreamVariant(val label: String, val url: String)
 /**
  * Une station : nom, flux (au moins un ; le premier est le flux par défaut), logo optionnel (URL saisie à la main)
  * et position dans la liste (ST-01). [selected] est l'indice du flux choisi, mémorisé avec la station.
+ * [pinned] : la station épinglée (une seule) est affichée en tête de liste, sans changer l'ordre manuel des autres.
  */
 data class Station(
     val id: String,
@@ -13,7 +14,8 @@ data class Station(
     val streams: List<StreamVariant>,
     val logoUrl: String? = null,
     val position: Int = 0,
-    val selected: Int = 0
+    val selected: Int = 0,
+    val pinned: Boolean = false
 ) {
     init {
         require(streams.isNotEmpty()) { "Une station a au moins un flux" }

@@ -7,21 +7,25 @@ package fr.korbier.autowebradio
 object StationCodec {
     private const val FIELD_SEPARATOR = '\t'
     private const val BASE_FIELD_COUNT = 5
+    private const val PINNED_FIELD_COUNT = 6
     private const val FULL_FIELD_COUNT = 7
+    private const val FULL_PINNED_FIELD_COUNT = 8
     private const val POSITION_INDEX = 4
     private const val STREAMS_INDEX = 5
     private const val SELECTED_INDEX = 6
+    private const val PINNED_MARK = "1"
     private const val STREAM_SEPARATOR = '\u001E'
     private const val LABEL_SEPARATOR = '\u001F'
 
     /**
      * Les stations à flux unique gardent le format d'origine (5 champs, lisible par les versions précédentes) ;
      * à plusieurs flux, deux champs s'ajoutent : la liste des flux et l'indice du flux choisi.
-     * Le champ « URL » reste le premier flux.
+     * Une station épinglée ajoute un dernier champ « 1 ». Le champ « URL » reste le premier flux.
      */
     fun encode(stations: List<Station>): String = stations.joinToString("\n") { station ->
         val base = listOf(station.id, station.name, station.streams.first().url, station.logoUrl.orEmpty(), station.position.toString())
-        val fields = if (station.hasChoice) base + encodeStreams(station.streams) + station.selectedIndex.toString() else base
+        val withStreams = if (station.hasChoice) base + encodeStreams(station.streams) + station.selectedIndex.toString() else base
+        val fields = if (station.pinned) withStreams + PINNED_MARK else withStreams
         fields.joinToString(FIELD_SEPARATOR.toString()) { escape(it) }
     }
 
@@ -44,7 +48,7 @@ object StationCodec {
         val position = fields.getOrNull(POSITION_INDEX)?.toIntOrNull()
         val id = fields.getOrNull(0)?.let(::unescape).orEmpty()
         val url = fields.getOrNull(2)?.let(::unescape).orEmpty()
-        val usable = (fields.size == BASE_FIELD_COUNT || fields.size == FULL_FIELD_COUNT) && id.isNotEmpty() && url.isNotEmpty()
+        val usable = fields.size in BASE_FIELD_COUNT..FULL_PINNED_FIELD_COUNT && id.isNotEmpty() && url.isNotEmpty()
         return if (usable && position != null) {
             station(fields, id, url, position)
         } else {
@@ -53,7 +57,8 @@ object StationCodec {
     }
 
     private fun station(fields: List<String>, id: String, url: String, position: Int): Station {
-        val full = fields.size == FULL_FIELD_COUNT
+        val full = fields.size >= FULL_FIELD_COUNT
+        val pinned = (fields.size == PINNED_FIELD_COUNT || fields.size == FULL_PINNED_FIELD_COUNT) && fields.last() == PINNED_MARK
         val streams = if (full) decodeStreams(unescape(fields[STREAMS_INDEX])) else emptyList()
         val selected = if (full) fields[SELECTED_INDEX].toIntOrNull() ?: 0 else 0
         val station = Station(
@@ -62,7 +67,8 @@ object StationCodec {
             streams.ifEmpty { listOf(StreamVariant("", url)) },
             unescape(fields[3]).ifEmpty { null },
             position,
-            selected
+            selected,
+            pinned
         )
         return station.copy(selected = station.selectedIndex)
     }

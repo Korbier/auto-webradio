@@ -92,11 +92,11 @@ private fun AutoWebradioApp(repository: StationRepository, stations: List<Statio
     DisposableEffect(playback) { onDispose { playback.release() } }
     val directory = rememberDirectoryActions(playback::pause)
     val activity = LocalActivity.current
-    var searchHandled by rememberSaveable { mutableStateOf(false) }
+    var launchHandled by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(playback) {
-        val query = activity?.intent?.let(::voiceSearchQuery)
-        if (!searchHandled && query != null) playback.playFromSearch(query)
-        searchHandled = true
+        val intent = activity?.intent
+        if (!launchHandled && intent != null) handleLaunchIntent(context, intent, repository, playback)
+        launchHandled = true
     }
 
     StationListScreen(
@@ -129,6 +129,7 @@ private fun AutoWebradioApp(repository: StationRepository, stations: List<Statio
                 onDeleteStation = { station ->
                     playback.stopIfPlaying(station.id)
                     repository.remove(station.id)
+                    PinnedShortcut.disable(context, listOf(station.id))
                     refresh()
                 },
                 onReorder = { ids ->
@@ -137,6 +138,7 @@ private fun AutoWebradioApp(repository: StationRepository, stations: List<Statio
                 }
             ),
             directory = directory,
+            pin = rememberPinActions(repository, refresh),
             onOpenSettings = onOpenSettings
         )
     )
@@ -211,7 +213,7 @@ private fun readText(context: Context, uri: Uri): String? = runCatching {
 private const val ACTION_PLAY_FROM_SEARCH = "android.media.action.MEDIA_PLAY_FROM_SEARCH"
 
 /** Requête d'une commande vocale « Mets [station] » (AA-05) ; null si l'intent n'en est pas une. */
-private fun voiceSearchQuery(intent: Intent): String? =
+internal fun voiceSearchQuery(intent: Intent): String? =
     if (intent.action == ACTION_PLAY_FROM_SEARCH) intent.getStringExtra(SearchManager.QUERY).orEmpty() else null
 
 /**

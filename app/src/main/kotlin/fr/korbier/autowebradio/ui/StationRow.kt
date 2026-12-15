@@ -1,7 +1,8 @@
 package fr.korbier.autowebradio.ui
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,8 +37,14 @@ private val ActionSize = 44.dp
 /** Ce que la ligne affiche : la station, son rang, son état de lecture et le mode Modifier. */
 internal class StationRowState(val station: Station, val number: Int, val isCurrent: Boolean, val isPlaying: Boolean, val editMode: Boolean)
 
-/** Actions d'une ligne : toucher, modifier, supprimer et poignée de glisser-déposer. */
-internal class StationRowActions(val onClick: () -> Unit, val onEdit: () -> Unit, val onDelete: () -> Unit, val dragHandle: Modifier)
+/** Actions d'une ligne : toucher, appui long (épingler), modifier, supprimer et poignée de glisser-déposer. */
+internal class StationRowActions(
+    val onClick: () -> Unit,
+    val onLongClick: () -> Unit,
+    val onEdit: () -> Unit,
+    val onDelete: () -> Unit,
+    val dragHandle: Modifier
+)
 
 /**
  * Ligne de la liste : pochette, nom en gros, état de la station en cours (texte + égaliseur, jamais la seule couleur),
@@ -53,12 +60,20 @@ internal fun StationRow(state: StationRowState, actions: StationRowActions, modi
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth().background(background).heightIn(min = RowHeight).padding(start = 18.dp, end = 8.dp)
         ) {
-            RowIdentity(state, content, actions.onClick, Modifier.weight(1f))
+            RowIdentity(state, content, actions, Modifier.weight(1f))
             if (state.editMode) {
                 RowEditActions(state.station.name, actions)
             } else {
                 if (state.isCurrent && state.isPlaying) {
                     EqualizerBars(active = true, color = content, modifier = Modifier.padding(horizontal = 8.dp).height(24.dp))
+                }
+                if (state.station.pinned) {
+                    Icon(
+                        AfficheIcons.Pin,
+                        contentDescription = stringResource(R.string.pinned_label),
+                        tint = content,
+                        modifier = Modifier.size(18.dp)
+                    )
                 }
                 Text(
                     text = state.number.toString().padStart(2, '0'),
@@ -72,13 +87,19 @@ internal fun StationRow(state: StationRowState, actions: StationRowActions, modi
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun RowIdentity(state: StationRowState, content: Color, onClick: () -> Unit, modifier: Modifier) {
+private fun RowIdentity(state: StationRowState, content: Color, actions: StationRowActions, modifier: Modifier) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .heightIn(min = RowHeight)
-            .clickable(role = Role.Button, onClick = onClick)
+            .combinedClickable(
+                role = Role.Button,
+                onLongClickLabel = if (state.editMode) null else stringResource(R.string.pin_actions_label),
+                onLongClick = if (state.editMode) null else actions.onLongClick,
+                onClick = actions.onClick
+            )
             .semantics { selected = state.isCurrent }
     ) {
         StationCoverView(
