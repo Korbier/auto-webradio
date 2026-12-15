@@ -93,7 +93,10 @@
     <string name="stream_default_label">Flux %1$d</string>
     <string name="stream_label_field">Flux %1$d : libellé (ex. Haute)</string>
     <string name="stream_url_field">URL du flux (ou playlist .m3u / .pls)</string>
-    <string name="stream_add">Ajouter une qualité</string>
+    <string name="stream_default_tag">PAR DÉFAUT</string>
+    <string name="stream_status_verified">VÉRIFIÉ</string>
+    <string name="stream_status_pending">À TESTER</string>
+    <string name="stream_status_failed">INJOIGNABLE</string>
     <string name="stream_move_up">Monter ce flux</string>
     <string name="stream_move_down">Descendre ce flux</string>
     <string name="stream_remove">Supprimer ce flux</string>

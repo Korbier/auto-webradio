@@ -55,11 +55,11 @@ private sealed interface AddStep {
 
     data object Verified : AddStep
 
-    data class Failed(val failure: ProbeResult.Failure) : AddStep
+    data class Failed(val failure: ProbeResult.Failure, val typed: String) : AddStep
 }
 
 /** Champs saisis du formulaire. */
-private class FormFields(val streams: List<StreamVariant>, val name: String, val logoUrl: String)
+private class FormFields(val streams: List<StreamVariant>, val statuses: List<StreamStatus>, val name: String, val logoUrl: String)
 
 /** État du formulaire : flux saisis, nom, logo, étape du test, et URL déjà vérifiées (saisie → URL du flux résolue). */
 private class FormState(start: StationDraft?, initial: Station?) {
@@ -72,6 +72,16 @@ private class FormState(start: StationDraft?, initial: Station?) {
     val testing get() = step is AddStep.Testing
     val ready get() = streams.all { verified.containsKey(it.url.trim()) }
     val canTest get() = streams.all { it.url.isNotBlank() } && !testing
+
+    /** État de chaque flux après le test : vérifié, en échec (le premier qui a échoué) ou pas encore testé. */
+    fun statuses() = streams.map {
+        val typed = it.url.trim()
+        when {
+            verified.containsKey(typed) -> StreamStatus.VERIFIED
+            (step as? AddStep.Failed)?.typed == typed -> StreamStatus.FAILED
+            else -> StreamStatus.PENDING
+        }
+    }
 
     /** Les flux enregistrés : URL résolues, libellés vides tant qu'il n'y a qu'un flux. */
     fun resolvedStreams() = streams.map {
@@ -94,7 +104,7 @@ private class FormState(start: StationDraft?, initial: Station?) {
                     if (name.isBlank()) name = result.name.orEmpty()
                     verified = verified + (typed to result.streamUrl)
                 }
-                is ProbeResult.Failure -> return run { step = AddStep.Failed(result) }
+                is ProbeResult.Failure -> return run { step = AddStep.Failed(result, typed) }
             }
         }
         step = AddStep.Verified
@@ -106,7 +116,8 @@ private fun Station.toDraft() = StationDraft(name, url, logoUrl, streams.takeIf 
 /**
  * Ajout d'une station par URL (ST-02) : l'utilisateur colle l'URL, teste la lecture, puis enregistre.
  * Le nom est pré-rempli si le flux le fournit (ST-06) et reste modifiable ; le logo est facultatif.
- * Une station peut avoir plusieurs flux (qualités) libellés et ordonnés ; le premier est le flux par défaut.
+ * Une station peut avoir plusieurs flux (qualités) libellés et ordonnés, venus de l'annuaire (pas d'ajout à la main) ;
+ * le premier est le flux par défaut.
  * Avec [prefill] (résultat de l'annuaire), les champs arrivent remplis et le test démarre seul.
  * Avec [initial], le même formulaire modifie une station (ST-07) : seuls les flux nouveaux ou modifiés sont testés.
  */
@@ -131,13 +142,12 @@ fun StationFormScreen(
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             FormHeader(initial != null, form.name, onDismiss, !form.testing)
             StationFormFields(
-                fields = FormFields(form.streams, form.name, form.logoUrl),
+                fields = FormFields(form.streams, form.statuses(), form.name, form.logoUrl),
                 editable = !form.testing,
                 streamActions = StreamActions(
                     onChange = { index, value -> form.edit(form.streams.mapIndexed { i, old -> if (i == index) value else old }) },
                     onMove = { index, delta -> form.edit(form.streams.moved(index, delta)) },
-                    onRemove = { index -> form.edit(form.streams.filterIndexed { i, _ -> i != index }) },
-                    onAdd = { form.edit(form.streams + StreamVariant("", "")) }
+                    onRemove = { index -> form.edit(form.streams.filterIndexed { i, _ -> i != index }) }
                 ),
                 onNameChange = { form.name = it },
                 onLogoChange = { form.logoUrl = it }
@@ -179,7 +189,7 @@ private fun StationFormFields(
     onLogoChange: (String) -> Unit
 ) {
     Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        StreamRows(fields.streams, editable, streamActions)
+        StreamRows(fields.streams, fields.statuses, editable, streamActions)
         UnderlinedField(stringResource(R.string.add_name_label), fields.name, onNameChange, true, KeyboardType.Text)
         UnderlinedField(stringResource(R.string.add_logo_label), fields.logoUrl, onLogoChange, true, KeyboardType.Uri)
     }
