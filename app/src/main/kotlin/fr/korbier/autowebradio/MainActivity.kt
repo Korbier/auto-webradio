@@ -20,12 +20,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import fr.korbier.autowebradio.ui.AutoWebradioTheme
+import fr.korbier.autowebradio.ui.BluetoothChoices
 import fr.korbier.autowebradio.ui.DirectoryActions
 import fr.korbier.autowebradio.ui.EditActions
 import fr.korbier.autowebradio.ui.FileActions
@@ -72,6 +74,10 @@ private fun AutoWebradioRoot() {
                     settingsRepository.save(it)
                 },
                 files = files,
+                bluetooth = rememberBluetoothChoices(settings) {
+                    settings = it
+                    settingsRepository.save(it)
+                },
                 versionName = versionName(context),
                 onBack = { screen = Screen.LIST }
             )
@@ -201,3 +207,32 @@ private const val ACTION_PLAY_FROM_SEARCH = "android.media.action.MEDIA_PLAY_FRO
 /** Requête d'une commande vocale « Mets [station] » (AA-05) ; null si l'intent n'en est pas une. */
 private fun voiceSearchQuery(intent: Intent): String? =
     if (intent.action == ACTION_PLAY_FROM_SEARCH) intent.getStringExtra(SearchManager.QUERY).orEmpty() else null
+
+/**
+ * Interrupteur Bluetooth (AA-07) : la permission BLUETOOTH_CONNECT n'est demandée qu'à l'activation ;
+ * refusée, l'option reste désactivée.
+ */
+@Composable
+private fun rememberBluetoothChoices(settings: AppSettings, onChange: (AppSettings) -> Unit): BluetoothChoices {
+    val context = LocalContext.current
+    var devices by remember { mutableStateOf(pairedBluetoothDevices(context)) }
+    val current by rememberUpdatedState(settings)
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) {
+            devices = pairedBluetoothDevices(context)
+            onChange(current.copy(bluetoothPlay = true))
+        } else {
+            Toast.makeText(context, R.string.bluetooth_permission_denied, Toast.LENGTH_LONG).show()
+        }
+    }
+    return BluetoothChoices(devices) { enable ->
+        when {
+            !enable -> onChange(current.copy(bluetoothPlay = false))
+            hasBluetoothPermission(context) -> {
+                devices = pairedBluetoothDevices(context)
+                onChange(current.copy(bluetoothPlay = true))
+            }
+            else -> BLUETOOTH_PERMISSION?.let(launcher::launch)
+        }
+    }
+}

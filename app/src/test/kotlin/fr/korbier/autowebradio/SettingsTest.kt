@@ -54,4 +54,21 @@ class SettingsTest {
         assertFalse(AutoResume.shouldResume(AutoResume.ANDROID_AUTO_PACKAGE, last, alreadyPlaying = false, enabled = false))
         assertTrue(AutoResume.shouldResume(AutoResume.ANDROID_AUTO_PACKAGE, last, alreadyPlaying = false, enabled = true))
     }
+
+    @Test
+    fun `le reglage bluetooth est desactive par defaut`() {
+        val settings = SettingsRepository(MemoryStore()).load()
+        assertFalse(settings.bluetoothPlay)
+        assertEquals(null, settings.bluetoothDevice)
+    }
+
+    @Test
+    fun `le reglage bluetooth et la voiture choisie sont relus`() {
+        val store = MemoryStore()
+        val car = PairedDevice("Ma voiture", "AA:BB:CC:DD:EE:FF")
+        SettingsRepository(store).save(AppSettings(bluetoothPlay = true, bluetoothDevice = car))
+        val loaded = SettingsRepository(store).load()
+        assertTrue(loaded.bluetoothPlay)
+        assertEquals(car, loaded.bluetoothDevice)
+    }
 }

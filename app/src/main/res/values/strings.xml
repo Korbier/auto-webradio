@@ -43,6 +43,12 @@
     <string name="back">Back</string>
     <string name="setting_auto_resume">Resume when Android Auto starts</string>
     <string name="setting_auto_resume_desc">If the radio was playing when you left, it starts again when the car connects.</string>
+    <string name="setting_bluetooth">Play when the car connects over Bluetooth</string>
+    <string name="setting_bluetooth_desc">If the radio was playing when you left, it starts again when the chosen Bluetooth device connects, even without Android Auto. Needs the nearby devices permission.</string>
+    <string name="bluetooth_choose">Choose your car</string>
+    <string name="bluetooth_no_device">No paired device. Pair your car in the phone\'s Bluetooth settings first.</string>
+    <string name="bluetooth_no_selection">No car chosen yet: nothing will start.</string>
+    <string name="bluetooth_permission_denied">Permission refused: Bluetooth playback stays off.</string>
     <string name="setting_theme">Theme</string>
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>

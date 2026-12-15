@@ -42,6 +42,12 @@
     <string name="back">Retour</string>
     <string name="setting_auto_resume">Reprendre au démarrage d\'Android Auto</string>
     <string name="setting_auto_resume_desc">Si la radio jouait à votre départ, elle repart quand la voiture se connecte.</string>
+    <string name="setting_bluetooth">Lire au branchement Bluetooth de la voiture</string>
+    <string name="setting_bluetooth_desc">Si la radio jouait à votre départ, elle repart quand l\'appareil Bluetooth choisi se connecte, même sans Android Auto. Demande la permission « Appareils à proximité ».</string>
+    <string name="bluetooth_choose">Choisissez votre voiture</string>
+    <string name="bluetooth_no_device">Aucun appareil appairé. Appairez d\'abord la voiture dans les réglages Bluetooth du téléphone.</string>
+    <string name="bluetooth_no_selection">Aucune voiture choisie : rien ne démarrera.</string>
+    <string name="bluetooth_permission_denied">Permission refusée : la lecture Bluetooth reste désactivée.</string>
     <string name="setting_theme">Thème</string>
     <string name="theme_system">Système</string>
     <string name="theme_light">Clair</string>
