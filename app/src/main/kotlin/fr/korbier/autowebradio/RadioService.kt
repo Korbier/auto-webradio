@@ -67,7 +67,8 @@ class RadioService : MediaLibraryService() {
         restoreLastStation()
         setUpAudioFocus()
         player.addListener(LastPlaybackSaver())
-        librarySession = MediaLibrarySession.Builder(this, ZappingPlayer(player), LibraryCallback()).build()
+        val zapping = ZappingPlayer(player) { player.syncQueue(repository.all()) { it.item() } }
+        librarySession = MediaLibrarySession.Builder(this, zapping, LibraryCallback()).build()
         // Pictogramme monochrome de la barre d'état et de la notification média (le cadran).
         val notificationProvider = DefaultMediaNotificationProvider.Builder(this).build()
         notificationProvider.setSmallIcon(R.drawable.ic_notification)
@@ -218,13 +219,20 @@ class RadioService : MediaLibraryService() {
      * courante, mais toujours passer à la station précédente (AA-03).
      */
     @UnstableApi
-    private class ZappingPlayer(player: Player) : ForwardingPlayer(player) {
-        override fun seekToPrevious() = seekToPreviousMediaItem()
+    private class ZappingPlayer(player: Player, private val syncQueue: () -> Unit) : ForwardingPlayer(player) {
+        // La file est resynchronisée avec la liste avant chaque saut : les stations ajoutées ou réordonnées depuis y figurent (#64).
+        override fun seekToPrevious() {
+            syncQueue()
+            seekToPreviousMediaItem()
+        }
 
         // Une coupure réseau ne doit jamais afficher d'erreur dans la voiture : la reprise est silencieuse (RE-05, RE-06).
         override fun getPlayerError(): PlaybackException? = null
 
-        override fun seekToNext() = seekToNextMediaItem()
+        override fun seekToNext() {
+            syncQueue()
+            seekToNextMediaItem()
+        }
 
         // Titre ICY « Artiste - Titre » publié en deux champs, pour la notification, Android Auto et l'écran (le nom de la station
         // reste visible : artiste de repli, album et station).
