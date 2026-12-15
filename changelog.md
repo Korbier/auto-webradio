@@ -5,6 +5,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ## [Non publié]
 
 ### Ajouté
+- Écran principal avec la liste des stations (logo, nom, station en cours mise en évidence), mini-lecteur persistant (station, titre en cours, lecture / pause), modèle de station stocké localement avec « Algorythme Drum n Bass » pré-enregistrée et supprimable (appui long), lecture en direct au toucher ; interface Compose en français et anglais (#4).
 - CI : tests unitaires JUnit, analyse de code (Android lint, ktlint, detekt) et scan de sécurité des dépendances (Trivy) avec rapports en artefacts, plus Dependabot pour Gradle et GitHub Actions (#17).
 - Spécifications fonctionnelles v0.1 importées depuis Notion dans `docs/specifications.md` (#3).
 

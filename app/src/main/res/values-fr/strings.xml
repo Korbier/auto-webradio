@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stations_title">Stations</string>
+    <string name="stations_empty">Aucune station pour le moment.</string>
+    <string name="now_playing">En lecture</string>
+    <string name="paused">En pause</string>
+    <string name="connecting">Connexion…</string>
+    <string name="live">En direct</string>
+    <string name="play">Lecture</string>
+    <string name="pause">Pause</string>
+    <string name="delete_title">Supprimer cette station ?</string>
+    <string name="delete_message">« %1$s » sera retirée de votre liste.</string>
+    <string name="delete_confirm">Supprimer</string>
+    <string name="cancel">Annuler</string>
+</resources>

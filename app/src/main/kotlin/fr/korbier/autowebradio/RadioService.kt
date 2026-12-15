@@ -17,10 +17,12 @@ import com.google.common.util.concurrent.ListenableFuture
 class RadioService : MediaLibraryService() {
 
     private lateinit var player: ExoPlayer
+    private lateinit var repository: StationRepository
     private var librarySession: MediaLibrarySession? = null
 
     override fun onCreate() {
         super.onCreate()
+        repository = StationRepository(SharedPreferencesStationStore(this))
         player = ExoPlayer.Builder(this)
             .setAudioAttributes(
                 AudioAttributes.Builder()
@@ -71,7 +73,7 @@ class RadioService : MediaLibraryService() {
             pageSize: Int,
             params: LibraryParams?
         ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = Futures.immediateFuture(
-            LibraryResult.ofItemList(ImmutableList.copyOf(Stations.items), params)
+            LibraryResult.ofItemList(ImmutableList.copyOf(repository.all().map(Station::toMediaItem)), params)
         )
 
         @UnstableApi
@@ -80,7 +82,7 @@ class RadioService : MediaLibraryService() {
             browser: MediaSession.ControllerInfo,
             mediaId: String
         ): ListenableFuture<LibraryResult<MediaItem>> {
-            val item = if (mediaId == ROOT_ID) root else Stations.byId(mediaId)
+            val item = if (mediaId == ROOT_ID) root else repository.find(mediaId)?.toMediaItem()
             return Futures.immediateFuture(
                 if (item != null) {
                     LibraryResult.ofItem(item, null)
@@ -96,7 +98,7 @@ class RadioService : MediaLibraryService() {
             controller: MediaSession.ControllerInfo,
             mediaItems: MutableList<MediaItem>
         ): ListenableFuture<MutableList<MediaItem>> {
-            val resolved = mediaItems.map { Stations.byId(it.mediaId) ?: it }.toMutableList()
+            val resolved = mediaItems.map { repository.find(it.mediaId)?.toMediaItem() ?: it }.toMutableList()
             return Futures.immediateFuture(resolved)
         }
     }
