@@ -1,38 +1,64 @@
 package fr.korbier.autowebradio
 
-import com.sun.net.httpserver.HttpExchange
-import com.sun.net.httpserver.HttpServer
-import java.net.InetAddress
-import java.net.InetSocketAddress
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.net.Socket
+import java.net.SocketException
+import kotlin.concurrent.thread
 
-/** Teste la sonde contre un vrai serveur HTTP local (JDK), sans Android. */
+/** Teste la sonde contre un mini serveur HTTP local (sockets du JDK), sans Android. */
 class StreamProbeTest {
-    private lateinit var server: HttpServer
-    private val base get() = "http://127.0.0.1:${server.address.port}"
+    private class Route(val code: Int, val headers: Map<String, String>, val body: String)
+
+    private lateinit var server: ServerSocket
+    private val routes = mutableMapOf<String, Route>()
+    private val base get() = "http://127.0.0.1:${server.localPort}"
 
     @Before
     fun setUp() {
-        server = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0)
-        server.start()
+        server = ServerSocket(0, 50, InetAddress.getLoopbackAddress())
+        thread(isDaemon = true) {
+            try {
+                while (true) {
+                    val socket = server.accept()
+                    thread(isDaemon = true) { socket.use { handle(it) } }
+                }
+            } catch (ignored: SocketException) {
+                // Serveur arrêté par le test.
+            }
+        }
     }
 
     @After
-    fun tearDown() = server.stop(0)
+    fun tearDown() = server.close()
+
+    private fun handle(socket: Socket) {
+        val reader = socket.getInputStream().bufferedReader()
+        val path = reader.readLine().split(" ")[1]
+        while (reader.readLine().orEmpty().isNotEmpty()) {
+            // En-têtes de la requête ignorés.
+        }
+        val route = routes[path] ?: Route(404, mapOf("Content-Type" to "text/plain"), "")
+        val bytes = route.body.toByteArray()
+        val head = buildString {
+            append("HTTP/1.1 ${route.code} X\r\n")
+            route.headers.forEach { (k, v) -> append("$k: $v\r\n") }
+            append("Content-Length: ${bytes.size}\r\nConnection: close\r\n\r\n")
+        }
+        socket.getOutputStream().apply {
+            write(head.toByteArray())
+            write(bytes)
+            flush()
+        }
+    }
 
     private fun serve(path: String, code: Int = 200, type: String? = null, body: String = "", headers: Map<String, String> = emptyMap()) {
-        server.createContext(path) { exchange: HttpExchange ->
-            type?.let { exchange.responseHeaders.add("Content-Type", it) }
-            headers.forEach { (k, v) -> exchange.responseHeaders.add(k, v) }
-            val bytes = body.toByteArray()
-            exchange.sendResponseHeaders(code, if (bytes.isEmpty()) -1 else bytes.size.toLong())
-            if (bytes.isNotEmpty()) exchange.responseBody.use { it.write(bytes) }
-            exchange.close()
-        }
+        routes[path] = Route(code, headers + listOfNotNull(type?.let { "Content-Type" to it }), body)
     }
 
     private fun failure(result: ProbeResult) = (result as ProbeResult.Failure).reason
@@ -76,8 +102,8 @@ class StreamProbeTest {
 
     @Test
     fun `un serveur injoignable est signale`() {
-        val port = server.address.port
-        server.stop(0)
+        val port = server.localPort
+        server.close()
         assertEquals(ProbeFailure.UNREACHABLE, failure(StreamProbe.probe("http://127.0.0.1:$port/live")))
     }
 

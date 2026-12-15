@@ -73,36 +73,18 @@ fun AddStationDialog(
         onDismissRequest = { if (!testing) onDismiss() },
         title = { Text(stringResource(R.string.add_title)) },
         text = {
-            Column {
-                OutlinedTextField(
-                    value = url,
-                    onValueChange = {
-                        url = it
-                        step = AddStep.Editing
-                    },
-                    label = { Text(stringResource(R.string.add_url_label)) },
-                    singleLine = true,
-                    enabled = !testing,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text(stringResource(R.string.add_name_label)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
-                )
-                OutlinedTextField(
-                    value = logoUrl,
-                    onValueChange = { logoUrl = it },
-                    label = { Text(stringResource(R.string.add_logo_label)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
-                )
-                StatusText(step)
-            }
+            AddStationForm(
+                url = url,
+                name = name,
+                logoUrl = logoUrl,
+                step = step,
+                onUrlChange = {
+                    url = it
+                    step = AddStep.Editing
+                },
+                onNameChange = { name = it },
+                onLogoChange = { logoUrl = it }
+            )
         },
         confirmButton = {
             if (verified != null) {
@@ -120,6 +102,45 @@ fun AddStationDialog(
             TextButton(enabled = !testing, onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         }
     )
+}
+
+@Composable
+private fun AddStationForm(
+    url: String,
+    name: String,
+    logoUrl: String,
+    step: AddStep,
+    onUrlChange: (String) -> Unit,
+    onNameChange: (String) -> Unit,
+    onLogoChange: (String) -> Unit
+) {
+    Column {
+        OutlinedTextField(
+            value = url,
+            onValueChange = onUrlChange,
+            label = { Text(stringResource(R.string.add_url_label)) },
+            singleLine = true,
+            enabled = step !is AddStep.Testing,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+            modifier = Modifier.fillMaxWidth()
+        )
+        OutlinedTextField(
+            value = name,
+            onValueChange = onNameChange,
+            label = { Text(stringResource(R.string.add_name_label)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+        )
+        OutlinedTextField(
+            value = logoUrl,
+            onValueChange = onLogoChange,
+            label = { Text(stringResource(R.string.add_logo_label)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+        )
+        StatusText(step)
+    }
 }
 
 @Composable

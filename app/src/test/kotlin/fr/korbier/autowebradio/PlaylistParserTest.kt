@@ -23,7 +23,7 @@ class PlaylistParserTest {
 
     @Test
     fun `m3u avec BOM et url relative`() {
-        val entry = PlaylistParser.parse("﻿live/stream.mp3\n", base)
+        val entry = PlaylistParser.parse("${Char(0xFEFF)}live/stream.mp3\n", base)
         assertEquals("http://radio.example/list/live/stream.mp3", entry?.url)
     }
 

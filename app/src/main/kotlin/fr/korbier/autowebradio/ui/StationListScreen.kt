@@ -17,8 +17,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -122,23 +122,26 @@ fun StationListScreen(
     }
 
     stationToDelete?.let { station ->
-        AlertDialog(
-            onDismissRequest = { stationToDelete = null },
-            title = { Text(stringResource(R.string.delete_title)) },
-            text = { Text(stringResource(R.string.delete_message, station.name)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        onDeleteStation(station)
-                        stationToDelete = null
-                    }
-                ) { Text(stringResource(R.string.delete_confirm)) }
+        DeleteStationDialog(
+            station = station,
+            onConfirm = {
+                onDeleteStation(station)
+                stationToDelete = null
             },
-            dismissButton = {
-                TextButton(onClick = { stationToDelete = null }) { Text(stringResource(R.string.cancel)) }
-            }
+            onDismiss = { stationToDelete = null }
         )
     }
+}
+
+@Composable
+private fun DeleteStationDialog(station: Station, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.delete_title)) },
+        text = { Text(stringResource(R.string.delete_message, station.name)) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.delete_confirm)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
+    )
 }
 
 @OptIn(ExperimentalFoundationApi::class)

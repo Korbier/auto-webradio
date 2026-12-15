@@ -18,7 +18,15 @@ class StreamUrlTest {
 
     @Test
     fun `les entrees invalides sont refusees`() {
-        listOf("", "   ", "ftp://radio.example/live", "file:///sdcard/a.mp3", "http://", "https://exemple avec espaces/live", "javascript:alert(1)")
-            .forEach { assertNull("« $it » devrait être refusée", StreamUrl.normalize(it)) }
+        val invalid = listOf(
+            "",
+            "   ",
+            "ftp://radio.example/live",
+            "file:///sdcard/a.mp3",
+            "http://",
+            "https://exemple avec espaces/live",
+            "javascript:alert(1)"
+        )
+        invalid.forEach { assertNull("« $it » devrait être refusée", StreamUrl.normalize(it)) }
     }
 }
