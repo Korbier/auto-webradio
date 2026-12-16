@@ -4,13 +4,15 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+## [1.2.0] - 2026-12-16
+
 ### Ajouté
 - Raccourci d'écran d'accueil pour n'importe quelle station : un appui long sur une ligne de la liste propose « Créer un raccourci d'accueil » (plus seulement pour la station épinglée) ; lancer le raccourci ouvre l'application et lance directement cette station, et supprimer la station désactive son raccourci avec un message clair (#74).
 
 ### Modifié
 - L'écran « Annuaire » s'appelle désormais « Rechercher une station » (« Search for a station » en anglais), ainsi que le bouton de recherche de la liste (#75).
-
 - README : l'écran de recherche est présenté sous son nom « Rechercher une station » (#79).
+- Version 1.2.0 (`versionName`, `versionCode` 10200) (#81).
 
 ### Supprimé
 - Fonction d'épingle de station : une station ne passe plus en tête de liste (l'ordre se règle par glisser-déposer) et le repère « épinglée » disparaît ; les données déjà enregistrées restent lisibles (l'ancien marqueur d'épingle est ignoré) et les raccourcis d'accueil déjà créés continuent de lancer leur station (#73).
@@ -65,6 +67,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ### Supprimé
 - Réglage « Lire au branchement Bluetooth du véhicule », qui n'avait aucun effet : son interrupteur, ses textes et le champ `bluetoothPlay` sont retirés ; une ancienne valeur enregistrée est simplement ignorée (#46).
 
-[Non publié]: https://github.com/Korbier/auto-webradio/compare/1.1.0...HEAD
+[Non publié]: https://github.com/Korbier/auto-webradio/compare/1.2.0...HEAD
+[1.2.0]: https://github.com/Korbier/auto-webradio/compare/1.1.0...1.2.0
 [1.1.0]: https://github.com/Korbier/auto-webradio/compare/1.0.0...1.1.0
 [1.0.0]: https://github.com/Korbier/auto-webradio/releases/tag/1.0.0
