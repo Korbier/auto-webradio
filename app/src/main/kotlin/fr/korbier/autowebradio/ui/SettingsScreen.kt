@@ -3,6 +3,7 @@ package fr.korbier.autowebradio.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,7 +41,7 @@ fun SettingsScreen(
     onChange: (AppSettings) -> Unit,
     files: FileActions,
     bluetooth: BluetoothChoices,
-    versionName: String,
+    about: AboutActions,
     onBack: () -> Unit
 ) {
     BackHandler(onBack = onBack)
@@ -76,18 +77,18 @@ fun SettingsScreen(
             AfficheTextButton(stringResource(R.string.import_list), files.onImport, Modifier.weight(1f).height(54.dp))
             AfficheTextButton(stringResource(R.string.export_list), files.onExport, Modifier.weight(1f).height(54.dp))
         }
-        AboutBlock(versionName, Modifier.padding(top = 30.dp))
+        AboutBlock(about, Modifier.padding(top = 30.dp))
     }
 }
 
 /** Bloc « À propos » inversé : version et engagements sur les données (UI-04). */
 @Composable
-private fun AboutBlock(versionName: String, modifier: Modifier) {
+private fun AboutBlock(about: AboutActions, modifier: Modifier) {
     val colors = Affiche.colors
     Column(modifier.fillMaxWidth().background(colors.foreground).padding(16.dp)) {
         Text(stringResource(R.string.about_title), style = AfficheText.display(26, 1f, -0.03f), color = colors.background)
         Text(
-            text = stringResource(R.string.app_name) + " · " + stringResource(R.string.about_version, versionName),
+            text = stringResource(R.string.app_name) + " · " + stringResource(R.string.about_version, about.versionName),
             style = AfficheText.mono(13),
             color = colors.background,
             modifier = Modifier.padding(top = 2.dp)
@@ -104,8 +105,23 @@ private fun AboutBlock(versionName: String, modifier: Modifier) {
             color = colors.background,
             modifier = Modifier.padding(top = 8.dp)
         )
+        Box(
+            contentAlignment = Alignment.CenterStart,
+            modifier = Modifier
+                .padding(top = 12.dp)
+                .fillMaxWidth()
+                .border(3.dp, colors.background)
+                .clickable(role = Role.Button, onClick = about.onOpenLicenses)
+                .heightIn(min = 52.dp)
+                .padding(horizontal = 12.dp)
+        ) {
+            Text(stringResource(R.string.licenses_open), style = AfficheText.display(15, 1f, -0.01f), color = colors.background)
+        }
     }
 }
+
+/** Version affichée et ouverture de l'écran des licences, regroupées pour limiter les paramètres de l'écran. */
+class AboutActions(val versionName: String, val onOpenLicenses: () -> Unit)
 
 /** Interrupteur à texte OUI / NON : l'état est écrit, pas seulement coloré. */
 @Composable

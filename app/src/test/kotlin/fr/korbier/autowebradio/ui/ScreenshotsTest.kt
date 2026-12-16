@@ -61,7 +61,7 @@ class ScreenshotsTest {
 
     @Test
     fun reglages() = shoot("reglages", dark = true) {
-        SettingsScreen(AppSettings(), {}, FileActions({}, {}), BluetoothChoices(emptyList()) {}, "1.0.0") {}
+        SettingsScreen(AppSettings(), {}, FileActions({}, {}), BluetoothChoices(emptyList()) {}, AboutActions("1.0.0") {}) {}
     }
 
     @Test

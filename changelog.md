@@ -4,6 +4,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Ajouté
+- Écran « Licences open source » (Réglages > À propos) avec les textes Apache 2.0 et SIL OFL des composants tiers et le crédit Radio Browser, et fichier `NOTICE` à la racine du dépôt (#83).
+
 ## [1.2.0] - 2026-12-16
 
 ### Ajouté

@@ -55,6 +55,15 @@
     <string name="about_version">Version %1$s</string>
     <string name="about_privacy">Tout reste sur cet appareil : vos stations et réglages sont stockés localement. Aucun compte, aucune publicité, aucune donnée collectée, aucun serveur de notre côté. Seule exception, la recherche facultative dans l\'annuaire, qui envoie à Radio Browser le texte que vous tapez.</string>
     <string name="about_libraries">Réalisée avec AndroidX Media3, Jetpack Compose et Coil. Polices : Bricolage Grotesque et JetBrains Mono (licence SIL OFL).</string>
+    <string name="licenses_open">Licences open source</string>
+    <string name="licenses_title">Licences</string>
+    <string name="licenses_intro">AutoWebradio est publiée sous licence MIT. Elle s\'appuie sur les composants tiers ci-dessous.</string>
+    <string name="licenses_libraries_title">Bibliothèques — Apache License 2.0</string>
+    <string name="licenses_libraries_list">AndroidX (Media3, Compose, Activity, Core, Splashscreen), Coil, OkHttp, Okio, Kotlin et kotlinx.coroutines, Guava.</string>
+    <string name="licenses_bricolage_title">Police Bricolage Grotesque — SIL OFL 1.1</string>
+    <string name="licenses_jetbrains_title">Police JetBrains Mono — SIL OFL 1.1</string>
+    <string name="licenses_radio_browser_title">Radio Browser</string>
+    <string name="licenses_radio_browser">La recherche d\'annuaire utilise la base communautaire Radio Browser (radio-browser.info). AutoWebradio n\'est affiliée ni à Radio Browser ni à Google. Android Auto est une marque de Google LLC.</string>
     <plurals name="stations_count">
         <item quantity="one">%1$d station</item>
         <item quantity="many">%1$d stations</item>
