@@ -26,14 +26,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import fr.korbier.autowebradio.ui.AboutActions
 import fr.korbier.autowebradio.ui.AutoWebradioTheme
 import fr.korbier.autowebradio.ui.BluetoothChoices
-import fr.korbier.autowebradio.ui.AboutActions
 import fr.korbier.autowebradio.ui.DirectoryActions
 import fr.korbier.autowebradio.ui.EditActions
 import fr.korbier.autowebradio.ui.FileActions
-import fr.korbier.autowebradio.ui.PlaybackActions
 import fr.korbier.autowebradio.ui.LicensesScreen
+import fr.korbier.autowebradio.ui.PlaybackActions
 import fr.korbier.autowebradio.ui.SettingsScreen
 import fr.korbier.autowebradio.ui.StationListActions
 import fr.korbier.autowebradio.ui.StationListScreen
