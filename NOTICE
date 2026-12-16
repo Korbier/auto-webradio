@@ -1,0 +1,20 @@
+AutoWebradio — mentions de licences tierces
+============================================
+
+AutoWebradio est publiée sous licence MIT (voir LICENSE).
+
+Composants embarqués :
+
+- Bibliothèques sous Apache License 2.0 (texte : app/src/main/res/raw/license_apache2.txt) :
+  AndroidX (Media3, Compose, Activity, Core, Splashscreen), Coil, OkHttp, Okio,
+  Kotlin, kotlinx.coroutines, Guava (avec failureaccess, jspecify).
+- Polices sous SIL Open Font License 1.1 :
+  Bricolage Grotesque (docs/licences/OFL-BricolageGrotesque.txt),
+  JetBrains Mono (docs/licences/OFL-JetBrainsMono.txt).
+
+Service tiers : Radio Browser (https://www.radio-browser.info/), base
+communautaire de stations. AutoWebradio n'est affiliée ni à Radio Browser
+ni à Google. Android Auto est une marque de Google LLC.
+
+Ces mêmes textes sont accessibles dans l'application : Réglages > À propos >
+Licences open source.

@@ -28,10 +28,12 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import fr.korbier.autowebradio.ui.AutoWebradioTheme
 import fr.korbier.autowebradio.ui.BluetoothChoices
+import fr.korbier.autowebradio.ui.AboutActions
 import fr.korbier.autowebradio.ui.DirectoryActions
 import fr.korbier.autowebradio.ui.EditActions
 import fr.korbier.autowebradio.ui.FileActions
 import fr.korbier.autowebradio.ui.PlaybackActions
+import fr.korbier.autowebradio.ui.LicensesScreen
 import fr.korbier.autowebradio.ui.SettingsScreen
 import fr.korbier.autowebradio.ui.StationListActions
 import fr.korbier.autowebradio.ui.StationListScreen
@@ -39,8 +41,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Écrans de l'application, sans bibliothèque de navigation (deux écrans seulement). */
-private enum class Screen { LIST, SETTINGS }
+/** Écrans de l'application, sans bibliothèque de navigation (trois écrans seulement). */
+private enum class Screen { LIST, SETTINGS, LICENSES }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -78,9 +80,10 @@ private fun AutoWebradioRoot() {
                     settings = it
                     settingsRepository.save(it)
                 },
-                versionName = versionName(context),
+                about = AboutActions(versionName(context)) { screen = Screen.LICENSES },
                 onBack = { screen = Screen.LIST }
             )
+            Screen.LICENSES -> LicensesScreen(onBack = { screen = Screen.SETTINGS })
         }
     }
 }
