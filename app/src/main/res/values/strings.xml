@@ -96,8 +96,8 @@
     <string name="directory_preview_loading">Connecting…</string>
     <string name="directory_preview_playing">Preview playing</string>
     <string name="directory_preview_failed">Cannot play this stream</string>
-    <string name="explore_open">Explore by style</string>
-    <string name="explore_title">Explore by style</string>
+    <string name="directory_tab_name">Name</string>
+    <string name="directory_tab_style">Style</string>
     <string name="explore_tag_label">Style (jazz, rock, news…)</string>
     <string name="explore_country_label">Country (optional)</string>
     <string name="explore_language_label">Language (optional, in English)</string>

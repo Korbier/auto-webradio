@@ -63,6 +63,7 @@ fun DirectoryExploreScreen(
     directory: DirectoryActions,
     probe: suspend (String) -> ProbeResult,
     onSave: (name: String, streams: List<StreamVariant>, logoUrl: String?) -> Unit,
+    onTab: (DirectoryTab) -> Unit,
     onDismiss: () -> Unit
 ) {
     var selected by rememberSaveable { mutableStateOf(listOf<String>()) }
@@ -107,6 +108,7 @@ fun DirectoryExploreScreen(
             ui = ui,
             actions = ExploreActions(
                 onBack = onDismiss,
+                onTab = onTab,
                 onRetry = { attempt++ },
                 onTagText = { tagText = it },
                 onToggleTag = { tag -> selected = toggled(selected, tag) },
@@ -130,6 +132,7 @@ private fun toggled(selected: List<String>, tag: String): List<String> = when {
 
 private class ExploreActions(
     val onBack: () -> Unit,
+    val onTab: (DirectoryTab) -> Unit,
     val onRetry: () -> Unit,
     val onTagText: (String) -> Unit,
     val onToggleTag: (String) -> Unit,
@@ -150,10 +153,11 @@ private fun ExploreContent(
             Column(Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) {
                 AfficheIconButton(AfficheIcons.Back, stringResource(R.string.back), actions.onBack)
                 Text(
-                    text = stringResource(R.string.explore_title),
-                    style = AfficheText.display(48, 0.92f, -0.045f),
+                    text = stringResource(R.string.directory_title),
+                    style = AfficheText.display(54, 0.92f, -0.045f),
                     modifier = Modifier.padding(top = 18.dp, bottom = 12.dp)
                 )
+                DirectoryTabs(DirectoryTab.Style, actions.onTab, Modifier.padding(bottom = 14.dp))
                 TagPicker(choice, tags, actions)
                 FiltersFields(choice.filters, actions)
             }
