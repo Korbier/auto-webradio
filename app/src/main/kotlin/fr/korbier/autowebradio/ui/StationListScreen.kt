@@ -74,6 +74,8 @@ private sealed interface ListOverlay {
 
     data object Directory : ListOverlay
 
+    data object Explore : ListOverlay
+
     data class Edit(val station: Station) : ListOverlay
 
     data class Delete(val station: Station) : ListOverlay
@@ -102,6 +104,16 @@ fun StationListScreen(stations: List<Station>, playback: PlaybackUiState, action
             }
         )
         ListOverlay.Directory -> DirectorySearchScreen(
+            directory = actions.directory,
+            probe = actions.edit.probeStream,
+            onSave = { name, streams, logoUrl ->
+                actions.edit.onAddStation(name, streams, logoUrl)
+                close()
+            },
+            onExplore = { overlay = ListOverlay.Explore },
+            onDismiss = close
+        )
+        ListOverlay.Explore -> DirectoryExploreScreen(
             directory = actions.directory,
             probe = actions.edit.probeStream,
             onSave = { name, streams, logoUrl ->

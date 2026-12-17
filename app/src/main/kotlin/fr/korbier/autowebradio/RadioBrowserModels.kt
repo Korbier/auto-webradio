@@ -14,8 +14,18 @@ data class DirectoryStation(
     val country: String,
     val codec: String,
     /** Débit en kbit/s ; 0 quand il est inconnu. */
-    val bitrate: Int
+    val bitrate: Int,
+    /** Styles (tags) de la station, en minuscules et sans doublon. */
+    val tags: List<String> = emptyList(),
+    /** Popularité (nombre de clics) ; 0 quand elle est inconnue. */
+    val clickCount: Int = 0
 )
+
+/** Un style (tag) de l'annuaire et le nombre de stations qui le portent. */
+data class DirectoryTag(val name: String, val stationCount: Int)
+
+/** Filtres facultatifs d'une exploration : pays et langue (texte libre, comparé par inclusion côté annuaire). */
+data class DirectoryFilters(val country: String = "", val language: String = "")
 
 /** Analyse des réponses JSON de Radio Browser. Logique pure : les entrées inexploitables sont ignorées. */
 object RadioBrowserJson {
@@ -26,6 +36,19 @@ object RadioBrowserJson {
             .mapNotNull { array.optJSONObject(it)?.let(::station) }
             .distinctBy { it.streamUrl }
     }
+
+    /** Liste de styles ; lève [JSONException] si le texte n'est pas un tableau JSON. Écarte les styles trop rares ou illisibles. */
+    fun parseTags(text: String): List<DirectoryTag> {
+        val array = JSONArray(text)
+        return (0 until array.length())
+            .mapNotNull { array.optJSONObject(it) }
+            .map { DirectoryTag(field(it, "name").lowercase(), it.optInt("stationcount", 0)) }
+            .filter { it.name.length >= MIN_TAG_LENGTH && it.stationCount >= MIN_TAG_STATIONS && ',' !in it.name }
+            .distinctBy { it.name }
+    }
+
+    private const val MIN_TAG_LENGTH = 2
+    private const val MIN_TAG_STATIONS = 3
 
     /** Réponse de `/json/url/{stationuuid}` : l'URL du flux, ou null si l'annuaire n'a pas pu la fournir. */
     fun parseClickUrl(text: String): String? {
@@ -47,7 +70,9 @@ object RadioBrowserJson {
                 logoUrl = absoluteUrl(json, "favicon"),
                 country = field(json, "country"),
                 codec = field(json, "codec").uppercase(),
-                bitrate = json.optInt("bitrate", 0).coerceAtLeast(0)
+                bitrate = json.optInt("bitrate", 0).coerceAtLeast(0),
+                tags = field(json, "tags").split(',').map { it.trim().lowercase() }.filter { it.isNotEmpty() }.distinct(),
+                clickCount = json.optInt("clickcount", 0).coerceAtLeast(0)
             )
         }
     }
@@ -75,6 +100,21 @@ object RadioBrowserQuery {
         } else {
             "/json/stations/search?name=${encode(text)}&hidebroken=true&order=clickcount&reverse=true&limit=$LIMIT"
         }
+    }
+
+    /** Nombre de styles proposés à l'exploration. */
+    const val TAG_LIMIT = 300
+
+    /** Chemin de la liste des styles, du plus fourni au plus rare. */
+    fun tags(): String = "/json/tags?order=stationcount&reverse=true&hidebroken=true&limit=$TAG_LIMIT"
+
+    /** Chemin des stations qui portent tous les [tags] (et, si renseignés, le pays et la langue), les plus écoutées d'abord. */
+    fun byTags(tags: List<String>, filters: DirectoryFilters = DirectoryFilters(), limit: Int = LIMIT): String {
+        val list = tags.joinToString(",") { encode(it) }
+        val country = filters.country.trim().takeIf { it.isNotEmpty() }?.let { "&country=${encode(it)}" }.orEmpty()
+        val language = filters.language.trim().takeIf { it.isNotEmpty() }?.let { "&language=${encode(it)}" }.orEmpty()
+        val rest = "&hidebroken=true&order=clickcount&reverse=true&limit=$limit"
+        return "/json/stations/search?tagList=$list&tagExact=true$country$language$rest"
     }
 
     /** Chemin qui comptabilise un clic et renvoie l'URL du flux (bonne pratique demandée par l'annuaire). */

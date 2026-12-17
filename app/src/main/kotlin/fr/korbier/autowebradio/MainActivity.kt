@@ -160,6 +160,8 @@ private fun rememberDirectoryActions(pausePlayback: () -> Unit): DirectoryAction
     return remember(client, preview) {
         DirectoryActions(
             search = { query -> withContext(Dispatchers.IO) { client.search(query) } },
+            tags = { withContext(Dispatchers.IO) { client.tags() } },
+            searchByTags = { tags, filters -> withContext(Dispatchers.IO) { client.searchByTags(tags, filters) } },
             countClick = { uuid ->
                 withContext(Dispatchers.IO) { client.resolve(uuid) }
                 Unit
