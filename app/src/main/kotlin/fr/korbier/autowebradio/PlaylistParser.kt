@@ -49,6 +49,7 @@ object PlaylistParser {
         } catch (ignored: URISyntaxException) {
             null
         }
-        return resolved?.let(StreamUrl::normalize)
+        // Une playlist servie en https ne peut pas renvoyer vers un flux en clair (#90).
+        return resolved?.let(StreamUrl::normalize)?.takeUnless { StreamUrl.isDowngrade(baseUrl, it) }
     }
 }

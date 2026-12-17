@@ -22,4 +22,11 @@ object StreamUrl {
         val valid = uri != null && uri.scheme?.lowercase() in SCHEMES && !uri.host.isNullOrBlank()
         return if (valid) candidate else null
     }
+
+    /**
+     * Vrai si suivre [target] depuis [source] ferait passer de https à http (redirection, entrée de playlist) :
+     * un flux chiffré ne doit pas basculer en clair à l'insu de l'utilisateur (#90).
+     */
+    fun isDowngrade(source: String, target: String): Boolean =
+        source.trim().startsWith("https://", ignoreCase = true) && target.trim().startsWith("http://", ignoreCase = true)
 }
