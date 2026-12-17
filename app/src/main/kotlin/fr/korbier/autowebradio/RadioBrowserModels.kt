@@ -105,6 +105,9 @@ object RadioBrowserQuery {
     /** Nombre de styles proposés à l'exploration. */
     const val TAG_LIMIT = 300
 
+    /** Nombre de stations demandées par style pour chercher des radios similaires. */
+    const val SIMILAR_POOL = 60
+
     /** Chemin de la liste des styles, du plus fourni au plus rare. */
     fun tags(): String = "/json/tags?order=stationcount&reverse=true&hidebroken=true&limit=$TAG_LIMIT"
 

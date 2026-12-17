@@ -62,7 +62,7 @@ fun DirectorySearchScreen(
                 ui = SearchUi.Idle
             } else {
                 ui = SearchUi.Loading
-                ui = SearchUi.Done(directory.search(text))
+                ui = SearchUi.Done(directory.queries.search(text))
             }
         }
     }

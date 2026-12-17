@@ -121,4 +121,27 @@ class RadioBrowserClientTest {
         assertTrue(client(ok).searchByTags(listOf("jazz")) is SearchOutcome.Found)
         assertEquals(1, ok.calls.size)
     }
+
+    @Test
+    fun `radios similaires reprennent les styles de la station retrouvee`() {
+        val reference = """[{"stationuuid":"r","name":"Jazz FM","url":"https://r.example/s","tags":"jazz,soul"}]"""
+        val pool = """[{"stationuuid":"a","name":"A","url":"https://a.example/s","tags":"jazz,soul","clickcount":1},
+            {"stationuuid":"b","name":"B","url":"https://b.example/s","tags":"jazz","clickcount":50},
+            {"stationuuid":"r","name":"Jazz FM","url":"https://r.example/s","tags":"jazz,soul"}]"""
+        var calls = 0
+        val fetcher = FakeFetcher(mapOf("s1.test" to { if (calls++ == 0) reference else pool }))
+        val found = client(fetcher).similar(Station("1", "Jazz FM", "https://r.example/s")) as Lookup.Found
+        assertEquals(listOf("jazz", "soul"), found.value.tags)
+        assertEquals(listOf("a", "b"), found.value.stations.map { it.uuid })
+        assertEquals(3, fetcher.calls.size)
+    }
+
+    @Test
+    fun `radios similaires sans resultat quand la station est inconnue ou hors connexion`() {
+        val unknown = FakeFetcher(mapOf("s1.test" to { "[]" }))
+        val station = Station("1", "Inconnue", "https://x.example/s")
+        assertEquals(Lookup.Found(SimilarResult(emptyList(), emptyList())), client(unknown).similar(station))
+        assertEquals(1, unknown.calls.size)
+        assertEquals(Lookup.Offline, client(FakeFetcher(emptyMap())).similar(station))
+    }
 }

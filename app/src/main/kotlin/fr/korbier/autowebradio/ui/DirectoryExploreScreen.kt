@@ -78,7 +78,7 @@ fun DirectoryExploreScreen(
 
     LaunchedEffect(attempt) {
         tags = null
-        tags = directory.tags()
+        tags = directory.queries.tags()
     }
     LaunchedEffect(selected, filters, attempt) {
         if (selected.isEmpty()) {
@@ -86,7 +86,7 @@ fun DirectoryExploreScreen(
         } else {
             delay(EXPLORE_DEBOUNCE_MS)
             ui = SearchUi.Loading
-            ui = SearchUi.Done(directory.searchByTags(selected, filters))
+            ui = SearchUi.Done(directory.queries.searchByTags(selected, filters))
         }
     }
     BackHandler { if (pending != null) pending = null else onDismiss() }
