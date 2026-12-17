@@ -101,4 +101,24 @@ class RadioBrowserClientTest {
         list.get()
         assertEquals(2, calls)
     }
+
+    @Test
+    fun `liste des styles et echec reseau`() {
+        val fetcher = FakeFetcher(mapOf("s1.test" to { """[{"name":"Jazz","stationcount":120}]""" }))
+        val found = client(fetcher).tags() as Lookup.Found
+        assertEquals(listOf(DirectoryTag("jazz", 120)), found.value)
+        assertEquals(listOf("https://s1.test/json/tags?order=stationcount&reverse=true&hidebroken=true&limit=300"), fetcher.calls)
+        assertEquals(Lookup.Offline, client(FakeFetcher(emptyMap())).tags())
+        assertEquals(Lookup.Unavailable, client(FakeFetcher(mapOf("s1.test" to { throw HttpStatusException(500) }))).tags())
+    }
+
+    @Test
+    fun `recherche par styles sans style aucune requete`() {
+        val fetcher = FakeFetcher(emptyMap())
+        assertEquals(SearchOutcome.Found(emptyList()), client(fetcher).searchByTags(emptyList()))
+        assertTrue(fetcher.calls.isEmpty())
+        val ok = FakeFetcher(mapOf("s1.test" to { ok }))
+        assertTrue(client(ok).searchByTags(listOf("jazz")) is SearchOutcome.Found)
+        assertEquals(1, ok.calls.size)
+    }
 }

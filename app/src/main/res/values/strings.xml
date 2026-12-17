@@ -96,6 +96,14 @@
     <string name="directory_preview_loading">Connecting…</string>
     <string name="directory_preview_playing">Preview playing</string>
     <string name="directory_preview_failed">Cannot play this stream</string>
+    <string name="explore_open">Explore by style</string>
+    <string name="explore_title">Explore by style</string>
+    <string name="explore_tag_label">Style (jazz, rock, news…)</string>
+    <string name="explore_country_label">Country (optional)</string>
+    <string name="explore_language_label">Language (optional, in English)</string>
+    <string name="explore_hint">Pick one to three styles to discover stations.</string>
+    <string name="explore_empty">No station for “%1$s”. Try fewer styles or clear the filters.</string>
+    <string name="explore_max_tags">%1$d styles at most: untick one to pick another.</string>
     <string name="quality">Quality</string>
     <string name="quality_fallback">Stream unavailable: try another stream</string>
     <string name="stream_default_label">Stream %1$d</string>

@@ -12,13 +12,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -38,16 +36,6 @@ import fr.korbier.autowebradio.SearchOutcome
 import fr.korbier.autowebradio.StreamVariant
 import fr.korbier.autowebradio.searchQueries
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
-
-/** État de la recherche affiché sous le champ. */
-private sealed interface SearchUi {
-    data object Idle : SearchUi
-
-    data object Loading : SearchUi
-
-    data class Done(val outcome: SearchOutcome) : SearchUi
-}
 
 /**
  * Recherche d'une station par son nom dans l'annuaire Radio Browser (ST-10). « Ajouter » ouvre le formulaire
@@ -59,18 +47,14 @@ fun DirectorySearchScreen(
     directory: DirectoryActions,
     probe: suspend (String) -> ProbeResult,
     onSave: (name: String, streams: List<StreamVariant>, logoUrl: String?) -> Unit,
+    onExplore: () -> Unit,
     onDismiss: () -> Unit
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var attempt by remember { mutableIntStateOf(0) }
     var ui by remember { mutableStateOf<SearchUi>(SearchUi.Idle) }
     var pending by remember { mutableStateOf<DirectoryStation?>(null) }
-    val counted = remember { mutableSetOf<String>() }
-    val scope = rememberCoroutineScope()
-    val countClick = { station: DirectoryStation ->
-        if (counted.add(station.uuid)) scope.launch { directory.countClick(station.uuid) }
-        Unit
-    }
+    val resultActions = rememberDirectoryResultActions(directory) { station -> pending = station }
 
     LaunchedEffect(attempt) {
         snapshotFlow { query }.searchQueries().collectLatest { text ->
@@ -82,7 +66,6 @@ fun DirectorySearchScreen(
             }
         }
     }
-    DisposableEffect(Unit) { onDispose { directory.preview.stop() } }
     BackHandler { if (pending != null) pending = null else onDismiss() }
 
     val chosen = pending
@@ -102,35 +85,18 @@ fun DirectorySearchScreen(
             actions = SearchContentActions(
                 onBack = onDismiss,
                 onRetry = { attempt++ },
-                result = { station ->
-                    DirectoryResultActions(
-                        onTogglePreview = { togglePreview(directory, station, countClick) },
-                        onAdd = {
-                            directory.preview.stop()
-                            countClick(station)
-                            pending = station
-                        }
-                    )
-                }
+                onExplore = onExplore,
+                result = resultActions
             ),
             preview = directory.preview
         )
     }
 }
 
-private fun togglePreview(directory: DirectoryActions, station: DirectoryStation, countClick: (DirectoryStation) -> Unit) {
-    if (directory.preview.state?.uuid == station.uuid) {
-        directory.preview.stop()
-    } else {
-        directory.onPausePlayback()
-        directory.preview.start(station.uuid, station.streamUrl)
-        countClick(station)
-    }
-}
-
 private class SearchContentActions(
     val onBack: () -> Unit,
     val onRetry: () -> Unit,
+    val onExplore: () -> Unit,
     val result: (DirectoryStation) -> DirectoryResultActions
 )
 
@@ -161,6 +127,11 @@ private fun SearchContent(
                 enabled = true,
                 keyboardType = KeyboardType.Text,
                 modifier = Modifier.focusRequester(focus)
+            )
+            AfficheTextButton(
+                text = stringResource(R.string.explore_open),
+                onClick = actions.onExplore,
+                modifier = Modifier.padding(top = 14.dp).fillMaxWidth().height(52.dp)
             )
         }
         Column(Modifier.weight(1f)) {
@@ -197,7 +168,7 @@ private fun Outcome(outcome: SearchOutcome, query: String, actions: SearchConten
 }
 
 @Composable
-private fun Notice(messageRes: Int, vararg args: Any) {
+internal fun Notice(messageRes: Int, vararg args: Any) {
     Text(
         text = stringResource(messageRes, *args),
         style = AfficheText.mono(13),
@@ -207,7 +178,7 @@ private fun Notice(messageRes: Int, vararg args: Any) {
 }
 
 @Composable
-private fun Loading() {
+internal fun Loading() {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp)
@@ -218,7 +189,7 @@ private fun Loading() {
 }
 
 @Composable
-private fun Failure(messageRes: Int, onRetry: () -> Unit) {
+internal fun Failure(messageRes: Int, onRetry: () -> Unit) {
     val colors = Affiche.colors
     Column(Modifier.padding(horizontal = 18.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.Top) {

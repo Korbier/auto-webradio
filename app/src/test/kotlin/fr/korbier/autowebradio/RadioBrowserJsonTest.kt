@@ -86,4 +86,21 @@ class RadioBrowserJsonTest {
             // attendu
         }
     }
+
+    @Test
+    fun `lit les styles et la popularite d une station`() {
+        val text = """[{"stationuuid":"u","name":"N","url":"https://a.example/s","tags":" Jazz,smooth jazz,,jazz ","clickcount":42}]"""
+        val station = RadioBrowserJson.parseStations(text).single()
+        assertEquals(listOf("jazz", "smooth jazz"), station.tags)
+        assertEquals(42, station.clickCount)
+        val bare = RadioBrowserJson.parseStations("""[{"stationuuid":"u","name":"N","url":"https://a.example/s"}]""").single()
+        assertEquals(emptyList<String>(), bare.tags)
+    }
+
+    @Test
+    fun `lit les styles en ecartant les trop rares et les illisibles`() {
+        val text = """[{"name":"Rock","stationcount":900},{"name":"x","stationcount":50},{"name":"rare","stationcount":1},
+            {"name":"a,b","stationcount":50},{"name":"rock","stationcount":5},{"stationcount":9}]"""
+        assertEquals(listOf(DirectoryTag("rock", 900)), RadioBrowserJson.parseTags(text))
+    }
 }

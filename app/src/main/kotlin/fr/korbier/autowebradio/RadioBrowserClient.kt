@@ -23,6 +23,17 @@ sealed interface SearchOutcome {
     data object Unavailable : SearchOutcome
 }
 
+/** Issue d'une requête de l'annuaire qui ne renvoie pas une liste de stations. */
+sealed interface Lookup<out T> {
+    data class Found<T>(val value: T) : Lookup<T>
+
+    /** Aucun serveur n'a répondu. */
+    data object Offline : Lookup<Nothing>
+
+    /** Des serveurs ont répondu mais avec une erreur ou un contenu illisible. */
+    data object Unavailable : Lookup<Nothing>
+}
+
 /**
  * Client de l'API Radio Browser : essaie les serveurs dans l'ordre fourni et passe au suivant en cas d'échec
  * (ST-10). Appels bloquants, à lancer hors du thread principal.
@@ -36,6 +47,25 @@ class RadioBrowserClient(private val servers: () -> List<String>, private val fe
             Reply.NoAnswer -> SearchOutcome.Offline
             Reply.BadAnswer -> SearchOutcome.Unavailable
         }
+    }
+
+    /** Les styles de l'annuaire, du plus fourni au plus rare. */
+    fun tags(): Lookup<List<DirectoryTag>> = lookup(RadioBrowserQuery.tags(), RadioBrowserJson::parseTags)
+
+    /** Les stations qui portent tous les [tags] (et respectent les [filters]), les plus écoutées d'abord. */
+    fun searchByTags(tags: List<String>, filters: DirectoryFilters = DirectoryFilters()): SearchOutcome {
+        if (tags.isEmpty()) return SearchOutcome.Found(emptyList())
+        return when (val reply = request(RadioBrowserQuery.byTags(tags, filters), RadioBrowserJson::parseStations)) {
+            is Reply.Ok -> SearchOutcome.Found(reply.value)
+            Reply.NoAnswer -> SearchOutcome.Offline
+            Reply.BadAnswer -> SearchOutcome.Unavailable
+        }
+    }
+
+    private fun <T : Any> lookup(path: String, parse: (String) -> T?): Lookup<T> = when (val reply = request(path, parse)) {
+        is Reply.Ok -> Lookup.Found(reply.value)
+        Reply.NoAnswer -> Lookup.Offline
+        Reply.BadAnswer -> Lookup.Unavailable
     }
 
     /**
