@@ -37,4 +37,25 @@ class StationM3uTest {
         assertTrue(StationM3u.parse("").isEmpty())
         assertTrue(StationM3u.parse("#EXTM3U\n").isEmpty())
     }
+
+    @Test
+    fun `seuls les logos http et https sont conserves`() {
+        val text = listOf("file:///data/x.png", "content://a/b", "data:image/png;base64,AAAA", "javascript:alert(1)")
+            .joinToString("") { "#EXTINF:-1 tvg-logo=\"$it\",R\nhttps://r.example/s\n" } +
+            "#EXTINF:-1 tvg-logo=\"https://r.example/logo.png\",Ok\nhttps://ok.example/s\n"
+        val logos = StationM3u.parse(text).map { it.logoUrl }
+        assertEquals(listOf(null, null, null, null, "https://r.example/logo.png"), logos)
+    }
+
+    @Test
+    fun `l'import est borne en nombre de stations et en longueur`() {
+        val many = (1..StationM3u.MAX_STATIONS + 50).joinToString("\n") { "https://r$it.example/s" }
+        assertEquals(StationM3u.MAX_STATIONS, StationM3u.parse(many).size)
+
+        val longName = "#EXTINF:-1,${"x".repeat(5_000)}\nhttps://a.example/s\n"
+        assertEquals(200, StationM3u.parse(longName).single().name.length)
+
+        val longUrl = "https://a.example/${"x".repeat(StreamUrl.MAX_URL_LENGTH)}"
+        assertTrue(StationM3u.parse(longUrl).isEmpty())
+    }
 }

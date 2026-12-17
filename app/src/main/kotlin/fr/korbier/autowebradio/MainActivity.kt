@@ -37,6 +37,7 @@ import fr.korbier.autowebradio.ui.PlaybackActions
 import fr.korbier.autowebradio.ui.SettingsScreen
 import fr.korbier.autowebradio.ui.StationListActions
 import fr.korbier.autowebradio.ui.StationListScreen
+import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -209,8 +210,18 @@ private fun writeText(context: Context, uri: Uri, text: String): Boolean = runCa
     context.contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray()) } != null
 }.getOrDefault(false)
 
+/** Contenu du fichier, ou null s'il est illisible ou dépasse [StationM3u.MAX_IMPORT_BYTES] (#91). */
 private fun readText(context: Context, uri: Uri): String? = runCatching {
-    context.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() }
+    context.contentResolver.openInputStream(uri)?.use { input ->
+        val out = ByteArrayOutputStream()
+        val buffer = ByteArray(8 * 1024)
+        var read = input.read(buffer)
+        while (read >= 0 && out.size() <= StationM3u.MAX_IMPORT_BYTES) {
+            out.write(buffer, 0, read)
+            read = input.read(buffer)
+        }
+        if (out.size() > StationM3u.MAX_IMPORT_BYTES) null else out.toByteArray().decodeToString()
+    }
 }.getOrNull()
 
 private const val ACTION_PLAY_FROM_SEARCH = "android.media.action.MEDIA_PLAY_FROM_SEARCH"
