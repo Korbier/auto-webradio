@@ -104,6 +104,11 @@
     <string name="explore_hint">Choisissez un à trois styles pour découvrir des stations.</string>
     <string name="explore_empty">Aucune station pour « %1$s ». Essayez moins de styles ou retirez les filtres.</string>
     <string name="explore_max_tags">%1$d styles au maximum : décochez-en un pour en choisir un autre.</string>
+    <string name="similar_open">Radios similaires</string>
+    <string name="similar_title">Radios similaires</string>
+    <string name="similar_styles">Styles : %1$s</string>
+    <string name="similar_no_styles">« %1$s » est introuvable dans l\'annuaire, ou n\'a aucun style à comparer.</string>
+    <string name="similar_empty">Aucune radio similaire trouvée pour « %1$s ».</string>
     <string name="quality">Qualité</string>
     <string name="quality_fallback">Flux indisponible : essayer un autre flux</string>
     <string name="stream_default_label">Flux %1$d</string>

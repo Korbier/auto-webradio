@@ -76,6 +76,8 @@ private sealed interface ListOverlay {
 
     data object Explore : ListOverlay
 
+    data class Similar(val station: Station) : ListOverlay
+
     data class Edit(val station: Station) : ListOverlay
 
     data class Delete(val station: Station) : ListOverlay
@@ -91,35 +93,33 @@ fun StationListScreen(stations: List<Station>, playback: PlaybackUiState, action
     val listState = rememberLazyListState()
     val current = stations.firstOrNull { it.id == playback.stationId }
     val close = { overlay = null }
+    val addAndClose = { name: String, streams: List<StreamVariant>, logoUrl: String? ->
+        actions.edit.onAddStation(name, streams, logoUrl)
+        overlay = null
+    }
     BackHandler(enabled = editMode && overlay == null) { editMode = false }
 
     when (val shown = overlay) {
         ListOverlay.Player -> if (current != null) PlayerScreen(current, playback, actions.playback, close) else close()
-        ListOverlay.Add -> StationFormScreen(
-            probe = actions.edit.probeStream,
-            onDismiss = close,
-            onSave = { name, streams, logoUrl ->
-                actions.edit.onAddStation(name, streams, logoUrl)
-                close()
-            }
-        )
+        ListOverlay.Add -> StationFormScreen(probe = actions.edit.probeStream, onDismiss = close, onSave = addAndClose)
         ListOverlay.Directory -> DirectorySearchScreen(
             directory = actions.directory,
             probe = actions.edit.probeStream,
-            onSave = { name, streams, logoUrl ->
-                actions.edit.onAddStation(name, streams, logoUrl)
-                close()
-            },
+            onSave = addAndClose,
             onExplore = { overlay = ListOverlay.Explore },
             onDismiss = close
         )
         ListOverlay.Explore -> DirectoryExploreScreen(
             directory = actions.directory,
             probe = actions.edit.probeStream,
-            onSave = { name, streams, logoUrl ->
-                actions.edit.onAddStation(name, streams, logoUrl)
-                close()
-            },
+            onSave = addAndClose,
+            onDismiss = close
+        )
+        is ListOverlay.Similar -> DirectorySimilarScreen(
+            station = shown.station,
+            directory = actions.directory,
+            probe = actions.edit.probeStream,
+            onSave = addAndClose,
             onDismiss = close
         )
         is ListOverlay.Edit -> StationFormScreen(
@@ -139,7 +139,9 @@ fun StationListScreen(stations: List<Station>, playback: PlaybackUiState, action
                 show = { overlay = it }
             )
             (shown as? ListOverlay.Delete)?.let { DeleteStationDialog(it.station, actions.edit.onDeleteStation, close) }
-            (shown as? ListOverlay.Shortcut)?.let { ShortcutDialog(it.station, actions.shortcut, close) }
+            (shown as? ListOverlay.Shortcut)?.let {
+                ShortcutDialog(it.station, actions.shortcut, { overlay = ListOverlay.Similar(it.station) }, close)
+            }
         }
     }
 }

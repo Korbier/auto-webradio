@@ -30,6 +30,7 @@ import fr.korbier.autowebradio.ui.AboutActions
 import fr.korbier.autowebradio.ui.AutoWebradioTheme
 import fr.korbier.autowebradio.ui.BluetoothChoices
 import fr.korbier.autowebradio.ui.DirectoryActions
+import fr.korbier.autowebradio.ui.DirectoryQueries
 import fr.korbier.autowebradio.ui.EditActions
 import fr.korbier.autowebradio.ui.FileActions
 import fr.korbier.autowebradio.ui.LicensesScreen
@@ -159,9 +160,12 @@ private fun rememberDirectoryActions(pausePlayback: () -> Unit): DirectoryAction
     DisposableEffect(preview) { onDispose { preview.release() } }
     return remember(client, preview) {
         DirectoryActions(
-            search = { query -> withContext(Dispatchers.IO) { client.search(query) } },
-            tags = { withContext(Dispatchers.IO) { client.tags() } },
-            searchByTags = { tags, filters -> withContext(Dispatchers.IO) { client.searchByTags(tags, filters) } },
+            queries = DirectoryQueries(
+                search = { query -> withContext(Dispatchers.IO) { client.search(query) } },
+                tags = { withContext(Dispatchers.IO) { client.tags() } },
+                searchByTags = { tags, filters -> withContext(Dispatchers.IO) { client.searchByTags(tags, filters) } },
+                similar = { station -> withContext(Dispatchers.IO) { client.similar(station) } }
+            ),
             countClick = { uuid ->
                 withContext(Dispatchers.IO) { client.resolve(uuid) }
                 Unit

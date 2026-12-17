@@ -73,9 +73,12 @@ class ScreenshotsTest {
         val edit = EditActions({ error("hors capture") }, { _, _, _ -> }, { _, _, _, _ -> }, {}, {})
         val preview = DirectoryPreview(ApplicationProvider.getApplicationContext())
         val directory = DirectoryActions(
-            search = { error("hors capture") },
-            tags = { error("hors capture") },
-            searchByTags = { _, _ -> error("hors capture") },
+            queries = DirectoryQueries(
+                search = { error("hors capture") },
+                tags = { error("hors capture") },
+                searchByTags = { _, _ -> error("hors capture") },
+                similar = { error("hors capture") }
+            ),
             countClick = {},
             preview = preview,
             onPausePlayback = {}

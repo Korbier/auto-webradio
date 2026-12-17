@@ -62,6 +62,35 @@ class RadioBrowserClient(private val servers: () -> List<String>, private val fe
         }
     }
 
+    /**
+     * Radios proches de [station] : on la retrouve dans l'annuaire (par flux, à défaut par nom), on reprend ses
+     * styles, puis on classe les stations qui en partagent par nombre de styles communs et popularité. Résultat vide
+     * (sans styles) quand la station n'est pas dans l'annuaire ou n'y a aucun style.
+     */
+    fun similar(station: Station): Lookup<SimilarResult> {
+        val none = Lookup.Found(SimilarResult(emptyList(), emptyList()))
+        val path = RadioBrowserQuery.search(station.name) ?: return none
+        val reply = request(path, RadioBrowserJson::parseStations)
+        val reference = (reply as? Reply.Ok)?.let { SimilarStations.reference(station, it.value) }
+        return when {
+            reply is Reply.NoAnswer -> Lookup.Offline
+            reply is Reply.BadAnswer -> Lookup.Unavailable
+            reference == null || reference.tags.isEmpty() -> none
+            else -> candidates(reference).let { pool ->
+                if (pool == null) Lookup.Unavailable else Lookup.Found(SimilarResult(reference.tags, SimilarStations.rank(reference, pool)))
+            }
+        }
+    }
+
+    /** Stations qui portent chacun des premiers styles de [reference] ; null si aucune requête n'a abouti. */
+    private fun candidates(reference: DirectoryStation): List<DirectoryStation>? {
+        val replies = reference.tags.take(SimilarStations.MAX_TAGS).map {
+            request(RadioBrowserQuery.byTags(listOf(it), limit = RadioBrowserQuery.SIMILAR_POOL), RadioBrowserJson::parseStations)
+        }
+        val ok = replies.filterIsInstance<Reply.Ok<List<DirectoryStation>>>()
+        return if (ok.isEmpty()) null else ok.flatMap { it.value }
+    }
+
     private fun <T : Any> lookup(path: String, parse: (String) -> T?): Lookup<T> = when (val reply = request(path, parse)) {
         is Reply.Ok -> Lookup.Found(reply.value)
         Reply.NoAnswer -> Lookup.Offline

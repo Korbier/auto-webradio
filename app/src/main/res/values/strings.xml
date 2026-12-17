@@ -104,6 +104,11 @@
     <string name="explore_hint">Pick one to three styles to discover stations.</string>
     <string name="explore_empty">No station for “%1$s”. Try fewer styles or clear the filters.</string>
     <string name="explore_max_tags">%1$d styles at most: untick one to pick another.</string>
+    <string name="similar_open">Similar stations</string>
+    <string name="similar_title">Similar stations</string>
+    <string name="similar_styles">Styles: %1$s</string>
+    <string name="similar_no_styles">“%1$s” was not found in the directory, or it has no style to compare.</string>
+    <string name="similar_empty">No similar station found for “%1$s”.</string>
     <string name="quality">Quality</string>
     <string name="quality_fallback">Stream unavailable: try another stream</string>
     <string name="stream_default_label">Stream %1$d</string>
