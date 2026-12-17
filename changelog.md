@@ -7,6 +7,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ### Ajouté
 - Écran « Licences open source » (Réglages > À propos) avec les textes Apache 2.0 et SIL OFL des composants tiers et le crédit Radio Browser, et fichier `NOTICE` à la racine du dépôt (#83).
 
+### Modifié
+- Workflows GitHub Actions : toutes les actions sont épinglées par SHA complet (avec le numéro de version en commentaire) pour qu'un tag déplacé ne puisse pas exécuter de code malveillant pendant la release (#87).
+
 ## [1.2.0] - 2026-12-16
 
 ### Ajouté
