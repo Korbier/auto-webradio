@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 et moins (#93) : mêmes règles que data_extraction_rules.xml pour la sauvegarde cloud. -->
+<full-backup-content>
+    <include domain="sharedpref" path="stations.xml" />
+    <include domain="sharedpref" path="last_playback.xml" />
+</full-backup-content>

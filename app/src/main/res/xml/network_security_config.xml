@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Beaucoup de webradios ne diffusent qu'en http : le trafic en clair reste permis pour les flux.
+  L'annuaire Radio Browser n'est joint qu'en HTTPS (#90).
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">radio-browser.info</domain>
+    </domain-config>
+</network-security-config>

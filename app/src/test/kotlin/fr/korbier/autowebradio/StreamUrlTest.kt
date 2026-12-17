@@ -29,4 +29,13 @@ class StreamUrlTest {
         )
         invalid.forEach { assertNull("« $it » devrait être refusée", StreamUrl.normalize(it)) }
     }
+
+    @Test
+    fun `seul le passage de https a http est une retrogradation`() {
+        assertEquals(true, StreamUrl.isDowngrade("https://radio.example/live", "http://radio.example/live"))
+        assertEquals(true, StreamUrl.isDowngrade("HTTPS://radio.example/live", "HTTP://radio.example/live"))
+        assertEquals(false, StreamUrl.isDowngrade("http://radio.example/live", "https://radio.example/live"))
+        assertEquals(false, StreamUrl.isDowngrade("http://radio.example/live", "http://autre.example/live"))
+        assertEquals(false, StreamUrl.isDowngrade("https://radio.example/live", "https://autre.example/live"))
+    }
 }

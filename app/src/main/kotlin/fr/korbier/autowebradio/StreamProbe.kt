@@ -92,7 +92,10 @@ object StreamProbe {
         }
     }
 
-    /** Ouvre l'URL en suivant les redirections à la main, y compris de http vers https (ce que Java refuse). */
+    /**
+     * Ouvre l'URL en suivant les redirections à la main, y compris de http vers https (ce que Java refuse).
+     * Une redirection de https vers http n'est pas suivie (#90).
+     */
     private fun open(url: String): HttpURLConnection {
         var current = url
         var redirects = 0
@@ -113,7 +116,7 @@ object StreamProbe {
     }
 
     private fun resolveLocation(base: String, location: String): String? = try {
-        URI(base).resolve(location).toString().takeIf { StreamUrl.normalize(it) != null }
+        URI(base).resolve(location).toString().takeIf { StreamUrl.normalize(it) != null && !StreamUrl.isDowngrade(base, it) }
     } catch (ignored: IllegalArgumentException) {
         null
     }

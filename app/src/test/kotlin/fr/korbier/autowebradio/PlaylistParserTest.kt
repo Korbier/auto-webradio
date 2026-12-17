@@ -60,4 +60,13 @@ class PlaylistParserTest {
         assertTrue(PlaylistParser.isHls("#EXTM3U\n#EXT-X-VERSION:3\n#EXTINF:10,\nseg1.ts\n"))
         assertFalse(PlaylistParser.isHls("#EXTM3U\n#EXTINF:-1,Radio\nhttp://a.example/live\n"))
     }
+
+    @Test
+    fun `une playlist https ne peut pas renvoyer vers un flux en clair`() {
+        assertNull(PlaylistParser.parse("http://a.example/live\n", "https://radio.example/radio.m3u"))
+        assertEquals(
+            PlaylistEntry("https://a.example/live", null),
+            PlaylistParser.parse("https://a.example/live\n", "https://radio.example/radio.m3u")
+        )
+    }
 }

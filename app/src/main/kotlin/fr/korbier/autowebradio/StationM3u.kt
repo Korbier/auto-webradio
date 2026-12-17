@@ -13,6 +13,12 @@ data class StationDraft(
 
 /** Import / export de la liste au format .m3u étendu (ST-09). Logique pure, testable sans Android. */
 object StationM3u {
+    /** Taille maximale d'un fichier importé : au-delà, l'import est refusé (#91). */
+    const val MAX_IMPORT_BYTES = 1024 * 1024
+
+    /** Nombre maximal de stations lues dans un fichier (#91). */
+    const val MAX_STATIONS = 1_000
+    private const val MAX_NAME_LENGTH = 200
     private const val HEADER = "#EXTM3U"
     private const val INFO_PREFIX = "#EXTINF:"
     private val logoAttribute = Regex("""tvg-logo="([^"]*)"""")
@@ -26,7 +32,10 @@ object StationM3u {
         }
     }
 
-    /** Les lignes qui ne sont pas des URL http(s) sont ignorées ; un nom absent est remplacé par l'hôte du flux. */
+    /**
+     * Les lignes qui ne sont pas des URL http(s) sont ignorées ; un nom absent est remplacé par l'hôte du flux.
+     * Au plus [MAX_STATIONS] stations ; noms tronqués, URL trop longues et logos non http(s) écartés (#91, #92).
+     */
     fun parse(text: String): List<StationDraft> {
         val drafts = mutableListOf<StationDraft>()
         var pendingName: String? = null
@@ -35,12 +44,13 @@ object StationM3u {
             val line = raw.trim().removePrefix("\uFEFF")
             when {
                 line.startsWith(INFO_PREFIX) -> {
-                    pendingName = line.substringAfter(',', "").trim().ifEmpty { null }
-                    pendingLogo = logoAttribute.find(line)?.groupValues?.get(1)?.ifEmpty { null }
+                    pendingName = line.substringAfter(',', "").trim().take(MAX_NAME_LENGTH).ifEmpty { null }
+                    pendingLogo = StreamUrl.logo(logoAttribute.find(line)?.groupValues?.get(1))
                 }
                 line.startsWith("#") || line.isEmpty() -> Unit
-                isHttpUrl(line) -> {
-                    drafts += StationDraft(pendingName ?: hostOf(line), line, pendingLogo)
+                isHttpUrl(line) && line.length <= StreamUrl.MAX_URL_LENGTH -> {
+                    drafts += StationDraft(pendingName ?: hostOf(line).take(MAX_NAME_LENGTH), line, pendingLogo)
+                    if (drafts.size >= MAX_STATIONS) break
                     pendingName = null
                     pendingLogo = null
                 }

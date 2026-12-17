@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 12 et plus (#93) : la liste des stations et la dernière lecture sont sauvegardées.
+  Les réglages, qui contiennent l'adresse Bluetooth du véhicule, ne partent pas dans la sauvegarde
+  cloud ; ils suivent seulement un transfert direct vers un nouvel appareil.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="sharedpref" path="stations.xml" />
+        <include domain="sharedpref" path="last_playback.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="sharedpref" path="stations.xml" />
+        <include domain="sharedpref" path="last_playback.xml" />
+        <include domain="sharedpref" path="settings.xml" />
+    </device-transfer>
+</data-extraction-rules>

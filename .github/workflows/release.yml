@@ -39,6 +39,9 @@ jobs:
           java-version: 17
 
       - uses: gradle/actions/setup-gradle@v6.5.0
+        with:
+          # Le job manipule la clé de signature : il lit le cache mais ne l'écrit jamais (#87).
+          cache-read-only: true
 
       - name: Vérifier que le tag correspond à versionName
         run: |
@@ -98,3 +101,7 @@ jobs:
             gh release create "$TAG" "${assets[@]}" \
               --title "AutoWebradio $TAG" --notes-file notes.md --verify-tag
           fi
+
+      - name: Effacer la clé de signature
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.keystore"

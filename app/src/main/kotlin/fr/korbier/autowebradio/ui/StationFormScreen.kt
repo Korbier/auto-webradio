@@ -41,6 +41,7 @@ import fr.korbier.autowebradio.ProbeResult
 import fr.korbier.autowebradio.R
 import fr.korbier.autowebradio.Station
 import fr.korbier.autowebradio.StationDraft
+import fr.korbier.autowebradio.StreamUrl
 import fr.korbier.autowebradio.StreamVariant
 import fr.korbier.autowebradio.moved
 import kotlinx.coroutines.Dispatchers
@@ -159,7 +160,7 @@ fun StationFormScreen(
             enabled = if (form.ready) form.name.isNotBlank() else form.canTest,
             testing = form.testing,
             onPrimary = {
-                if (form.ready) onSave(form.name.trim(), form.resolvedStreams(), form.logoUrl.trim().ifEmpty { null }) else runTest()
+                if (form.ready) onSave(form.name.trim(), form.resolvedStreams(), StreamUrl.logo(form.logoUrl)) else runTest()
             },
             onCancel = onDismiss
         )
