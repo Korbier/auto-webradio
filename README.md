@@ -26,10 +26,18 @@ thème clair est aussi disponible ([capture](docs/screenshots/liste-clair.png)).
 - **Rechercher une station** dans l'annuaire
   [Radio Browser](https://www.radio-browser.info/) (bouton 🔍) : écoute d'essai,
   puis ajout en un geste.
+- **Explorer par style** : sur l'écran « Rechercher une station », deux onglets
+  « Nom » et « Style » permettent de basculer librement d'un mode à l'autre (chacun
+  garde sa recherche). L'onglet « Style » liste les styles de Radio Browser par popularité ; choisissez-en un à trois,
+  filtrez au besoin par pays et par langue, et obtenez les stations qui portent
+  tous les styles choisis (écoute d'essai et ajout en un geste).
+- **Radios similaires** : un appui long sur une station de votre liste propose
+  de la retrouver dans Radio Browser et de lister celles qui partagent le plus
+  de styles avec elle, classées par styles communs puis par popularité.
 - **Liste maîtrisée** : modification, suppression, réorganisation par
   glisser-déposer, import / export au format `.m3u`.
 - **Raccourci d'accueil** : un appui long sur n'importe quelle station propose
-  de créer un raccourci d'écran d'accueil qui ouvre l'application et lance
+  aussi de créer un raccourci d'écran d'accueil qui ouvre l'application et lance
   directement cette station ; il est désactivé si la station est supprimée.
 - **Plusieurs qualités par station** : une station peut avoir plusieurs flux
   (« Haute », « Basse »…), présentés en blocs dans le formulaire et testés
