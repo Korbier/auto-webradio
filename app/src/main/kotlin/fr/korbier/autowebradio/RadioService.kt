@@ -311,15 +311,12 @@ class RadioService : MediaLibraryService() {
             )
             .build()
 
-        /** Seuls les contrôleurs de l'application elle-même ont droit aux commandes personnalisées (#86). */
-        private fun isOwnController(controller: MediaSession.ControllerInfo): Boolean = controller.packageName == packageName
-
         // Minuterie d'endormissement et rechargement de station : réservés aux contrôleurs de l'application.
         // Les autres (Android Auto, notification, Bluetooth, Assistant…) gardent les commandes standard.
         @UnstableApi
         override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
             val builder = MediaSession.ConnectionResult.AcceptedResultBuilder(session)
-            if (isOwnController(controller)) {
+            if (controller.isFrom(packageName)) {
                 builder.setAvailableSessionCommands(
                     MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon()
                         .add(SessionCommand(ACTION_SLEEP_TIMER, Bundle.EMPTY))
@@ -338,7 +335,7 @@ class RadioService : MediaLibraryService() {
             args: Bundle
         ): ListenableFuture<SessionResult> {
             val code = when {
-                !isOwnController(controller) -> SessionError.ERROR_PERMISSION_DENIED
+                !controller.isFrom(packageName) -> SessionError.ERROR_PERMISSION_DENIED
                 customCommand.customAction == ACTION_SLEEP_TIMER -> {
                     sleepTimer.start(args.getInt(EXTRA_SLEEP_MINUTES).coerceIn(0, MAX_SLEEP_MINUTES))
                     SessionResult.RESULT_SUCCESS
@@ -501,3 +498,6 @@ class RadioService : MediaLibraryService() {
         const val EXTRA_STATION_ID = "station_id"
     }
 }
+
+/** Seuls les contrôleurs de l'application elle-même ont droit aux commandes personnalisées (#86). */
+private fun MediaSession.ControllerInfo.isFrom(appPackage: String): Boolean = packageName == appPackage
