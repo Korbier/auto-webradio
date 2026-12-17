@@ -10,6 +10,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ### Sécurité
 - Le wrapper Gradle vérifie la somme SHA-256 de la distribution téléchargée (`distributionSha256Sum`), y compris dans le job de release qui signe l'APK (#95).
 
+### Modifié
+- Workflows GitHub Actions : toutes les actions sont épinglées par SHA complet (avec le numéro de version en commentaire) pour qu'un tag déplacé ne puisse pas exécuter de code malveillant pendant la release, et le job de release utilise l'environnement `release` (relecteur obligatoire) qui porte les secrets de signature (#87).
+
 ## [1.2.0] - 2026-12-16
 
 ### Ajouté
