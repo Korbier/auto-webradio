@@ -4,6 +4,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+## [1.3.0] - 2026-12-17
+
 ### Ajouté
 - « Radios similaires » : un appui long sur une station de la liste propose de la retrouver dans Radio Browser, de reprendre ses styles et de lister les stations qui en partagent le plus (classées par styles communs puis popularité), avec écoute d'essai et ajout (#100).
 - Écran « Explorer par style » (accessible depuis « Rechercher une station ») : liste des styles de Radio Browser par popularité, choix d'un à trois styles, filtres facultatifs de pays et de langue, puis stations qui portent tous les styles choisis, avec écoute d'essai et ajout (#99).
@@ -13,6 +15,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Le wrapper Gradle vérifie la somme SHA-256 de la distribution téléchargée (`distributionSha256Sum`), y compris dans le job de release qui signe l'APK (#95).
 
 ### Modifié
+- README : présentation de « Explorer par style » et de « Radios similaires » ; version 1.3.0 (`versionName`, `versionCode` 10300) (#103).
 - Workflows GitHub Actions : toutes les actions sont épinglées par SHA complet (avec le numéro de version en commentaire) pour qu'un tag déplacé ne puisse pas exécuter de code malveillant pendant la release, et le job de release utilise l'environnement `release` (relecteur obligatoire) qui porte les secrets de signature (#87).
 
 ## [1.2.0] - 2026-12-16
