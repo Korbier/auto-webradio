@@ -28,6 +28,8 @@ jobs:
   release:
     name: Publier la release
     runs-on: ubuntu-latest
+    # Les secrets de signature vivent dans l'environnement « release » (relecteur obligatoire, #87).
+    environment: release
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
