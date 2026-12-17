@@ -5,6 +5,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ## [Non publié]
 
 ### Ajouté
+- Onglets « Nom » / « Style » en haut de « Rechercher une station » : on bascule librement entre la recherche par nom et l'exploration par style, chaque mode conservant sa requête, ses styles et ses filtres ; le bouton « Explorer par style » est remplacé par l'onglet (#105).
 - « Radios similaires » : un appui long sur une station de la liste propose de la retrouver dans Radio Browser, de reprendre ses styles et de lister les stations qui en partagent le plus (classées par styles communs puis popularité), avec écoute d'essai et ajout (#100).
 - Écran « Explorer par style » (accessible depuis « Rechercher une station ») : liste des styles de Radio Browser par popularité, choix d'un à trois styles, filtres facultatifs de pays et de langue, puis stations qui portent tous les styles choisis, avec écoute d'essai et ajout (#99).
 - Écran « Licences open source » (Réglages > À propos) avec les textes Apache 2.0 et SIL OFL des composants tiers et le crédit Radio Browser, et fichier `NOTICE` à la racine du dépôt (#83).
