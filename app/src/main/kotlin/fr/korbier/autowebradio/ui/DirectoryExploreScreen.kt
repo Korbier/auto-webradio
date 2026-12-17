@@ -63,6 +63,7 @@ fun DirectoryExploreScreen(
     directory: DirectoryActions,
     probe: suspend (String) -> ProbeResult,
     onSave: (name: String, streams: List<StreamVariant>, logoUrl: String?) -> Unit,
+    onTab: (DirectoryTab) -> Unit,
     onDismiss: () -> Unit
 ) {
     var selected by rememberSaveable { mutableStateOf(listOf<String>()) }
@@ -116,7 +117,8 @@ fun DirectoryExploreScreen(
                 },
                 result = resultActions
             ),
-            preview = directory.preview
+            preview = directory.preview,
+            onTab = onTab
         )
     }
 }
@@ -143,17 +145,19 @@ private fun ExploreContent(
     tags: Lookup<List<DirectoryTag>>?,
     ui: SearchUi,
     actions: ExploreActions,
-    preview: DirectoryPreview
+    preview: DirectoryPreview,
+    onTab: (DirectoryTab) -> Unit
 ) {
     LazyColumn(Modifier.fillMaxSize().background(Affiche.colors.background)) {
         item {
             Column(Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) {
                 AfficheIconButton(AfficheIcons.Back, stringResource(R.string.back), actions.onBack)
                 Text(
-                    text = stringResource(R.string.explore_title),
-                    style = AfficheText.display(48, 0.92f, -0.045f),
+                    text = stringResource(R.string.directory_title),
+                    style = AfficheText.display(54, 0.92f, -0.045f),
                     modifier = Modifier.padding(top = 18.dp, bottom = 12.dp)
                 )
+                DirectoryTabs(DirectoryTab.Style, onTab, Modifier.padding(bottom = 14.dp))
                 TagPicker(choice, tags, actions)
                 FiltersFields(choice.filters, actions)
             }

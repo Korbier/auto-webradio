@@ -96,8 +96,8 @@
     <string name="directory_preview_loading">Connexion…</string>
     <string name="directory_preview_playing">Écoute d\'essai en cours</string>
     <string name="directory_preview_failed">Ce flux ne peut pas être lu</string>
-    <string name="explore_open">Explorer par style</string>
-    <string name="explore_title">Explorer par style</string>
+    <string name="directory_tab_name">Nom</string>
+    <string name="directory_tab_style">Style</string>
     <string name="explore_tag_label">Style (jazz, rock, infos…)</string>
     <string name="explore_country_label">Pays (facultatif)</string>
     <string name="explore_language_label">Langue (facultatif, en anglais)</string>

@@ -47,7 +47,7 @@ fun DirectorySearchScreen(
     directory: DirectoryActions,
     probe: suspend (String) -> ProbeResult,
     onSave: (name: String, streams: List<StreamVariant>, logoUrl: String?) -> Unit,
-    onExplore: () -> Unit,
+    onTab: (DirectoryTab) -> Unit,
     onDismiss: () -> Unit
 ) {
     var query by rememberSaveable { mutableStateOf("") }
@@ -85,7 +85,7 @@ fun DirectorySearchScreen(
             actions = SearchContentActions(
                 onBack = onDismiss,
                 onRetry = { attempt++ },
-                onExplore = onExplore,
+                onTab = onTab,
                 result = resultActions
             ),
             preview = directory.preview
@@ -96,7 +96,7 @@ fun DirectorySearchScreen(
 private class SearchContentActions(
     val onBack: () -> Unit,
     val onRetry: () -> Unit,
-    val onExplore: () -> Unit,
+    val onTab: (DirectoryTab) -> Unit,
     val result: (DirectoryStation) -> DirectoryResultActions
 )
 
@@ -120,6 +120,7 @@ private fun SearchContent(
                 style = AfficheText.display(54, 0.92f, -0.045f),
                 modifier = Modifier.padding(top = 18.dp, bottom = 12.dp)
             )
+            DirectoryTabs(DirectoryTab.Name, actions.onTab, Modifier.padding(bottom = 14.dp))
             UnderlinedField(
                 label = stringResource(R.string.directory_query_label),
                 value = query,
@@ -127,11 +128,6 @@ private fun SearchContent(
                 enabled = true,
                 keyboardType = KeyboardType.Text,
                 modifier = Modifier.focusRequester(focus)
-            )
-            AfficheTextButton(
-                text = stringResource(R.string.explore_open),
-                onClick = actions.onExplore,
-                modifier = Modifier.padding(top = 14.dp).fillMaxWidth().height(52.dp)
             )
         }
         Column(Modifier.weight(1f)) {
