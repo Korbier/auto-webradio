@@ -7,6 +7,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ### Ajouté
 - Écran « Licences open source » (Réglages > À propos) avec les textes Apache 2.0 et SIL OFL des composants tiers et le crédit Radio Browser, et fichier `NOTICE` à la racine du dépôt (#83).
 
+### Sécurité
+- Le wrapper Gradle vérifie la somme SHA-256 de la distribution téléchargée (`distributionSha256Sum`), y compris dans le job de release qui signe l'APK (#95).
+
 ## [1.2.0] - 2026-12-16
 
 ### Ajouté
