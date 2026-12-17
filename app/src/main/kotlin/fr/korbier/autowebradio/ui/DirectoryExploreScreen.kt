@@ -108,7 +108,6 @@ fun DirectoryExploreScreen(
             ui = ui,
             actions = ExploreActions(
                 onBack = onDismiss,
-                onTab = onTab,
                 onRetry = { attempt++ },
                 onTagText = { tagText = it },
                 onToggleTag = { tag -> selected = toggled(selected, tag) },
@@ -118,7 +117,8 @@ fun DirectoryExploreScreen(
                 },
                 result = resultActions
             ),
-            preview = directory.preview
+            preview = directory.preview,
+            onTab = onTab
         )
     }
 }
@@ -132,7 +132,6 @@ private fun toggled(selected: List<String>, tag: String): List<String> = when {
 
 private class ExploreActions(
     val onBack: () -> Unit,
-    val onTab: (DirectoryTab) -> Unit,
     val onRetry: () -> Unit,
     val onTagText: (String) -> Unit,
     val onToggleTag: (String) -> Unit,
@@ -146,7 +145,8 @@ private fun ExploreContent(
     tags: Lookup<List<DirectoryTag>>?,
     ui: SearchUi,
     actions: ExploreActions,
-    preview: DirectoryPreview
+    preview: DirectoryPreview,
+    onTab: (DirectoryTab) -> Unit
 ) {
     LazyColumn(Modifier.fillMaxSize().background(Affiche.colors.background)) {
         item {
@@ -157,7 +157,7 @@ private fun ExploreContent(
                     style = AfficheText.display(54, 0.92f, -0.045f),
                     modifier = Modifier.padding(top = 18.dp, bottom = 12.dp)
                 )
-                DirectoryTabs(DirectoryTab.Style, actions.onTab, Modifier.padding(bottom = 14.dp))
+                DirectoryTabs(DirectoryTab.Style, onTab, Modifier.padding(bottom = 14.dp))
                 TagPicker(choice, tags, actions)
                 FiltersFields(choice.filters, actions)
             }
