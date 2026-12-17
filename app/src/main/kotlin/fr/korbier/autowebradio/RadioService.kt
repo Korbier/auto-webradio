@@ -311,17 +311,24 @@ class RadioService : MediaLibraryService() {
             )
             .build()
 
-        // Commande de la minuterie d'endormissement, réservée aux contrôleurs de l'application.
+        /** Seuls les contrôleurs de l'application elle-même ont droit aux commandes personnalisées (#86). */
+        private fun isOwnController(controller: MediaSession.ControllerInfo): Boolean = controller.packageName == packageName
+
+        // Minuterie d'endormissement et rechargement de station : réservés aux contrôleurs de l'application.
+        // Les autres (Android Auto, notification, Bluetooth, Assistant…) gardent les commandes standard.
         @UnstableApi
-        override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult =
-            MediaSession.ConnectionResult.AcceptedResultBuilder(session)
-                .setAvailableSessionCommands(
+        override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
+            val builder = MediaSession.ConnectionResult.AcceptedResultBuilder(session)
+            if (isOwnController(controller)) {
+                builder.setAvailableSessionCommands(
                     MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon()
                         .add(SessionCommand(ACTION_SLEEP_TIMER, Bundle.EMPTY))
                         .add(SessionCommand(ACTION_RELOAD_STATION, Bundle.EMPTY))
                         .build()
                 )
-                .build()
+            }
+            return builder.build()
+        }
 
         @UnstableApi
         override fun onCustomCommand(
@@ -330,12 +337,19 @@ class RadioService : MediaLibraryService() {
             customCommand: SessionCommand,
             args: Bundle
         ): ListenableFuture<SessionResult> {
-            when (customCommand.customAction) {
-                ACTION_SLEEP_TIMER -> sleepTimer.start(args.getInt(EXTRA_SLEEP_MINUTES))
-                ACTION_RELOAD_STATION -> args.getString(EXTRA_STATION_ID)?.let(::reloadStation)
-                else -> return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
+            val code = when {
+                !isOwnController(controller) -> SessionError.ERROR_PERMISSION_DENIED
+                customCommand.customAction == ACTION_SLEEP_TIMER -> {
+                    sleepTimer.start(args.getInt(EXTRA_SLEEP_MINUTES).coerceIn(0, MAX_SLEEP_MINUTES))
+                    SessionResult.RESULT_SUCCESS
+                }
+                customCommand.customAction == ACTION_RELOAD_STATION -> {
+                    args.getString(EXTRA_STATION_ID)?.let(::reloadStation)
+                    SessionResult.RESULT_SUCCESS
+                }
+                else -> SessionError.ERROR_NOT_SUPPORTED
             }
-            return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+            return Futures.immediateFuture(SessionResult(code))
         }
 
         /**
@@ -417,8 +431,13 @@ class RadioService : MediaLibraryService() {
             controller: MediaSession.ControllerInfo,
             mediaItems: MutableList<MediaItem>
         ): ListenableFuture<MutableList<MediaItem>> {
-            val resolved = mediaItems.map { repository.find(it.mediaId)?.item() ?: it }.toMutableList()
-            return Futures.immediateFuture(resolved)
+            // Un élément inconnu n'est jamais transmis tel quel au lecteur (#88).
+            val resolved = mediaItems.mapNotNull { repository.find(it.mediaId)?.item() }.toMutableList()
+            return if (resolved.isEmpty()) {
+                Futures.immediateFailedFuture(IllegalArgumentException("Station inconnue"))
+            } else {
+                Futures.immediateFuture(resolved)
+            }
         }
 
         // Choisir une station charge toute la liste : « suivante » et « précédente » changent de station (LE-02).
@@ -435,13 +454,21 @@ class RadioService : MediaLibraryService() {
             val searchQuery = item?.requestMetadata?.searchQuery
             if (searchQuery != null) return resolveVoiceSearch(stations, searchQuery)
             val queue = item?.let { StationQueue.of(stations, it.mediaId) }
-            val result = if (queue != null) {
-                MediaSession.MediaItemsWithStartPosition(queue.stations.map { it.item() }, queue.startIndex, C.TIME_UNSET)
-            } else {
-                val resolved = mediaItems.map { repository.find(it.mediaId)?.item() ?: it }
-                MediaSession.MediaItemsWithStartPosition(resolved, startIndex, startPositionMs)
+            // Un élément inconnu n'est jamais transmis tel quel au lecteur (#88).
+            val resolved = mediaItems.mapNotNull { repository.find(it.mediaId)?.item() }
+            return when {
+                queue != null -> Futures.immediateFuture(
+                    MediaSession.MediaItemsWithStartPosition(queue.stations.map { it.item() }, queue.startIndex, C.TIME_UNSET)
+                )
+                resolved.isEmpty() -> Futures.immediateFailedFuture(IllegalArgumentException("Station inconnue"))
+                else -> Futures.immediateFuture(
+                    MediaSession.MediaItemsWithStartPosition(
+                        resolved,
+                        if (resolved.size == mediaItems.size) startIndex else 0,
+                        startPositionMs
+                    )
+                )
             }
-            return Futures.immediateFuture(result)
         }
     }
 
@@ -469,6 +496,7 @@ class RadioService : MediaLibraryService() {
         /** Commande personnalisée : démarre (durée en minutes) ou annule (0) la minuterie d'endormissement. */
         const val ACTION_SLEEP_TIMER = "fr.korbier.autowebradio.SLEEP_TIMER"
         const val EXTRA_SLEEP_MINUTES = "minutes"
+        private const val MAX_SLEEP_MINUTES = 24 * 60
         const val ACTION_RELOAD_STATION = "fr.korbier.autowebradio.RELOAD_STATION"
         const val EXTRA_STATION_ID = "station_id"
     }
