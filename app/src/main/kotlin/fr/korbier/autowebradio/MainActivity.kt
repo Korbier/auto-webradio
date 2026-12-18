@@ -12,6 +12,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -51,6 +52,8 @@ class MainActivity : ComponentActivity() {
         // Écran de démarrage : bascule vers le thème normal (postSplashScreenTheme) ; doit précéder super.onCreate.
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        // targetSdk 36 : l'affichage bord à bord est imposé ; les écrans reçoivent les marges des barres système (#109).
+        enableEdgeToEdge()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }

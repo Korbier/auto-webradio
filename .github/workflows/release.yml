@@ -69,14 +69,16 @@ jobs:
           AUTOWEBRADIO_KEYSTORE_PASSWORD: ${{ secrets.AUTOWEBRADIO_KEYSTORE_PASSWORD }}
           AUTOWEBRADIO_KEY_ALIAS: ${{ secrets.AUTOWEBRADIO_KEY_ALIAS }}
           AUTOWEBRADIO_KEY_PASSWORD: ${{ secrets.AUTOWEBRADIO_KEY_PASSWORD }}
-        run: ./gradlew assembleRelease --no-daemon --stacktrace
+        run: ./gradlew assembleRelease bundleRelease --no-daemon --stacktrace
 
       - name: Préparer l'APK et les notes de version
         run: |
           mkdir release
           cp app/build/outputs/apk/release/app-release.apk "release/AutoWebradio-$TAG.apk"
           "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/apksigner" verify --print-certs "release/AutoWebradio-$TAG.apk"
-          (cd release && sha256sum "AutoWebradio-$TAG.apk" > SHA256SUMS.txt)
+          # Bundle pour Google Play (#110) : même signature que l'APK.
+          cp app/build/outputs/bundle/release/app-release.aab "release/AutoWebradio-$TAG.aab"
+          (cd release && sha256sum "AutoWebradio-$TAG.apk" "AutoWebradio-$TAG.aab" > SHA256SUMS.txt)
           # Notes = section du changelog correspondant à la version (Keep a Changelog).
           awk -v v="$TAG" '
             /^## \[/ { if (found) exit; if (index($0, "[" v "]")) { found = 1; next } }
@@ -91,7 +93,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          assets=("release/AutoWebradio-$TAG.apk" release/SHA256SUMS.txt)
+          assets=("release/AutoWebradio-$TAG.apk" "release/AutoWebradio-$TAG.aab" release/SHA256SUMS.txt)
           if gh release view "$TAG" > /dev/null 2>&1; then
             # Release déjà créée (à la main ou par une exécution précédente) : on remplace les fichiers.
             gh release upload "$TAG" "${assets[@]}" --clobber
