@@ -27,6 +27,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.korbier.autowebradio.AppSettings
@@ -50,7 +53,7 @@ fun SettingsScreen(
         Text(
             text = stringResource(R.string.settings_title),
             style = AfficheText.display(60, 0.92f, -0.045f),
-            modifier = Modifier.padding(top = 18.dp)
+            modifier = Modifier.padding(top = 18.dp).semantics { heading() }
         )
         SectionLabel(stringResource(R.string.setting_theme), Modifier.padding(top = 26.dp))
         ThemeChoice(settings.theme) { onChange(settings.copy(theme = it)) }
@@ -141,6 +144,7 @@ private fun SwitchRow(title: String, description: String, checked: Boolean, onCh
                     .background(if (checked) colors.accent else Color.Transparent)
                     .border(3.dp, colors.rule)
                     .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+                    .semantics { contentDescription = title }
             ) {
                 Text(
                     text = stringResource(if (checked) R.string.setting_on else R.string.setting_off),

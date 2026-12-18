@@ -28,7 +28,10 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -217,7 +220,12 @@ private fun TrackBlock(station: Station, playback: PlaybackUiState, sizes: Playe
                 modifier = Modifier.padding(top = 2.dp)
             )
         } else {
-            Text(text = playbackSubtitle(station, playback), style = AfficheText.mono(15), color = colors.background)
+            Text(
+                text = playbackSubtitle(station, playback),
+                style = AfficheText.mono(15),
+                color = colors.background,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+            )
         }
     }
 }

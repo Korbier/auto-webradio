@@ -5,6 +5,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ## [Non publié]
 
 ### Modifié
+- Accessibilité (TalkBack) : titres et libellés de section annoncés comme titres, interrupteurs des réglages annoncés avec leur intitulé, statut de lecture et erreurs de test de flux annoncés automatiquement, boutons d'édition de la liste portés à 48 dp (#113).
+
+### Modifié
 - Préparation Google Play : `targetSdk` 36 avec affichage bord à bord (marges des barres système) (#109), AAB signé joint à la Release en plus de l'APK (#110), minification et réduction des ressources R8 en release (#111), politique de confidentialité (#112).
 
 ### Corrigé
