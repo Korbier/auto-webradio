@@ -38,6 +38,7 @@ class RadioService : MediaLibraryService() {
     private lateinit var focusController: AudioFocusController
     private lateinit var focusRequester: AudioFocusRequester
     private lateinit var covers: CoverArtwork
+    private lateinit var logos: LogoArtwork
     private lateinit var sleepTimer: SleepTimer
     private var networkStatus = NetworkStatus.OK
     private var sleepEndAtMs: Long? = null
@@ -48,6 +49,10 @@ class RadioService : MediaLibraryService() {
         super.onCreate()
         repository = StationRepository(SharedPreferencesStationStore(this))
         covers = CoverArtwork(this)
+        // Un logo prêt (téléchargé en arrière-plan) remplace la pochette générée dans la navigation de la voiture.
+        logos = LogoArtwork(this, onReady = {
+            mainHandler.post { librarySession?.notifyChildrenChanged(ROOT_ID, repository.all().size, null) }
+        })
         lastPlayback = LastPlaybackRepository(SharedPreferencesLastPlaybackStore(this))
         player = ExoPlayer.Builder(this)
             .setAudioAttributes(
@@ -262,7 +267,7 @@ class RadioService : MediaLibraryService() {
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = librarySession
 
     /** Élément média de la station ; sans logo, sa pochette générée sert de visuel à Android Auto. */
-    private fun Station.item(): MediaItem = toMediaItem(if (logoUrl == null) covers.pngFor(name) else null)
+    private fun Station.item(): MediaItem = toMediaItem((logoUrl?.let(logos::pngFor)) ?: covers.pngFor(name))
 
     /** Recharge la dernière station, en pause et sans connexion au flux, pour que l'écran l'affiche (LE-04). */
     private fun restoreLastStation() {
@@ -291,6 +296,7 @@ class RadioService : MediaLibraryService() {
         focusRequester.abandon()
         networkWatcher.stop()
         mainHandler.removeCallbacksAndMessages(null)
+        logos.shutdown()
         librarySession?.release()
         player.release()
         librarySession = null
