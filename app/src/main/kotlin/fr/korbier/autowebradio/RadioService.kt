@@ -50,7 +50,9 @@ class RadioService : MediaLibraryService() {
         repository = StationRepository(SharedPreferencesStationStore(this))
         covers = CoverArtwork(this)
         // Un logo prêt (téléchargé en arrière-plan) remplace la pochette générée dans la navigation de la voiture.
-        logos = LogoArtwork(this, onReady = { mainHandler.post { librarySession?.notifyChildrenChanged(ROOT_ID, repository.all().size, null) } })
+        logos = LogoArtwork(this, onReady = {
+            mainHandler.post { librarySession?.notifyChildrenChanged(ROOT_ID, repository.all().size, null) }
+        })
         lastPlayback = LastPlaybackRepository(SharedPreferencesLastPlaybackStore(this))
         player = ExoPlayer.Builder(this)
             .setAudioAttributes(
