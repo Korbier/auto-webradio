@@ -4,6 +4,11 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Sécurité
+- Release : aucun cache Gradle restauré dans le job qui signe (#118) et jeton GitHub retiré de `.git/config` pendant le build (#119).
+- Logos Android Auto : mémoire bornée (cache LRU de 8 Mo, JPEG au lieu de PNG) et mises à jour de la liste regroupées (#120) ; échéance de 20 s par logo, 1 Mio et 50 Mpx au plus, 3 téléchargements en parallèle, pas de redirection https → http (#121).
+- Politique de confidentialité complétée : radios similaires, comptage des écoutes, exploration et logos en arrière-plan (#122).
+
 ### Modifié
 - Accessibilité (TalkBack) : titres et libellés de section annoncés comme titres, interrupteurs des réglages annoncés avec leur intitulé, statut de lecture et erreurs de test de flux annoncés automatiquement, boutons d'édition de la liste portés à 48 dp (#113).
 

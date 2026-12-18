@@ -6,6 +6,8 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Rect
+import android.os.SystemClock
+import android.util.LruCache
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.net.HttpURLConnection
@@ -17,30 +19,54 @@ import java.util.concurrent.Executors
 /**
  * Logos de stations préparés pour Android Auto. La voiture ne sait pas toujours charger l'URL d'un logo elle-même
  * (redirection http vers https, format illisible, hôte injoignable) et affiche alors une tuile vide. Le service
- * télécharge donc le logo, le décode, le pose sur une plaque claire carrée et le fournit en données (PNG, gardé dans
+ * télécharge donc le logo, le décode, le pose sur une plaque claire carrée et le fournit en données (JPEG, gardé dans
  * le cache de l'appli). Tant qu'il n'est pas prêt, ou s'il est inutilisable, l'appelant retombe sur la pochette générée.
+ *
+ * Mémoire et réseau bornés : seuls les logos récents restent en mémoire ([MEMORY_BYTES], le disque reste la source),
+ * chaque téléchargement a une durée totale maximale et plusieurs logos se chargent en parallèle, pour qu'un serveur
+ * lent ne bloque pas les autres.
  */
 class LogoArtwork(context: Context, private val onReady: () -> Unit, private val sizePx: Int = SIZE) {
     private val directory = File(context.cacheDir, "logos")
-    private val ready = ConcurrentHashMap<String, ByteArray>()
+    private val ready = object : LruCache<String, ByteArray>(MEMORY_BYTES) {
+        override fun sizeOf(key: String, value: ByteArray) = value.size
+    }
     private val requested = ConcurrentHashMap.newKeySet<String>()
-    private val executor = Executors.newSingleThreadExecutor()
+    private val loading = ConcurrentHashMap.newKeySet<String>()
+    private val executor = Executors.newFixedThreadPool(THREADS)
 
-    /** PNG du logo s'il est disponible ; sinon null, et son téléchargement est lancé une seule fois. */
+    /**
+     * Image du logo si elle est en mémoire ; sinon null, et son chargement est lancé en arrière-plan. Le premier
+     * chargement (disque ou réseau) prévient [onReady] ; le rechargement depuis le disque d'un logo sorti de la mémoire
+     * ne le fait pas, pour ne pas relancer sans fin la navigation quand la liste dépasse la mémoire allouée.
+     */
     fun pngFor(logoUrl: String): ByteArray? {
         ready[logoUrl]?.let { return it }
-        if (requested.add(logoUrl)) executor.execute { load(logoUrl) }
+        val first = requested.add(logoUrl)
+        if (loading.add(logoUrl)) {
+            executor.execute {
+                try {
+                    load(logoUrl, notify = first)
+                } finally {
+                    loading.remove(logoUrl)
+                }
+            }
+        }
         return null
     }
 
     fun shutdown() = executor.shutdownNow()
 
-    private fun load(logoUrl: String) {
-        val file = File(directory, hash(logoUrl) + ".png")
-        val png = if (file.isFile) file.readBytes() else download(logoUrl)?.also { save(file, it) }
-        if (png != null) {
-            ready[logoUrl] = png
-            onReady()
+    private fun load(logoUrl: String, notify: Boolean) {
+        val file = File(directory, hash(logoUrl) + ".jpg")
+        val image = when {
+            file.isFile -> runCatching { file.readBytes() }.getOrNull()
+            notify -> download(logoUrl)?.also { save(file, it) }
+            else -> null
+        }
+        if (image != null) {
+            ready.put(logoUrl, image)
+            if (notify) onReady()
         }
     }
 
@@ -55,6 +81,8 @@ class LogoArtwork(context: Context, private val onReady: () -> Unit, private val
         val raw = fetch(logoUrl)
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(raw, 0, raw.size, bounds)
+        require(bounds.outWidth > 0 && bounds.outHeight > 0) { "Logo illisible" }
+        require(bounds.outWidth.toLong() * bounds.outHeight <= MAX_PIXELS) { "Logo trop grand" }
         val options = BitmapFactory.Options().apply { inSampleSize = sampleSize(maxOf(bounds.outWidth, bounds.outHeight)) }
         BitmapFactory.decodeByteArray(raw, 0, raw.size, options)?.let(::plate)
     }.getOrNull()
@@ -77,16 +105,21 @@ class LogoArtwork(context: Context, private val onReady: () -> Unit, private val
         val top = (sizePx - height) / 2
         canvas.drawBitmap(logo, null, Rect(left, top, left + width, top + height), null)
         val output = ByteArrayOutputStream()
-        bitmap.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, output)
+        bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, output)
         bitmap.recycle()
         logo.recycle()
         return output.toByteArray()
     }
 
-    /** Télécharge au plus [MAX_BYTES] octets, en suivant les redirections même d'http vers https. */
+    /**
+     * Télécharge au plus [MAX_BYTES] octets en au plus [DEADLINE_MS], en suivant les redirections même d'http vers
+     * https (jamais de https vers http).
+     */
     private fun fetch(startUrl: String): ByteArray {
+        val deadline = SystemClock.elapsedRealtime() + DEADLINE_MS
         var url = startUrl
         repeat(MAX_REDIRECTS) {
+            require(SystemClock.elapsedRealtime() < deadline) { "Logo trop lent" }
             val connection = URL(url).openConnection() as HttpURLConnection
             try {
                 connection.connectTimeout = TIMEOUT_MS
@@ -95,10 +128,13 @@ class LogoArtwork(context: Context, private val onReady: () -> Unit, private val
                 connection.setRequestProperty("User-Agent", "AutoWebradio")
                 val code = connection.responseCode
                 if (code in REDIRECTS) {
-                    url = URL(URL(url), connection.getHeaderField("Location")).toString()
+                    val next = URL(URL(url), connection.getHeaderField("Location")).toString()
+                    require(!StreamUrl.isDowngrade(url, next)) { "Redirection https vers http" }
+                    url = next
                 } else {
                     require(code in 200..299) { "HTTP $code" }
-                    val bytes = connection.inputStream.use { it.readNBytesLimited(MAX_BYTES) }
+                    require(connection.contentLengthLong <= MAX_BYTES) { "Logo trop volumineux" }
+                    val bytes = connection.inputStream.use { it.readNBytesLimited(MAX_BYTES, deadline) }
                     return bytes
                 }
             } finally {
@@ -108,7 +144,7 @@ class LogoArtwork(context: Context, private val onReady: () -> Unit, private val
         error("Trop de redirections")
     }
 
-    private fun java.io.InputStream.readNBytesLimited(limit: Int): ByteArray {
+    private fun java.io.InputStream.readNBytesLimited(limit: Int, deadline: Long): ByteArray {
         val out = ByteArrayOutputStream()
         val buffer = ByteArray(BUFFER_BYTES)
         while (true) {
@@ -116,6 +152,7 @@ class LogoArtwork(context: Context, private val onReady: () -> Unit, private val
             if (read < 0) break
             out.write(buffer, 0, read)
             require(out.size() <= limit) { "Logo trop volumineux" }
+            require(SystemClock.elapsedRealtime() < deadline) { "Logo trop lent" }
         }
         return out.toByteArray()
     }
@@ -126,9 +163,13 @@ class LogoArtwork(context: Context, private val onReady: () -> Unit, private val
     private companion object {
         const val SIZE = 320
         const val PADDING = 24
-        const val PNG_QUALITY = 100
+        const val JPEG_QUALITY = 85
         const val TIMEOUT_MS = 8_000
-        const val MAX_BYTES = 4 * 1024 * 1024
+        const val DEADLINE_MS = 20_000L
+        const val MAX_BYTES = 1024 * 1024
+        const val MAX_PIXELS = 50_000_000L
+        const val MEMORY_BYTES = 8 * 1024 * 1024
+        const val THREADS = 3
         const val MAX_REDIRECTS = 5
         const val BUFFER_BYTES = 8192
         val REDIRECTS = setOf(301, 302, 303, 307, 308)

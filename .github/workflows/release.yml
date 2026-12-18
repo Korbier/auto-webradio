@@ -34,6 +34,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.TAG }}
+          # Le jeton (contents: write) ne reste pas dans .git/config pendant le build signé : la publication
+          # le reçoit explicitement par GH_TOKEN.
+          persist-credentials: false
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
@@ -42,8 +45,9 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
-          # Le job manipule la clé de signature : il lit le cache mais ne l'écrit jamais (#87).
-          cache-read-only: true
+          # Le job manipule la clé de signature : aucun cache Gradle n'est restauré ni écrit, pour qu'un cache
+          # empoisonné par un autre job ne s'exécute pas à côté du keystore (#87).
+          cache-disabled: true
 
       - name: Vérifier que le tag correspond à versionName
         run: |
