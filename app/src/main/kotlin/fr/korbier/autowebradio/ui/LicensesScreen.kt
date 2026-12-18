@@ -14,6 +14,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.korbier.autowebradio.R
 
@@ -26,7 +28,7 @@ fun LicensesScreen(onBack: () -> Unit) {
         Text(
             text = stringResource(R.string.licenses_title),
             style = AfficheText.display(60, 0.92f, -0.045f),
-            modifier = Modifier.padding(top = 18.dp)
+            modifier = Modifier.padding(top = 18.dp).semantics { heading() }
         )
         Text(stringResource(R.string.licenses_intro), style = AfficheText.body(14), modifier = Modifier.padding(top = 12.dp))
         LicenseBlock(R.string.licenses_libraries_title, R.string.licenses_libraries_list, R.raw.license_apache2)

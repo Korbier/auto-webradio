@@ -32,7 +32,7 @@ import fr.korbier.autowebradio.Station
 
 private val RowHeight = 82.dp
 private val CoverSize = 56.dp
-private val ActionSize = 44.dp
+private val ActionSize = 48.dp
 
 /** Ce que la ligne affiche : la station, son rang, son état de lecture et le mode Modifier. */
 internal class StationRowState(val station: Station, val number: Int, val isCurrent: Boolean, val isPlaying: Boolean, val editMode: Boolean)

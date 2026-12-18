@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -104,7 +105,7 @@ fun Rule(thickness: Dp, modifier: Modifier = Modifier, color: Color = Affiche.co
 /** Petit libellé de section en capitales de chasse fixe. */
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier, color: Color = Affiche.colors.foreground) {
-    Text(text = text.uppercase(), style = AfficheText.label, color = color, modifier = modifier)
+    Text(text = text.uppercase(), style = AfficheText.label, color = color, modifier = modifier.semantics { heading() })
 }
 
 /** Barres d'égaliseur : animées quand la radio joue, au repos sinon (l'état est aussi dit en texte à côté). */
