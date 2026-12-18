@@ -43,6 +43,7 @@ class RadioService : MediaLibraryService() {
     private var networkStatus = NetworkStatus.OK
     private var sleepEndAtMs: Long? = null
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val notifyLogos = Runnable { librarySession?.notifyChildrenChanged(ROOT_ID, repository.all().size, null) }
 
     @UnstableApi
     override fun onCreate() {
@@ -50,8 +51,12 @@ class RadioService : MediaLibraryService() {
         repository = StationRepository(SharedPreferencesStationStore(this))
         covers = CoverArtwork(this)
         // Un logo prêt (téléchargé en arrière-plan) remplace la pochette générée dans la navigation de la voiture.
+        // Les logos prêts sont regroupés : une seule mise à jour de la liste par demi-seconde, pas une par logo.
         logos = LogoArtwork(this, onReady = {
-            mainHandler.post { librarySession?.notifyChildrenChanged(ROOT_ID, repository.all().size, null) }
+            mainHandler.post {
+                mainHandler.removeCallbacks(notifyLogos)
+                mainHandler.postDelayed(notifyLogos, LOGO_NOTIFY_DELAY_MS)
+            }
         })
         lastPlayback = LastPlaybackRepository(SharedPreferencesLastPlaybackStore(this))
         player = ExoPlayer.Builder(this)
@@ -488,6 +493,7 @@ class RadioService : MediaLibraryService() {
 
     companion object {
         private const val ROOT_ID = "root"
+        private const val LOGO_NOTIFY_DELAY_MS = 500L
 
         /** Clé des extras de session portant le [NetworkStatus] vers l'écran du téléphone. */
         const val EXTRA_NETWORK_STATUS = "fr.korbier.autowebradio.NETWORK_STATUS"
