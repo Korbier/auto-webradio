@@ -6,12 +6,15 @@
 
 AutoWebradio ne collecte, ne stocke et ne transmet **aucune donnée personnelle** vers un serveur de l'éditeur. L'application n'a ni compte, ni publicité, ni outil de mesure ou de suivi.
 
-**Données conservées sur votre appareil uniquement** : la liste de vos stations, la dernière station écoutée et vos réglages (thème, option Bluetooth et adresse de la voiture choisie). Elles peuvent être incluses dans la sauvegarde Android de votre compte Google, selon les réglages de votre téléphone ; l'adresse Bluetooth de la voiture n'y est pas incluse.
+**Données conservées sur votre appareil uniquement** : la liste de vos stations, la dernière station écoutée et vos réglages (thème, option Bluetooth et adresse de la voiture choisie). La liste des stations et la dernière station écoutée peuvent être incluses dans la sauvegarde Android de votre compte Google, selon les réglages de votre téléphone ; les réglages (dont l'adresse Bluetooth de la voiture) n'y sont pas inclus et ne sont copiés que lors d'un transfert direct vers un nouvel appareil.
 
 **Connexions réseau** : l'application se connecte directement à
 - les serveurs des web radios que vous écoutez (leur exploitant peut voir votre adresse IP) ;
-- l'annuaire Radio Browser (radio-browser.info) lorsque vous recherchez une station ; la requête contient votre recherche et votre adresse IP est visible de ce service ;
-- les sites hébergeant les logos des stations, pour les afficher.
+- l'annuaire Radio Browser (radio-browser.info), dont votre adresse IP est visible :
+  - lorsque vous recherchez ou explorez des stations (par nom, style, pays ou langue) : la requête contient votre recherche ou vos filtres ;
+  - lorsque vous demandez des radios similaires à une station : le nom et les styles de cette station sont envoyés ;
+  - lorsque vous écoutez ou ajoutez une station trouvée dans l'annuaire : son identifiant est envoyé, ce qui compte une écoute dans l'annuaire ;
+- les sites hébergeant les logos de vos stations, pour les afficher ; ils sont aussi téléchargés en arrière-plan au démarrage de la lecture, pour Android Auto.
 
 **Autorisations** : Internet et état du réseau (écoute) ; notifications (commandes de lecture) ; Bluetooth (connexion), demandée seulement si vous activez la lecture au branchement de la voiture ; service au premier plan (lecture en arrière-plan).
 
@@ -21,9 +24,9 @@ Pour toute question : ouvrez une issue sur https://github.com/Korbier/auto-webra
 
 AutoWebradio collects, stores and transmits **no personal data** to any server run by the developer. There is no account, no advertising, no analytics or tracking.
 
-**Data kept on your device only**: your station list, the last station played and your settings (theme, Bluetooth option and the chosen car's address). It may be included in your Google account's Android backup depending on your phone settings; the car's Bluetooth address is not.
+**Data kept on your device only**: your station list, the last station played and your settings (theme, Bluetooth option and the chosen car's address). The station list and the last station played may be included in your Google account's Android backup depending on your phone settings; settings (including the car's Bluetooth address) are not, and are only copied during a direct device-to-device transfer.
 
-**Network connections**: the app connects directly to the servers of the web radios you play (their operator can see your IP address); to the Radio Browser directory (radio-browser.info) when you search for a station (your search terms are sent and your IP address is visible to that service); and to the sites hosting station logos.
+**Network connections**: the app connects directly to the servers of the web radios you play (their operator can see your IP address); to the Radio Browser directory (radio-browser.info), which can see your IP address, when you search or browse stations (your search terms or filters are sent), ask for similar stations (that station's name and tags are sent), or play or add a station found in the directory (its identifier is sent, which counts a listen in the directory); and to the sites hosting your stations' logos, to display them, also downloaded in the background when playback starts, for Android Auto.
 
 **Permissions**: Internet and network state (playback); notifications (playback controls); Bluetooth (connection), requested only if you enable play-on-car-connection; foreground service (background playback).
 
