@@ -4,6 +4,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Corrigé
+- Android Auto : le logo d'une station s'affichait parfois comme une tuile vide ; le service télécharge désormais le logo lui-même (redirections http vers https suivies, mis sur une plaque claire, gardé en cache) et le fournit à la voiture, avec la pochette générée en attendant ou si le logo est inutilisable (#107).
+
 ## [1.3.0] - 2026-12-17
 
 ### Ajouté
