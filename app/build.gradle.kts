@@ -14,7 +14,7 @@ android {
     defaultConfig {
         applicationId = "fr.korbier.autowebradio"
         minSdk = 26
-        targetSdk = 34
+        targetSdk = 36
         // versionCode = major * 10000 + minor * 100 + patch ; versionName doit correspondre au tag Git (voir release.yml).
         versionCode = 10300
         versionName = "1.3.0"
@@ -34,6 +34,10 @@ android {
     }
     buildTypes {
         release {
+            // R8 : réduit et obscurcit le code ; règles dans proguard-rules.pro (#111).
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (releaseKeystore != null) signingConfig = signingConfigs.getByName("release")
         }
     }

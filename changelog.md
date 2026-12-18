@@ -4,6 +4,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Modifié
+- Préparation Google Play : `targetSdk` 36 avec affichage bord à bord (marges des barres système) (#109), AAB signé joint à la Release en plus de l'APK (#110), minification et réduction des ressources R8 en release (#111), politique de confidentialité (#112).
+
 ### Corrigé
 - Android Auto : le logo d'une station s'affichait parfois comme une tuile vide ; le service télécharge désormais le logo lui-même (redirections http vers https suivies, mis sur une plaque claire, gardé en cache) et le fournit à la voiture, avec la pochette générée en attendant ou si le logo est inutilisable (#107).
 
