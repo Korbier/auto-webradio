@@ -4,26 +4,23 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
-### Modifié
-- README revu : la lecture au branchement Bluetooth est présentée comme indépendante d'Android Auto, la reprise automatique à la connexion Android Auto est décrite à part, et de nouvelles captures illustrent la recherche par nom et par style, les radios similaires, le raccourci d'accueil, la minuterie et le réglage Bluetooth multi-appareils (`ScreenshotsTest` complété).
+## [1.4.0] - 2026-12-19
 
 ### Modifié
 - Android Auto : les radios s'affichent en liste (petite pochette + nom) au lieu de grosses tuiles, et la couleur d'accent de l'appli passe au jaune-vert « Affiche ».
 - Lecture au branchement Bluetooth : on choisit désormais plusieurs appareils (voiture, enceinte…) au lieu d'un seul, et chacun peut avoir sa radio à lancer ; sans radio associée, la dernière écoutée repart (même si elle était en pause). L'ancien réglage à un appareil est repris automatiquement.
+- Accessibilité (TalkBack) : titres et libellés de section annoncés comme titres, interrupteurs des réglages annoncés avec leur intitulé, statut de lecture et erreurs de test de flux annoncés automatiquement, boutons d'édition de la liste portés à 48 dp (#113).
+- Préparation Google Play : `targetSdk` 36 avec affichage bord à bord (marges des barres système) (#109), AAB signé joint à la Release en plus de l'APK (#110), minification et réduction des ressources R8 en release (#111), politique de confidentialité (#112).
+- README revu : la lecture au branchement Bluetooth est présentée comme indépendante d'Android Auto, la reprise automatique à la connexion Android Auto est décrite à part, et de nouvelles captures illustrent la recherche par nom et par style, les radios similaires, le raccourci d'accueil, la minuterie et le réglage Bluetooth multi-appareils (`ScreenshotsTest` complété).
+- Version 1.4.0 (`versionName`, `versionCode` 10400).
+
+### Corrigé
+- Android Auto : le logo d'une station s'affichait parfois comme une tuile vide ; le service télécharge désormais le logo lui-même (redirections http vers https suivies, mis sur une plaque claire, gardé en cache) et le fournit à la voiture, avec la pochette générée en attendant ou si le logo est inutilisable (#107).
 
 ### Sécurité
 - Release : aucun cache Gradle restauré dans le job qui signe (#118) et jeton GitHub retiré de `.git/config` pendant le build (#119).
 - Logos Android Auto : mémoire bornée (cache LRU de 8 Mo, JPEG au lieu de PNG) et mises à jour de la liste regroupées (#120) ; échéance de 20 s par logo, 1 Mio et 50 Mpx au plus, 3 téléchargements en parallèle, pas de redirection https → http (#121).
 - Politique de confidentialité complétée : radios similaires, comptage des écoutes, exploration et logos en arrière-plan (#122).
-
-### Modifié
-- Accessibilité (TalkBack) : titres et libellés de section annoncés comme titres, interrupteurs des réglages annoncés avec leur intitulé, statut de lecture et erreurs de test de flux annoncés automatiquement, boutons d'édition de la liste portés à 48 dp (#113).
-
-### Modifié
-- Préparation Google Play : `targetSdk` 36 avec affichage bord à bord (marges des barres système) (#109), AAB signé joint à la Release en plus de l'APK (#110), minification et réduction des ressources R8 en release (#111), politique de confidentialité (#112).
-
-### Corrigé
-- Android Auto : le logo d'une station s'affichait parfois comme une tuile vide ; le service télécharge désormais le logo lui-même (redirections http vers https suivies, mis sur une plaque claire, gardé en cache) et le fournit à la voiture, avec la pochette générée en attendant ou si le logo est inutilisable (#107).
 
 ## [1.3.0] - 2026-12-17
 
@@ -103,7 +100,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ### Supprimé
 - Réglage « Lire au branchement Bluetooth du véhicule », qui n'avait aucun effet : son interrupteur, ses textes et le champ `bluetoothPlay` sont retirés ; une ancienne valeur enregistrée est simplement ignorée (#46).
 
-[Non publié]: https://github.com/Korbier/auto-webradio/compare/1.2.0...HEAD
+[Non publié]: https://github.com/Korbier/auto-webradio/compare/1.4.0...HEAD
+[1.4.0]: https://github.com/Korbier/auto-webradio/compare/1.3.0...1.4.0
+[1.3.0]: https://github.com/Korbier/auto-webradio/compare/1.2.0...1.3.0
 [1.2.0]: https://github.com/Korbier/auto-webradio/compare/1.1.0...1.2.0
 [1.1.0]: https://github.com/Korbier/auto-webradio/compare/1.0.0...1.1.0
 [1.0.0]: https://github.com/Korbier/auto-webradio/releases/tag/1.0.0
