@@ -5,6 +5,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ## [Non publié]
 
 ### Modifié
+- README revu : la lecture au branchement Bluetooth est présentée comme indépendante d'Android Auto, la reprise automatique à la connexion Android Auto est décrite à part, et de nouvelles captures illustrent la recherche par nom et par style, les radios similaires, le raccourci d'accueil, la minuterie et le réglage Bluetooth multi-appareils (`ScreenshotsTest` complété).
+
+### Modifié
 - Android Auto : les radios s'affichent en liste (petite pochette + nom) au lieu de grosses tuiles, et la couleur d'accent de l'appli passe au jaune-vert « Affiche ».
 - Lecture au branchement Bluetooth : on choisit désormais plusieurs appareils (voiture, enceinte…) au lieu d'un seul, et chacun peut avoir sa radio à lancer ; sans radio associée, la dernière écoutée repart (même si elle était en pause). L'ancien réglage à un appareil est repris automatiquement.
 
