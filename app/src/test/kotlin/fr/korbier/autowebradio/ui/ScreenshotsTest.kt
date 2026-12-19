@@ -1,12 +1,25 @@
 package fr.korbier.autowebradio.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
 import fr.korbier.autowebradio.AppSettings
+import android.os.SystemClock
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import fr.korbier.autowebradio.BluetoothTrigger
 import fr.korbier.autowebradio.DirectoryPreview
+import fr.korbier.autowebradio.DirectoryStation
+import fr.korbier.autowebradio.DirectoryTag
+import fr.korbier.autowebradio.Lookup
+import fr.korbier.autowebradio.PairedDevice
+import fr.korbier.autowebradio.SearchOutcome
+import fr.korbier.autowebradio.SimilarResult
 import fr.korbier.autowebradio.PlaybackUiState
 import fr.korbier.autowebradio.Station
 import fr.korbier.autowebradio.ThemeMode
@@ -41,10 +54,12 @@ class ScreenshotsTest {
     private val playback = PlaybackUiState(stationId = "2", mediaTitle = "Khruangbin - Maria También", isPlaying = true)
     private val noop = PlaybackActions({}, {}, {}, {}, {}, { _, _ -> })
 
-    private fun shoot(name: String, dark: Boolean, content: @Composable () -> Unit) {
+    private fun shoot(name: String, dark: Boolean, interact: ComposeContentTestRule.() -> Unit = {}, content: @Composable () -> Unit) {
         assumeTrue(dir != null)
         System.setProperty("roborazzi.test.record", "true")
         compose.setContent { AutoWebradioTheme(if (dark) ThemeMode.DARK else ThemeMode.LIGHT, content) }
+        compose.waitForIdle()
+        compose.interact()
         compose.waitForIdle()
         compose.onRoot().captureRoboImage("$dir/$name.png")
     }
@@ -67,6 +82,70 @@ class ScreenshotsTest {
     @Test
     fun listeClair() = shoot("liste-clair", dark = false) {
         StationListScreen(stations, playback, listActions())
+    }
+
+    @Test
+    fun recherche() = shoot("recherche", dark = true, interact = {
+        onNode(hasSetTextAction()).performTextInput("jazz")
+    }) {
+        DirectoryScreen(directoryActions(), { error("hors capture") }, { _, _, _ -> }, {})
+    }
+
+    @Test
+    fun explorer() = shoot("explorer", dark = true, interact = {
+        onNodeWithText("Style").performClick()
+        waitForIdle()
+        onNodeWithText("jazz").performClick()
+    }) {
+        DirectoryScreen(directoryActions(), { error("hors capture") }, { _, _, _ -> }, {})
+    }
+
+    @Test
+    fun similaires() = shoot("similaires", dark = true) {
+        DirectorySimilarScreen(stations[1], directoryActions(), { error("hors capture") }, { _, _, _ -> }, {})
+    }
+
+    @Test
+    fun raccourci() = shoot("raccourci", dark = true) {
+        StationListScreen(stations, playback, listActions())
+        ShortcutDialog(stations[1], ShortcutActions {}, {}, {})
+    }
+
+    @Test
+    fun minuterie() = shoot("minuterie", dark = true) {
+        PlayerScreen(stations[1], playback.copy(sleepEndsAtMs = SystemClock.elapsedRealtime() + 17 * 60_000L), noop) {}
+    }
+
+    @Test
+    fun bluetooth() = shoot("bluetooth", dark = true) {
+        val devices = listOf(PairedDevice("Ma voiture", "AA:01"), PairedDevice("Enceinte cuisine", "AA:02"), PairedDevice("Casque", "AA:03"))
+        val settings = AppSettings(
+            bluetoothPlay = true,
+            bluetoothDevices = listOf(BluetoothTrigger("Ma voiture", "AA:01", "2"), BluetoothTrigger("Enceinte cuisine", "AA:02"))
+        )
+        SettingsScreen(settings, {}, FileActions({}, {}), BluetoothChoices(devices, stations) {}, AboutActions("1.3.0") {}) {}
+    }
+
+    private val found = listOf(
+        DirectoryStation("u1", "FIP", "https://example.org/b", null, "France", "MP3", 128, listOf("jazz", "eclectic", "world"), 5200),
+        DirectoryStation("u2", "Radio Swiss Jazz", "https://example.org/j", null, "Suisse", "AAC", 128, listOf("jazz", "swing"), 3100),
+        DirectoryStation("u3", "TSF Jazz", "https://example.org/t", null, "France", "MP3", 192, listOf("jazz", "news"), 2800),
+        DirectoryStation("u4", "Jazz24", "https://example.org/k", null, "Etats-Unis", "MP3", 128, listOf("jazz"), 2500)
+    )
+
+    private fun directoryActions(): DirectoryActions {
+        val tags = listOf(DirectoryTag("jazz", 4200), DirectoryTag("rock", 9100), DirectoryTag("news", 3800), DirectoryTag("pop", 8800))
+        return DirectoryActions(
+            queries = DirectoryQueries(
+                search = { SearchOutcome.Found(found) },
+                tags = { Lookup.Found(tags) },
+                searchByTags = { _, _ -> SearchOutcome.Found(found) },
+                similar = { Lookup.Found(SimilarResult(listOf("jazz", "eclectic", "world"), found.drop(1))) }
+            ),
+            countClick = {},
+            preview = DirectoryPreview(ApplicationProvider.getApplicationContext()),
+            onPausePlayback = {}
+        )
     }
 
     private fun listActions(): StationListActions {
