@@ -1,45 +1,50 @@
 package fr.korbier.autowebradio
 
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class BluetoothResumeTest {
-    private val car = PairedDevice("Voiture", "AA:BB:CC:DD:EE:FF")
-    private val enabled = AppSettings(bluetoothPlay = true, bluetoothDevice = car)
-    private val playing = LastPlayback("station", wasPlaying = true)
+    private val stations = listOf("a", "b", "c").map { Station(it, it, listOf(StreamVariant("", "https://x/$it"))) }
+    private val car = BluetoothTrigger("Voiture", "AA:BB:CC:DD:EE:FF", "b")
+    private val speaker = BluetoothTrigger("Enceinte", "11:22:33:44:55:66")
+    private val enabled = AppSettings(bluetoothPlay = true, bluetoothDevices = listOf(car, speaker))
+    private val last = LastPlayback("c", wasPlaying = false)
 
-    private fun resume(
+    private fun target(
         address: String? = car.address,
         settings: AppSettings = enabled,
-        last: LastPlayback? = playing,
-        alreadyPlaying: Boolean = false
-    ) = BluetoothResume.shouldResume(address, settings, last, alreadyPlaying)
+        known: List<Station> = stations,
+        lastPlayed: LastPlayback? = last
+    ) = BluetoothResume.stationToPlay(address, settings, known, lastPlayed)
 
     @Test
-    fun `la voiture choisie relance la radio qui jouait`() = assertTrue(resume())
+    fun `l appareil lance sa radio associee`() = assertEquals("b", target())
 
     @Test
-    fun `l adresse est comparee sans tenir compte de la casse`() = assertTrue(resume(address = car.address.lowercase()))
+    fun `sans radio associee la derniere ecoutee repart`() = assertEquals("c", target(address = speaker.address))
 
     @Test
-    fun `une radio en pause le reste`() = assertFalse(resume(last = playing.copy(wasPlaying = false)))
+    fun `la derniere radio repart meme si elle etait en pause`() = assertEquals("c", target(address = speaker.address, lastPlayed = last.copy(wasPlaying = false)))
 
     @Test
-    fun `sans derniere lecture rien ne demarre`() = assertFalse(resume(last = null))
+    fun `l adresse est comparee sans tenir compte de la casse`() = assertEquals("b", target(address = car.address.lowercase()))
 
     @Test
-    fun `un autre appareil ne relance rien`() = assertFalse(resume(address = "11:22:33:44:55:66"))
+    fun `une radio associee supprimee retombe sur la derniere`() = assertEquals("c", target(known = stations.filter { it.id != "b" }))
 
     @Test
-    fun `adresse inconnue ne relance rien`() = assertFalse(resume(address = null))
+    fun `sans radio utilisable rien ne demarre`() = assertNull(target(address = speaker.address, lastPlayed = null))
 
     @Test
-    fun `option desactivee ne relance rien`() = assertFalse(resume(settings = enabled.copy(bluetoothPlay = false)))
+    fun `un autre appareil ne lance rien`() = assertNull(target(address = "99:99:99:99:99:99"))
 
     @Test
-    fun `sans voiture choisie rien ne demarre`() = assertFalse(resume(settings = enabled.copy(bluetoothDevice = null)))
+    fun `adresse inconnue ne lance rien`() = assertNull(target(address = null))
 
     @Test
-    fun `une radio deja en lecture n est pas relancee`() = assertFalse(resume(alreadyPlaying = true))
+    fun `option desactivee ne lance rien`() = assertNull(target(settings = enabled.copy(bluetoothPlay = false)))
+
+    @Test
+    fun `sans appareil choisi rien ne demarre`() = assertNull(target(settings = enabled.copy(bluetoothDevices = emptyList())))
 }

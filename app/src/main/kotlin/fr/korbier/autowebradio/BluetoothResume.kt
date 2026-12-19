@@ -1,14 +1,16 @@
 package fr.korbier.autowebradio
 
-/** Relance de la lecture à la connexion Bluetooth du véhicule choisi (AA-07). */
+/** Lancement de la radio à la connexion d'un des appareils Bluetooth choisis (AA-07). */
 object BluetoothResume {
     /**
-     * Vrai si la radio doit repartir : l'option est activée, l'appareil qui se connecte est celui choisi,
-     * la lecture était en cours à la dernière coupure et ne joue pas déjà. Une radio en pause le reste.
+     * Identifiant de la station à lancer, ou null si rien ne doit démarrer : l'option est désactivée, l'appareil
+     * qui se connecte n'est pas l'un de ceux choisis, ou aucune station n'est utilisable. L'appareil peut avoir une
+     * radio associée ; à défaut (ou si elle a été supprimée), la dernière radio écoutée repart.
      */
-    fun shouldResume(connectedAddress: String?, settings: AppSettings, last: LastPlayback?, alreadyPlaying: Boolean): Boolean {
-        val chosen = settings.bluetoothDevice?.address
-        val sameDevice = chosen != null && connectedAddress.equals(chosen, ignoreCase = true)
-        return settings.bluetoothPlay && sameDevice && !alreadyPlaying && last?.wasPlaying == true
+    fun stationToPlay(connectedAddress: String?, settings: AppSettings, stations: List<Station>, last: LastPlayback?): String? {
+        val trigger = settings.bluetoothDevices.firstOrNull { connectedAddress.equals(it.address, ignoreCase = true) }
+        if (!settings.bluetoothPlay || trigger == null) return null
+        val candidates = listOfNotNull(trigger.stationId, last?.stationId)
+        return candidates.firstOrNull { id -> stations.any { it.id == id } }
     }
 }

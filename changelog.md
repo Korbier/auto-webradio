@@ -4,6 +4,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Modifié
+- Lecture au branchement Bluetooth : on choisit désormais plusieurs appareils (voiture, enceinte…) au lieu d'un seul, et chacun peut avoir sa radio à lancer ; sans radio associée, la dernière écoutée repart (même si elle était en pause). L'ancien réglage à un appareil est repris automatiquement.
+
 ### Sécurité
 - Release : aucun cache Gradle restauré dans le job qui signe (#118) et jeton GitHub retiré de `.git/config` pendant le build (#119).
 - Logos Android Auto : mémoire bornée (cache LRU de 8 Mo, JPEG au lieu de PNG) et mises à jour de la liste regroupées (#120) ; échéance de 20 s par logo, 1 Mio et 50 Mpx au plus, 3 téléchargements en parallèle, pas de redirection https → http (#121).

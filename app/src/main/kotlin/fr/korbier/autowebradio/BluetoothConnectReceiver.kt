@@ -9,13 +9,14 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
+import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.MoreExecutors
 
 /**
- * Relance la radio quand l'appareil Bluetooth choisi se connecte (AA-07).
+ * Lance la radio quand l'un des appareils Bluetooth choisis se connecte (AA-07).
  *
  * Android 12+ interdit de démarrer un service de premier plan depuis l'arrière-plan, et la connexion Bluetooth
  * ne fait pas partie des exceptions. On se contente donc de **se lier** au service (permis depuis un récepteur) via
@@ -29,22 +30,30 @@ class BluetoothConnectReceiver : BroadcastReceiver() {
         val settings = SettingsRepository(SharedPreferencesSettingsStore(app)).load()
         val address = connectedAddress(intent)
         val last = LastPlaybackRepository(SharedPreferencesLastPlaybackStore(app)).load()
-        // Rien à relancer : on ne démarre ni ne lie le service pour rien.
-        if (!BluetoothResume.shouldResume(address, settings, last, alreadyPlaying = false) || !hasPermission(app)) return
+        val stations = StationRepository(SharedPreferencesStationStore(app)).all()
+        // Rien à lancer : on ne démarre ni ne lie le service pour rien.
+        val stationId = BluetoothResume.stationToPlay(address, settings, stations, last)
+        if (stationId == null || !hasPermission(app)) return
         val pending = goAsync()
         val future = MediaController.Builder(app, SessionToken(app, ComponentName(app, RadioService::class.java))).buildAsync()
         future.addListener({
             runCatching {
                 val controller = future.get()
-                // Si la radio joue déjà (autre déclencheur), on ne touche à rien.
-                if (!controller.playWhenReady && controller.mediaItemCount > 0) {
-                    controller.prepare()
-                    controller.play()
-                }
+                startStation(controller, stationId)
                 keepBound(controller)
             }
             pending.finish()
         }, MoreExecutors.directExecutor())
+    }
+
+    /** Lance la station ; si elle joue déjà (autre déclencheur), on ne touche à rien. Le service complète l'élément avec l'URL du flux. */
+    private fun startStation(controller: MediaController, stationId: String) {
+        if (controller.playWhenReady && controller.currentMediaItem?.mediaId == stationId) return
+        if (controller.currentMediaItem?.mediaId != stationId) {
+            controller.setMediaItem(MediaItem.Builder().setMediaId(stationId).build())
+        }
+        controller.prepare()
+        controller.play()
     }
 
     /** La liaison garde le service en vie tant que la radio joue ; elle est libérée à la pause (ou si rien ne joue). */

@@ -16,12 +16,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -33,8 +38,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.korbier.autowebradio.AppSettings
+import fr.korbier.autowebradio.BluetoothTrigger
 import fr.korbier.autowebradio.PairedDevice
 import fr.korbier.autowebradio.R
+import fr.korbier.autowebradio.Station
 import fr.korbier.autowebradio.ThemeMode
 
 /** Écran de réglages (UI-04). Chaque changement est enregistré aussitôt ; l'import / export de la liste et « À propos » y vivent. */
@@ -72,7 +79,7 @@ fun SettingsScreen(
             onCheckedChange = bluetooth.onToggle
         )
         if (settings.bluetoothPlay) {
-            DeviceChoice(settings.bluetoothDevice, bluetooth.devices) { onChange(settings.copy(bluetoothDevice = it)) }
+            DeviceChoice(settings.bluetoothDevices, bluetooth) { onChange(settings.copy(bluetoothDevices = it)) }
         }
         Rule(3.dp)
         SectionLabel(stringResource(R.string.settings_list), Modifier.padding(top = 16.dp))
@@ -192,45 +199,87 @@ private fun themeLabel(mode: ThemeMode): Int = when (mode) {
     ThemeMode.DARK -> R.string.theme_dark
 }
 
-/** Liste des appareils appairés : celui qui est retenu est plein et porte une coche, comme le choix du thème. */
+/**
+ * Liste des appareils appairés : on en coche plusieurs (coche + fond plein). Chaque appareil retenu propose la radio
+ * à lancer, ou « dernière radio écoutée » par défaut.
+ */
 @Composable
-private fun DeviceChoice(selected: PairedDevice?, devices: List<PairedDevice>, onSelect: (PairedDevice) -> Unit) {
+private fun DeviceChoice(selected: List<BluetoothTrigger>, bluetooth: BluetoothChoices, onChange: (List<BluetoothTrigger>) -> Unit) {
     val colors = Affiche.colors
     Column(Modifier.padding(bottom = 16.dp)) {
         SectionLabel(stringResource(R.string.bluetooth_choose))
-        when {
-            devices.isEmpty() -> Text(
+        if (bluetooth.devices.isEmpty()) {
+            Text(
                 text = stringResource(R.string.bluetooth_no_device),
                 style = AfficheText.body(14),
                 modifier = Modifier.padding(top = 8.dp)
             )
-            else -> Column(Modifier.padding(top = 8.dp).fillMaxWidth().border(3.dp, colors.rule)) {
-                devices.forEach { device ->
-                    val isSelected = device.address == selected?.address
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 52.dp)
-                            .background(if (isSelected) colors.accent else Color.Transparent)
-                            .selectable(selected = isSelected, role = Role.RadioButton) { onSelect(device) }
-                            .padding(horizontal = 12.dp)
-                    ) {
-                        if (isSelected) {
-                            Icon(AfficheIcons.Check, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(16.dp))
-                            Box(Modifier.width(6.dp))
-                        }
-                        Text(
-                            text = device.name,
-                            style = AfficheText.display(15, 1f, -0.01f),
-                            color = if (isSelected) colors.onAccent else colors.foreground
-                        )
+        } else {
+            Column(Modifier.padding(top = 8.dp).fillMaxWidth().border(3.dp, colors.rule)) {
+                bluetooth.devices.forEach { device ->
+                    val trigger = selected.firstOrNull { it.address == device.address }
+                    DeviceRow(device, trigger, bluetooth.stations) { updated ->
+                        onChange(if (updated == null) selected.filterNot { it.address == device.address } else selected.replaceOrAdd(updated))
                     }
                 }
             }
         }
-        if (selected == null && devices.isNotEmpty()) {
+        if (selected.isEmpty() && bluetooth.devices.isNotEmpty()) {
             Text(stringResource(R.string.bluetooth_no_selection), style = AfficheText.body(14), modifier = Modifier.padding(top = 8.dp))
+        }
+    }
+}
+
+private fun List<BluetoothTrigger>.replaceOrAdd(trigger: BluetoothTrigger): List<BluetoothTrigger> =
+    if (any { it.address == trigger.address }) map { if (it.address == trigger.address) trigger else it } else this + trigger
+
+/** Une ligne cochable ; coché, elle montre en dessous la radio associée. [onChange] reçoit null quand on décoche. */
+@Composable
+private fun DeviceRow(device: PairedDevice, trigger: BluetoothTrigger?, stations: List<Station>, onChange: (BluetoothTrigger?) -> Unit) {
+    val colors = Affiche.colors
+    val isSelected = trigger != null
+    Column(Modifier.fillMaxWidth().background(if (isSelected) colors.accent else Color.Transparent)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 52.dp)
+                .toggleable(value = isSelected, role = Role.Checkbox) { checked ->
+                    onChange(if (checked) BluetoothTrigger(device.name, device.address) else null)
+                }
+                .padding(horizontal = 12.dp)
+        ) {
+            if (isSelected) {
+                Icon(AfficheIcons.Check, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(16.dp))
+                Box(Modifier.width(6.dp))
+            }
+            Text(
+                text = device.name,
+                style = AfficheText.display(15, 1f, -0.01f),
+                color = if (isSelected) colors.onAccent else colors.foreground
+            )
+        }
+        if (trigger != null) StationPicker(trigger, stations) { onChange(trigger.copy(stationId = it)) }
+    }
+}
+
+/** Menu de la radio à lancer pour un appareil : « Dernière radio écoutée » ou l'une des stations. */
+@Composable
+private fun StationPicker(trigger: BluetoothTrigger, stations: List<Station>, onSelect: (String?) -> Unit) {
+    val colors = Affiche.colors
+    var open by remember { mutableStateOf(false) }
+    val last = stringResource(R.string.bluetooth_last_station)
+    val label = stations.firstOrNull { it.id == trigger.stationId }?.name ?: last
+    Box(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp)) {
+        Text(
+            text = stringResource(R.string.bluetooth_station_label, label),
+            style = AfficheText.mono(13),
+            color = colors.onAccent,
+            modifier = Modifier.clickable(role = Role.DropdownList) { open = true }.heightIn(min = 40.dp).padding(vertical = 10.dp)
+        )
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(text = { Text(last) }, onClick = { open = false; onSelect(null) })
+            stations.forEach { station -> DropdownMenuItem(text = { Text(station.name) }, onClick = { open = false; onSelect(station.id) }) }
         }
     }
 }

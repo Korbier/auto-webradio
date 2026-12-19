@@ -81,7 +81,7 @@ private fun AutoWebradioRoot() {
                     settingsRepository.save(it)
                 },
                 files = files,
-                bluetooth = rememberBluetoothChoices(settings) {
+                bluetooth = rememberBluetoothChoices(settings, stations) {
                     settings = it
                     settingsRepository.save(it)
                 },
@@ -244,7 +244,7 @@ internal fun voiceSearchQuery(intent: Intent): String? =
  * refusée, l'option reste désactivée.
  */
 @Composable
-private fun rememberBluetoothChoices(settings: AppSettings, onChange: (AppSettings) -> Unit): BluetoothChoices {
+private fun rememberBluetoothChoices(settings: AppSettings, stations: List<Station>, onChange: (AppSettings) -> Unit): BluetoothChoices {
     val context = LocalContext.current
     var devices by remember { mutableStateOf(pairedBluetoothDevices(context)) }
     val current by rememberUpdatedState(settings)
@@ -256,7 +256,7 @@ private fun rememberBluetoothChoices(settings: AppSettings, onChange: (AppSettin
             Toast.makeText(context, R.string.bluetooth_permission_denied, Toast.LENGTH_LONG).show()
         }
     }
-    return BluetoothChoices(devices) { enable ->
+    return BluetoothChoices(devices, stations) { enable ->
         when {
             !enable -> onChange(current.copy(bluetoothPlay = false))
             hasBluetoothPermission(context) -> {
