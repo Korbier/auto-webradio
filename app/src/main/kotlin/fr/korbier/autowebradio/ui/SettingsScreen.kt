@@ -220,7 +220,8 @@ private fun DeviceChoice(selected: List<BluetoothTrigger>, bluetooth: BluetoothC
                 bluetooth.devices.forEach { device ->
                     val trigger = selected.firstOrNull { it.address == device.address }
                     DeviceRow(device, trigger, bluetooth.stations) { updated ->
-                        onChange(if (updated == null) selected.filterNot { it.address == device.address } else selected.replaceOrAdd(updated))
+                        val others = selected.filterNot { it.address == device.address }
+                        onChange(if (updated == null) others else selected.replaceOrAdd(updated))
                     }
                 }
             }
@@ -280,7 +281,9 @@ private fun StationPicker(trigger: BluetoothTrigger, stations: List<Station>, on
         )
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(text = { Text(last) }, onClick = { open = false; onSelect(null) })
-            stations.forEach { station -> DropdownMenuItem(text = { Text(station.name) }, onClick = { open = false; onSelect(station.id) }) }
+            stations.forEach { station ->
+                DropdownMenuItem(text = { Text(station.name) }, onClick = { open = false; onSelect(station.id) })
+            }
         }
     }
 }

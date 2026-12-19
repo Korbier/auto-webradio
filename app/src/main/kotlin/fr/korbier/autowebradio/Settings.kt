@@ -66,7 +66,8 @@ class SettingsRepository(private val store: SettingsStore) {
         val raw = store.read(KEY_DEVICES)
         if (raw != null) return raw.split(RECORD_SEPARATOR).mapNotNull(::decodeTrigger)
         val address = store.read(KEY_DEVICE_ADDRESS).orEmpty()
-        return if (address.isEmpty()) emptyList() else listOf(BluetoothTrigger(store.read(KEY_DEVICE_NAME).orEmpty().ifEmpty { address }, address))
+        val name = store.read(KEY_DEVICE_NAME).orEmpty().ifEmpty { address }
+        return if (address.isEmpty()) emptyList() else listOf(BluetoothTrigger(name, address))
     }
 
     private fun BluetoothTrigger.encode(): String = listOf(address, name, stationId.orEmpty()).joinToString(FIELD_SEPARATOR.toString()) {
@@ -76,7 +77,9 @@ class SettingsRepository(private val store: SettingsStore) {
     private fun decodeTrigger(record: String): BluetoothTrigger? {
         val fields = record.split(FIELD_SEPARATOR)
         val address = fields.getOrNull(0).orEmpty()
-        return if (address.isEmpty()) null else BluetoothTrigger(fields.getOrNull(1).orEmpty().ifEmpty { address }, address, fields.getOrNull(2)?.ifEmpty { null })
+        val name = fields.getOrNull(1).orEmpty().ifEmpty { address }
+        val stationId = fields.getOrNull(2)?.ifEmpty { null }
+        return if (address.isEmpty()) null else BluetoothTrigger(name, address, stationId)
     }
 
     private companion object {

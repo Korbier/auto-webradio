@@ -25,7 +25,8 @@ class BluetoothResumeTest {
     fun `sans radio associee la derniere ecoutee repart`() = assertEquals("c", target(address = speaker.address))
 
     @Test
-    fun `la derniere radio repart meme si elle etait en pause`() = assertEquals("c", target(address = speaker.address, lastPlayed = last.copy(wasPlaying = false)))
+    fun `la derniere radio repart meme si elle etait en pause`() =
+        assertEquals("c", target(address = speaker.address, lastPlayed = last.copy(wasPlaying = false)))
 
     @Test
     fun `l adresse est comparee sans tenir compte de la casse`() = assertEquals("b", target(address = car.address.lowercase()))

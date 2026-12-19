@@ -65,7 +65,10 @@ class SettingsTest {
     @Test
     fun `les appareils bluetooth et leur radio sont relus`() {
         val store = MemoryStore()
-        val devices = listOf(BluetoothTrigger("Ma voiture", "AA:BB:CC:DD:EE:FF", "radio-1"), BluetoothTrigger("Enceinte", "11:22:33:44:55:66"))
+        val devices = listOf(
+            BluetoothTrigger("Ma voiture", "AA:BB:CC:DD:EE:FF", "radio-1"),
+            BluetoothTrigger("Enceinte", "11:22:33:44:55:66")
+        )
         SettingsRepository(store).save(AppSettings(bluetoothPlay = true, bluetoothDevices = devices))
         val loaded = SettingsRepository(store).load()
         assertTrue(loaded.bluetoothPlay)
