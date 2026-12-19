@@ -280,10 +280,12 @@ private fun StationPicker(trigger: BluetoothTrigger, stations: List<Station>, on
             modifier = Modifier.clickable(role = Role.DropdownList) { open = true }.heightIn(min = 40.dp).padding(vertical = 10.dp)
         )
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(text = { Text(last) }, onClick = { open = false; onSelect(null) })
-            stations.forEach { station ->
-                DropdownMenuItem(text = { Text(station.name) }, onClick = { open = false; onSelect(station.id) })
+            val choose = { id: String? ->
+                open = false
+                onSelect(id)
             }
+            DropdownMenuItem(text = { Text(last) }, onClick = { choose(null) })
+            stations.forEach { station -> DropdownMenuItem(text = { Text(station.name) }, onClick = { choose(station.id) }) }
         }
     }
 }
