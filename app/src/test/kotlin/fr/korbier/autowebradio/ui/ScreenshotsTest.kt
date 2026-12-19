@@ -87,6 +87,7 @@ class ScreenshotsTest {
     @Test
     fun recherche() = shoot("recherche", dark = true, interact = {
         onNode(hasSetTextAction()).performTextInput("jazz")
+        mainClock.advanceTimeBy(3_000)
     }) {
         DirectoryScreen(directoryActions(), { error("hors capture") }, { _, _, _ -> }, {})
     }
@@ -96,6 +97,7 @@ class ScreenshotsTest {
         onAllNodesWithText("Style", ignoreCase = true)[0].performClick()
         waitForIdle()
         onAllNodesWithText("jazz", ignoreCase = true)[0].performClick()
+        mainClock.advanceTimeBy(3_000)
     }) {
         DirectoryScreen(directoryActions(), { error("hors capture") }, { _, _, _ -> }, {})
     }
