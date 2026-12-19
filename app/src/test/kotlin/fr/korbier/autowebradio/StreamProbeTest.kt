@@ -1,5 +1,6 @@
 package fr.korbier.autowebradio
 
+import java.io.IOException
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
@@ -36,6 +37,20 @@ class StreamProbeTest {
 
     @After
     fun tearDown() = server.close()
+
+    /** Port local dont la connexion est refusee, verifiee (un port rendu peut etre repris aussitot par un autre processus). */
+    private fun closedPort(): Int {
+        repeat(CLOSED_PORT_ATTEMPTS) {
+            val port = ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { it.localPort }
+            val refused = try {
+                Socket(InetAddress.getLoopbackAddress(), port).use { false }
+            } catch (ignored: IOException) {
+                true
+            }
+            if (refused) return port
+        }
+        error("Aucun port ferme trouve")
+    }
 
     private fun handle(socket: Socket) {
         val reader = socket.getInputStream().bufferedReader()
@@ -102,8 +117,8 @@ class StreamProbeTest {
 
     @Test
     fun `un serveur injoignable est signale`() {
-        val port = server.localPort
         server.close()
+        val port = closedPort()
         assertEquals(ProbeFailure.UNREACHABLE, failure(StreamProbe.probe("http://127.0.0.1:$port/live")))
     }
 
@@ -144,5 +159,9 @@ class StreamProbeTest {
     fun `une playlist qui pointe vers une playlist en boucle est abandonnee`() {
         serve("/loop.m3u", type = "audio/x-mpegurl", body = "$base/loop.m3u\n")
         assertEquals(ProbeFailure.NOT_A_STREAM, failure(StreamProbe.probe("$base/loop.m3u")))
+    }
+
+    private companion object {
+        const val CLOSED_PORT_ATTEMPTS = 20
     }
 }
