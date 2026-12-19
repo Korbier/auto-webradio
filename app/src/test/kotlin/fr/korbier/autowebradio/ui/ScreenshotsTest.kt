@@ -9,7 +9,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import fr.korbier.autowebradio.AppSettings
 import android.os.SystemClock
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import fr.korbier.autowebradio.BluetoothTrigger
@@ -93,9 +93,9 @@ class ScreenshotsTest {
 
     @Test
     fun explorer() = shoot("explorer", dark = true, interact = {
-        onNodeWithText("Style").performClick()
+        onAllNodesWithText("Style")[0].performClick()
         waitForIdle()
-        onNodeWithText("jazz").performClick()
+        onAllNodesWithText("jazz")[0].performClick()
     }) {
         DirectoryScreen(directoryActions(), { error("hors capture") }, { _, _, _ -> }, {})
     }

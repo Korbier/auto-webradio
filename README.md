@@ -16,8 +16,25 @@ elles se lancent en un toucher : pas de compte, pas de publicité, pas de serveu
   <img src="docs/screenshots/reglages.png" alt="Réglages" width="240">
 </p>
 
-*Captures réelles des écrans de l'application, avec des stations d'exemple. Le
-thème clair est aussi disponible ([capture](docs/screenshots/liste-clair.png)).*
+*Captures des écrans de l'application, avec des stations d'exemple. Le thème
+clair est aussi disponible ([capture](docs/screenshots/liste-clair.png)).*
+
+### Les nouveautés en images
+
+<p>
+  <img src="docs/screenshots/recherche.png" alt="Recherche d'une station par nom dans Radio Browser" width="200">
+  <img src="docs/screenshots/explorer.png" alt="Exploration par style" width="200">
+  <img src="docs/screenshots/similaires.png" alt="Radios similaires" width="200">
+  <img src="docs/screenshots/raccourci.png" alt="Appui long : raccourci d'accueil et radios similaires" width="200">
+</p>
+<p>
+  <img src="docs/screenshots/minuterie.png" alt="Minuterie d'endormissement dans le lecteur" width="200">
+  <img src="docs/screenshots/bluetooth.png" alt="Réglage de lecture au branchement Bluetooth, plusieurs appareils" width="200">
+</p>
+
+*De gauche à droite : recherche par nom, exploration par style, radios
+similaires, appui long sur une station, minuterie, lecture au branchement
+Bluetooth.*
 
 ## Fonctionnalités
 
@@ -56,12 +73,15 @@ thème clair est aussi disponible ([capture](docs/screenshots/liste-clair.png)).
   messages clairs si un flux est injoignable.
 - **Interruptions gérées** : le guidage GPS baisse le volume, un appel met la
   radio en pause, le débranchement du casque aussi.
-- **Android Auto** : grille de grosses tuiles, boutons du volant,
-  commande vocale « Mets [station] », reprise automatique à la connexion, et
-  option **« Lire au branchement Bluetooth »** (désactivée par défaut) : on
-  coche un ou plusieurs appareils (voiture, enceinte…) et la lecture repart
-  quand le téléphone s'y connecte, avec la radio associée à l'appareil si on
-  en a choisi une, sinon la dernière écoutée.
+- **Lecture au branchement Bluetooth** (réglage désactivé par défaut, indépendant
+  d'Android Auto) : on coche un ou plusieurs appareils déjà appairés (voiture,
+  enceinte, casque…) et la lecture repart quand le téléphone s'y connecte. Chaque
+  appareil peut avoir sa radio ; sans radio associée, la dernière écoutée repart,
+  même si elle était en pause. Nécessite l'autorisation « appareils à proximité ».
+- **Android Auto** : radios en liste (pochette + nom), boutons du volant,
+  commande vocale « Mets [station] » ; si la radio jouait à la dernière
+  déconnexion, elle repart à la connexion à Android Auto (réglage « reprise
+  automatique », activé par défaut).
 - Interface en **français et anglais**, thèmes clair et sombre.
 
 ## Android Auto
@@ -80,7 +100,8 @@ Prérequis : Android 8.0 (API 26) ou plus récent.
 
 1. Téléchargez `AutoWebradio-<version>.apk` depuis la
    [dernière release](https://github.com/Korbier/auto-webradio/releases/latest).
-   Le fichier `SHA256SUMS.txt` permet de vérifier l'intégrité du téléchargement
+   Le fichier `SHA256SUMS.txt` (qui couvre aussi le bundle `.aab`, réservé à
+   Google Play) permet de vérifier l'intégrité du téléchargement
    (`sha256sum -c SHA256SUMS.txt`).
 2. Ouvrez le fichier sur le téléphone et autorisez votre navigateur ou
    gestionnaire de fichiers à installer des applications inconnues quand
