@@ -7,6 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
+@androidx.media3.common.util.UnstableApi
 class IcyMetadataTest {
     private fun icy(title: String?) = Metadata(IcyInfo(ByteArray(0), title, null))
 

@@ -2,9 +2,11 @@ package fr.korbier.autowebradio
 
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Metadata
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.extractor.metadata.icy.IcyInfo
 
 /** Titre « StreamTitle » diffusé par un flux ICY (Shoutcast / Icecast), s'il y en a un dans ces métadonnées. */
+@UnstableApi
 fun Metadata.icyTitle(): String? = (0 until length()).asSequence()
     .map { get(it) }
     .filterIsInstance<IcyInfo>()
