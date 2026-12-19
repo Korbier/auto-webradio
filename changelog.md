@@ -4,6 +4,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+## [1.4.1] - 2026-12-19
+
 ### Corrigé
 - Test unitaire instable « serveur injoignable » (`StreamProbeTest`) : le port testé est maintenant vérifié fermé avant la sonde, au lieu de dépendre d'un port tout juste rendu.
 - Le titre et l'interprète du morceau en cours ne s'affichaient jamais : ExoPlayer donne priorité au nom de la station sur le titre ICY. Le service lit désormais lui-même le titre ICY, le sépare en titre et artiste et le republie aux écrans, à la notification et à Android Auto à chaque nouveau morceau.
