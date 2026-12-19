@@ -7,5 +7,8 @@
         <item name="postSplashScreenTheme">@style/Theme.AutoWebradio</item>
     </style>
 
-    <style name="Theme.AutoWebradio" parent="@android:style/Theme.DeviceDefault.NoActionBar" />
+    <!-- colorPrimary : couleur d'accent reprise par Android Auto (jaune-vert « Affiche »). -->
+    <style name="Theme.AutoWebradio" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:colorPrimary">@color/icon_accent</item>
+    </style>
 </resources>
