@@ -1,26 +1,26 @@
 package fr.korbier.autowebradio.ui
 
+import android.os.SystemClock
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
 import fr.korbier.autowebradio.AppSettings
-import android.os.SystemClock
-import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTextInput
 import fr.korbier.autowebradio.BluetoothTrigger
 import fr.korbier.autowebradio.DirectoryPreview
 import fr.korbier.autowebradio.DirectoryStation
 import fr.korbier.autowebradio.DirectoryTag
 import fr.korbier.autowebradio.Lookup
 import fr.korbier.autowebradio.PairedDevice
+import fr.korbier.autowebradio.PlaybackUiState
 import fr.korbier.autowebradio.SearchOutcome
 import fr.korbier.autowebradio.SimilarResult
-import fr.korbier.autowebradio.PlaybackUiState
 import fr.korbier.autowebradio.Station
 import fr.korbier.autowebradio.ThemeMode
 import org.junit.Assume.assumeTrue
@@ -123,7 +123,11 @@ class ScreenshotsTest {
 
     @Test
     fun bluetooth() = shoot("bluetooth", dark = true) {
-        val devices = listOf(PairedDevice("Ma voiture", "AA:01"), PairedDevice("Enceinte cuisine", "AA:02"), PairedDevice("Casque", "AA:03"))
+        val devices = listOf(
+            PairedDevice("Ma voiture", "AA:01"),
+            PairedDevice("Enceinte cuisine", "AA:02"),
+            PairedDevice("Casque", "AA:03")
+        )
         val settings = AppSettings(
             bluetoothPlay = true,
             bluetoothDevices = listOf(BluetoothTrigger("Ma voiture", "AA:01", "2"), BluetoothTrigger("Enceinte cuisine", "AA:02"))
