@@ -5,6 +5,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ## [Non publié]
 
 ### Modifié
+- Android Auto : les radios s'affichent en liste (petite pochette + nom) au lieu de grosses tuiles, et la couleur d'accent de l'appli passe au jaune-vert « Affiche ».
 - Lecture au branchement Bluetooth : on choisit désormais plusieurs appareils (voiture, enceinte…) au lieu d'un seul, et chacun peut avoir sa radio à lancer ; sans radio associée, la dernière écoutée repart (même si elle était en pause). L'ancien réglage à un appareil est repris automatiquement.
 
 ### Sécurité
