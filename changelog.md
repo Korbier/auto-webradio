@@ -106,7 +106,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ### Supprimé
 - Réglage « Lire au branchement Bluetooth du véhicule », qui n'avait aucun effet : son interrupteur, ses textes et le champ `bluetoothPlay` sont retirés ; une ancienne valeur enregistrée est simplement ignorée (#46).
 
-[Non publié]: https://github.com/Korbier/auto-webradio/compare/1.4.0...HEAD
+[Non publié]: https://github.com/Korbier/auto-webradio/compare/1.4.1...HEAD
+[1.4.1]: https://github.com/Korbier/auto-webradio/compare/1.4.0...1.4.1
 [1.4.0]: https://github.com/Korbier/auto-webradio/compare/1.3.0...1.4.0
 [1.3.0]: https://github.com/Korbier/auto-webradio/compare/1.2.0...1.3.0
 [1.2.0]: https://github.com/Korbier/auto-webradio/compare/1.1.0...1.2.0
