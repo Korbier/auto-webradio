@@ -6,7 +6,6 @@ import android.os.Looper
 import android.os.SystemClock
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
-import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
@@ -222,51 +221,6 @@ class RadioService : MediaLibraryService() {
                 putLong(EXTRA_SLEEP_END, sleepEndAtMs ?: NO_SLEEP_TIMER)
             }
         )
-    }
-
-    /**
-     * Une station est un flux sans fin : « précédente » ne doit jamais revenir au début de la station
-     * courante, mais toujours passer à la station précédente (AA-03).
-     */
-    @UnstableApi
-    private class ZappingPlayer(player: Player, private val syncQueue: () -> Unit) : ForwardingPlayer(player) {
-        // La file est resynchronisée avec la liste avant chaque saut : les stations ajoutées ou réordonnées depuis y figurent (#64).
-        override fun seekToPrevious() {
-            syncQueue()
-            seekToPreviousMediaItem()
-        }
-
-        // Une coupure réseau ne doit jamais afficher d'erreur dans la voiture : la reprise est silencieuse (RE-05, RE-06).
-        override fun getPlayerError(): PlaybackException? = null
-
-        override fun seekToNext() {
-            syncQueue()
-            seekToNextMediaItem()
-        }
-
-        // Titre ICY « Artiste - Titre » publié en deux champs, pour la notification, Android Auto et l'écran (le nom de la station
-        // reste visible : artiste de repli, album et station).
-        override fun getMediaMetadata(): MediaMetadata {
-            val base = super.getMediaMetadata()
-            val stationName = currentMediaItem?.mediaMetadata?.title?.toString()
-            val track = stationName?.let { parseTrack(it, base.title?.toString()) }
-            if (stationName == null || track == null) return base
-            return base.buildUpon()
-                .setTitle(track.title)
-                .setArtist(track.artist ?: stationName)
-                .setAlbumTitle(stationName)
-                .setStation(stationName)
-                .build()
-        }
-
-        // Après une pause qui a coupé la connexion, on repart toujours au direct (IN-02, IN-03).
-        override fun play() {
-            if (playbackState == Player.STATE_IDLE && currentMediaItem != null) {
-                seekToDefaultPosition()
-                prepare()
-            }
-            super.play()
-        }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = librarySession

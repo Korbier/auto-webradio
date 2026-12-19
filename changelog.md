@@ -4,6 +4,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Corrigé
+- Le titre et l'interprète du morceau en cours ne s'affichaient jamais : ExoPlayer donne priorité au nom de la station sur le titre ICY. Le service lit désormais lui-même le titre ICY, le sépare en titre et artiste et le republie aux écrans, à la notification et à Android Auto à chaque nouveau morceau.
+
 ## [1.4.0] - 2026-12-19
 
 ### Modifié
