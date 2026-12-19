@@ -58,9 +58,10 @@ thème clair est aussi disponible ([capture](docs/screenshots/liste-clair.png)).
   radio en pause, le débranchement du casque aussi.
 - **Android Auto** : grille de grosses tuiles, boutons du volant,
   commande vocale « Mets [station] », reprise automatique à la connexion, et
-  option **« Lire au branchement Bluetooth »** (désactivée par défaut) qui
-  relance la dernière station quand le téléphone se connecte à la voiture
-  choisie.
+  option **« Lire au branchement Bluetooth »** (désactivée par défaut) : on
+  coche un ou plusieurs appareils (voiture, enceinte…) et la lecture repart
+  quand le téléphone s'y connecte, avec la radio associée à l'appareil si on
+  en a choisi une, sinon la dernière écoutée.
 - Interface en **français et anglais**, thèmes clair et sombre.
 
 ## Android Auto
