@@ -59,16 +59,25 @@ class SettingsTest {
     fun `le reglage bluetooth est desactive par defaut`() {
         val settings = SettingsRepository(MemoryStore()).load()
         assertFalse(settings.bluetoothPlay)
-        assertEquals(null, settings.bluetoothDevice)
+        assertEquals(emptyList<BluetoothTrigger>(), settings.bluetoothDevices)
     }
 
     @Test
-    fun `le reglage bluetooth et la voiture choisie sont relus`() {
+    fun `les appareils bluetooth et leur radio sont relus`() {
         val store = MemoryStore()
-        val car = PairedDevice("Ma voiture", "AA:BB:CC:DD:EE:FF")
-        SettingsRepository(store).save(AppSettings(bluetoothPlay = true, bluetoothDevice = car))
+        val devices = listOf(
+            BluetoothTrigger("Ma voiture", "AA:BB:CC:DD:EE:FF", "radio-1"),
+            BluetoothTrigger("Enceinte", "11:22:33:44:55:66")
+        )
+        SettingsRepository(store).save(AppSettings(bluetoothPlay = true, bluetoothDevices = devices))
         val loaded = SettingsRepository(store).load()
         assertTrue(loaded.bluetoothPlay)
-        assertEquals(car, loaded.bluetoothDevice)
+        assertEquals(devices, loaded.bluetoothDevices)
+    }
+
+    @Test
+    fun `l ancien reglage a un seul appareil est repris`() {
+        val store = MemoryStore(mutableMapOf("bluetooth_device_address" to "AA:BB", "bluetooth_device_name" to "Voiture"))
+        assertEquals(listOf(BluetoothTrigger("Voiture", "AA:BB")), SettingsRepository(store).load().bluetoothDevices)
     }
 }
