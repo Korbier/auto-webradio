@@ -93,9 +93,9 @@ class ScreenshotsTest {
 
     @Test
     fun explorer() = shoot("explorer", dark = true, interact = {
-        onAllNodesWithText("Style")[0].performClick()
+        onAllNodesWithText("Style", ignoreCase = true)[0].performClick()
         waitForIdle()
-        onAllNodesWithText("jazz")[0].performClick()
+        onAllNodesWithText("jazz", ignoreCase = true)[0].performClick()
     }) {
         DirectoryScreen(directoryActions(), { error("hors capture") }, { _, _, _ -> }, {})
     }
