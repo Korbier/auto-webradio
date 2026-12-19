@@ -97,6 +97,9 @@ class ScreenshotsTest {
         onAllNodesWithText("Style", ignoreCase = true)[0].performClick()
         waitForIdle()
         onAllNodesWithText("jazz", ignoreCase = true)[0].performClick()
+        waitForIdle()
+        mainClock.advanceTimeBy(3_000)
+        waitForIdle()
         mainClock.advanceTimeBy(3_000)
     }) {
         DirectoryScreen(directoryActions(), { error("hors capture") }, { _, _, _ -> }, {})
