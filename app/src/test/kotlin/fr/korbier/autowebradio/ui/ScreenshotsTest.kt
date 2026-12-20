@@ -174,6 +174,6 @@ class ScreenshotsTest {
             preview = preview,
             onPausePlayback = {}
         )
-        return StationListActions(noop, edit, directory, ShortcutActions({}, {}), FileActions({}, {})) {}
+        return StationListActions(noop, edit, directory, ShortcutActions({}, {}), FileActions({}, {}), NavActions({}, {}))
     }
 }

@@ -62,6 +62,9 @@ class EditActions(
 /** Import d'un fichier .m3u (menu +) et export de la liste affichée (barre d'action). */
 class FileActions(val onImport: () -> Unit, val onExport: (List<Station>) -> Unit)
 
+/** Ouverture des écrans annexes : réglages et aide. */
+class NavActions(val onOpenSettings: () -> Unit, val onOpenHelp: () -> Unit)
+
 /** Actions de l'écran principal, regroupées pour garder des signatures lisibles. */
 class StationListActions(
     val playback: PlaybackActions,
@@ -69,7 +72,7 @@ class StationListActions(
     val directory: DirectoryActions,
     val shortcut: ShortcutActions,
     val files: FileActions,
-    val onOpenSettings: () -> Unit
+    val nav: NavActions
 )
 
 /** Ce qui recouvre la liste : le lecteur, le formulaire d'ajout / de modification ou la confirmation de suppression. */
@@ -177,7 +180,7 @@ private fun ListBody(
             val headerActions = HeaderActions(
                 editing.onToggle,
                 AddMenuActions({ show(ListOverlay.Directory) }, { show(ListOverlay.Add) }, actions.files.onImport),
-                actions.onOpenSettings
+                actions.nav
             )
             ListHeader(header, headerActions)
             val available = remember(content.stations) { TagFilter.available(content.stations) }
@@ -209,7 +212,7 @@ private fun ListBody(
 private class HeaderState(val count: Int, val editMode: Boolean)
 
 /** Boutons de l'en-tête. */
-private class HeaderActions(val onToggleEdit: () -> Unit, val add: AddMenuActions, val onOpenSettings: () -> Unit)
+private class HeaderActions(val onToggleEdit: () -> Unit, val add: AddMenuActions, val nav: NavActions)
 
 @Composable
 private fun ListHeader(state: HeaderState, actions: HeaderActions) {
@@ -230,7 +233,8 @@ private fun ListHeader(state: HeaderState, actions: HeaderActions) {
                 style = AfficheButtonStyle(filled = state.editMode)
             )
             AddMenuButton(actions.add)
-            AfficheIconButton(AfficheIcons.Settings, stringResource(R.string.settings_title), actions.onOpenSettings)
+            AfficheIconButton(AfficheIcons.Help, stringResource(R.string.help_open), actions.nav.onOpenHelp)
+            AfficheIconButton(AfficheIcons.Settings, stringResource(R.string.settings_title), actions.nav.onOpenSettings)
         }
     }
     Rule(AfficheStroke.strong)

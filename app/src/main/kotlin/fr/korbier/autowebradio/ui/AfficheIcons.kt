@@ -30,6 +30,7 @@ object AfficheIcons {
     val Add: ImageVector = strokeIcon("add", "M12 4v16M4 12h16", 3f)
     val Settings: ImageVector =
         strokeIcon("settings", "M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M7 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0", 2.4f)
+    val Help: ImageVector = strokeIcon("help", "M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 18v.01", 2.8f)
     val Search: ImageVector = strokeIcon("search", "M4 10a6 6 0 1 0 12 0a6 6 0 1 0-12 0M15 15l5 5", 2.8f)
     val Back: ImageVector = strokeIcon("back", "M15 5l-7 7 7 7", 3f)
     val Up: ImageVector = strokeIcon("up", "M5 15l7-7 7 7", 3f)
