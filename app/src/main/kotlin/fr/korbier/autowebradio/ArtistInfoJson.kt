@@ -11,6 +11,7 @@ data class ArtistRecord(val info: ArtistInfo, val wikidataId: String?)
 /** Analyse des réponses de MusicBrainz, Wikidata et Wikipédia. Logique pure ; lève `JSONException` sur un JSON invalide. */
 object ArtistInfoJson {
     private const val MAX_BIO_CHARS = 700
+    private val WIKIDATA_ID = Regex("Q\\d+")
 
     fun parseSearch(text: String): List<ArtistHit> {
         val array = JSONObject(text).optJSONArray("artists") ?: return emptyList()
@@ -45,13 +46,11 @@ object ArtistInfoJson {
     /** Identifiant Wikidata (« Q… ») de la relation d'URL de l'artiste, s'il y en a une. */
     private fun wikidataId(json: JSONObject): String? {
         val relations = json.optJSONArray("relations") ?: return null
-        for (index in 0 until relations.length()) {
-            val relation = relations.optJSONObject(index) ?: continue
-            if (relation.optString("type") != "wikidata") continue
-            val id = relation.optJSONObject("url")?.optString("resource").orEmpty().substringAfterLast('/')
-            if (id.matches(Regex("Q\\d+"))) return id
-        }
-        return null
+        return (0 until relations.length()).asSequence()
+            .mapNotNull { relations.optJSONObject(it) }
+            .filter { it.optString("type") == "wikidata" }
+            .map { it.optJSONObject("url")?.optString("resource").orEmpty().substringAfterLast('/') }
+            .firstOrNull { WIKIDATA_ID.matches(it) }
     }
 
     /** Titre de l'article de [entity] pour chaque projet de [wikis] (ex. « frwiki »), dans l'ordre de [wikis]. */

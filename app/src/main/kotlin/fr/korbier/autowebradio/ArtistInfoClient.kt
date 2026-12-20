@@ -21,20 +21,26 @@ class ArtistInfoClient(
     }
 
     fun lookup(artist: String): Lookup<ArtistInfo?> {
-        val key = artist.trim().lowercase()
-        if (key.isEmpty()) return Lookup.Found(null)
-        synchronized(cache) { if (cache.containsKey(key)) return Lookup.Found(cache[key]) }
-        val result = try {
-            Lookup.Found(find(artist.trim()))
-        } catch (ignored: HttpStatusException) {
-            return Lookup.Unavailable
-        } catch (ignored: JSONException) {
-            return Lookup.Unavailable
-        } catch (ignored: IOException) {
-            return Lookup.Offline
+        val name = artist.trim()
+        val key = name.lowercase()
+        val cached: Lookup<ArtistInfo?>? = synchronized(cache) { if (cache.containsKey(key)) Lookup.Found(cache[key]) else null }
+        return when {
+            key.isEmpty() -> Lookup.Found(null)
+            cached != null -> cached
+            else -> request(name, key)
         }
-        synchronized(cache) { cache[key] = result.value }
-        return result
+    }
+
+    private fun request(name: String, key: String): Lookup<ArtistInfo?> = try {
+        val info = find(name)
+        synchronized(cache) { cache[key] = info }
+        Lookup.Found(info)
+    } catch (ignored: HttpStatusException) {
+        Lookup.Unavailable
+    } catch (ignored: JSONException) {
+        Lookup.Unavailable
+    } catch (ignored: IOException) {
+        Lookup.Offline
     }
 
     private fun find(artist: String): ArtistInfo? {
