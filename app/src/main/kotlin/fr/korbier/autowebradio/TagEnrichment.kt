@@ -32,9 +32,8 @@ object TagEnrichment {
 
     /** Interroge l'annuaire pour la seule [station] qui vient d'être ajoutée sans tags ; vrai si le résultat a été mémorisé. */
     suspend fun runOne(repository: StationRepository, station: Station, lookup: suspend (Station) -> Lookup<List<String>>): Boolean {
-        if (station.tagsChecked) return false
-        val result = lookup(station) as? Lookup.Found ?: return false
-        return repository.setTags(station.id, result.value) != null
+        val result = if (station.tagsChecked) null else lookup(station) as? Lookup.Found
+        return result != null && repository.setTags(station.id, result.value) != null
     }
 
     /** Retourne le nombre de stations dont les tags ont été mémorisés. */
