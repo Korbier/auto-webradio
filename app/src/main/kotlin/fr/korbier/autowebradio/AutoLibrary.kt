@@ -33,9 +33,7 @@ object AutoLibrary {
     }
 
     /** Le dossier [id], ou null pour tout autre identifiant. */
-    fun entry(id: String, stations: List<Station>): AutoEntry? {
-        return if (id == FAVORITES_ID || id == ALL_ID) folder(id, stations) else null
-    }
+    fun entry(id: String, stations: List<Station>): AutoEntry? = if (id == FAVORITES_ID || id == ALL_ID) folder(id, stations) else null
 
     /**
      * File de lecture d'une station tirée au sort parmi celles qui passent le [filter] du téléphone (toutes si le filtre ne
