@@ -72,6 +72,8 @@ class BluetoothResumeTest {
     }
 
     @Test
-    fun `sans radio le hasard ne demarre rien`() =
-        assertNull(target(address = speaker.address, settings = withStation(BluetoothResume.RANDOM), known = emptyList(), lastPlayed = null))
+    fun `sans radio le hasard ne demarre rien`() {
+        val settings = withStation(BluetoothResume.RANDOM)
+        assertNull(target(address = speaker.address, settings = settings, known = emptyList(), lastPlayed = null))
+    }
 }
