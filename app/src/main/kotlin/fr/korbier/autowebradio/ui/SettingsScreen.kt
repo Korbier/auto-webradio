@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.korbier.autowebradio.AppSettings
+import fr.korbier.autowebradio.BluetoothResume
 import fr.korbier.autowebradio.BluetoothTrigger
 import fr.korbier.autowebradio.PairedDevice
 import fr.korbier.autowebradio.R
@@ -265,13 +266,19 @@ private fun DeviceRow(device: PairedDevice, trigger: BluetoothTrigger?, stations
     }
 }
 
-/** Menu de la radio à lancer pour un appareil : « Dernière radio écoutée » ou l'une des stations. */
+/** Menu de la radio à lancer pour un appareil : « Dernière radio écoutée », un tirage au sort ou l'une des stations. */
 @Composable
 private fun StationPicker(trigger: BluetoothTrigger, stations: List<Station>, onSelect: (String?) -> Unit) {
     val colors = Affiche.colors
     var open by remember { mutableStateOf(false) }
     val last = stringResource(R.string.bluetooth_last_station)
-    val label = stations.firstOrNull { it.id == trigger.stationId }?.name ?: last
+    val random = stringResource(R.string.bluetooth_random_station)
+    val randomFavorite = stringResource(R.string.bluetooth_random_favorite)
+    val label = when (trigger.stationId) {
+        BluetoothResume.RANDOM -> random
+        BluetoothResume.RANDOM_FAVORITE -> randomFavorite
+        else -> stations.firstOrNull { it.id == trigger.stationId }?.name ?: last
+    }
     Box(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp)) {
         Text(
             text = stringResource(R.string.bluetooth_station_label, label),
@@ -285,6 +292,8 @@ private fun StationPicker(trigger: BluetoothTrigger, stations: List<Station>, on
                 onSelect(id)
             }
             DropdownMenuItem(text = { Text(last) }, onClick = { choose(null) })
+            DropdownMenuItem(text = { Text(random) }, onClick = { choose(BluetoothResume.RANDOM) })
+            DropdownMenuItem(text = { Text(randomFavorite) }, onClick = { choose(BluetoothResume.RANDOM_FAVORITE) })
             stations.forEach { station -> DropdownMenuItem(text = { Text(station.name) }, onClick = { choose(station.id) }) }
         }
     }
