@@ -4,15 +4,17 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Supprimé
+- Fiche « Infos sur l'artiste » (#141, #142, #143), jamais publiée : le plus souvent elle ne ramenait rien.
+
 ### Modifié
-- Android Auto (#144) : l'arbre de médias propose « Au hasard » (station tirée parmi celles du filtre du téléphone), un dossier « Favoris », un dossier « Styles » (un sous-dossier par tag) puis toutes les stations ; un bouton « Au hasard » est ajouté à l'écran de lecture et à la notification. Les infos sur l'artiste restent sur le téléphone (Android Auto n'a pas d'écran libre).
+- Android Auto (#144) : l'arbre de médias propose « Au hasard » (station tirée parmi celles du filtre du téléphone), un dossier « Favoris », un dossier « Styles » (un sous-dossier par tag) puis toutes les stations ; un bouton « Au hasard » est ajouté à l'écran de lecture et à la notification.
 - « Suivante » et « précédente » (écran, notification, Android Auto, volant) respectent le filtre de tags et de favoris : le filtre est mémorisé et la file de lecture le suit (la radio en cours y reste même si le filtre l'exclut).
 - Le bouton + ouvre un sous-menu qui réunit les trois accès à l'ajout d'une radio : recherche dans l'annuaire, saisie à la main et importation d'un fichier .m3u (le bouton de recherche et l'import des paramètres disparaissent).
 - L'export .m3u passe dans la barre d'action sous l'en-tête et exporte la liste affichée (filtre de tags et favoris pris en compte) ; la barre place les filtres (tags, favoris) à gauche, la radio au hasard au milieu et l'export à droite.
 - Les tags n'apparaissent plus sur l'écran du lecteur ni sous forme de pastilles dans la barre : le bouton de sélection des tags affiche le nombre de tags choisis.
 
 ### Ajouté
-- Infos sur l'artiste en cours d'écoute (#141) : un bouton « Infos sur l'artiste » du lecteur (visible quand le flux annonce un artiste) ouvre une fiche tirée de Wikipédia (description et extrait de l'article, CC BY-SA 4.0, avec lien vers l'article). Une seule demande à l'ouverture de la fiche, jamais en continu ; résultat gardé en mémoire ; aucun compte ni inscription auprès d'un service. Pas de pochettes (droits non libres). Mentions ajoutées dans Licences open source, `NOTICE` et `docs/privacy.md` ; le User-Agent des requêtes porte désormais l'adresse du projet.
 - Notifications d'importation des tags : « Importation des tags pour les stations x, y, z… » pendant la passe, puis « Tags importés » ; un interrupteur de l'écran de paramètres les active ou les coupe.
 - Favoris (#138) : « Ajouter aux favoris » / « Retirer des favoris » dans le dialogue d'appui long (avec le raccourci et les radios similaires), étoile sur les lignes favorites, et bouton étoile à deux positions à côté du bouton de tags pour n'afficher que les favoris (combinable avec le filtre de tags et avec la radio au hasard). Stockage rétrocompatible.
 - Les tags du sélecteur sont triés par ordre alphabétique.
