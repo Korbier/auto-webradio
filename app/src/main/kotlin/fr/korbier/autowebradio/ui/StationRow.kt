@@ -37,11 +37,12 @@ private val ActionSize = 48.dp
 /** Ce que la ligne affiche : la station, son rang, son état de lecture et le mode Modifier. */
 internal class StationRowState(val station: Station, val number: Int, val isCurrent: Boolean, val isPlaying: Boolean, val editMode: Boolean)
 
-/** Actions d'une ligne : toucher, appui long (raccourci d'accueil), modifier, supprimer et poignée de glisser-déposer. */
+/** Actions d'une ligne : toucher, appui long (raccourci d'accueil), favori, modifier, supprimer et poignée de glisser-déposer. */
 internal class StationRowActions(
     val onClick: () -> Unit,
     val onLongClick: () -> Unit,
     val onEdit: () -> Unit,
+    val onToggleFavorite: () -> Unit,
     val onDelete: () -> Unit,
     val dragHandle: Modifier
 )
@@ -62,7 +63,7 @@ internal fun StationRow(state: StationRowState, actions: StationRowActions, modi
         ) {
             RowIdentity(state, content, actions, Modifier.weight(1f))
             if (state.editMode) {
-                RowEditActions(state.station.name, actions)
+                RowEditActions(state.station, actions)
             } else {
                 if (state.isCurrent && state.isPlaying) {
                     EqualizerBars(active = true, color = content, modifier = Modifier.padding(horizontal = 8.dp).height(24.dp))
@@ -124,8 +125,16 @@ private fun RowIdentity(state: StationRowState, content: Color, actions: Station
 }
 
 @Composable
-private fun RowEditActions(stationName: String, actions: StationRowActions) {
+private fun RowEditActions(station: Station, actions: StationRowActions) {
+    val stationName = station.name
     val style = AfficheButtonStyle(bordered = false, size = ActionSize)
+    val favoriteLabel = if (station.favorite) R.string.favorite_remove_named else R.string.favorite_add_named
+    AfficheIconButton(
+        AfficheIcons.Star,
+        stringResource(favoriteLabel, stationName),
+        actions.onToggleFavorite,
+        style = AfficheButtonStyle(filled = station.favorite, bordered = false, size = ActionSize)
+    )
     AfficheIconButton(AfficheIcons.Edit, stringResource(R.string.edit_station_named, stationName), actions.onEdit, style = style)
     AfficheIconButton(AfficheIcons.Delete, stringResource(R.string.delete_station_named, stationName), actions.onDelete, style = style)
     val moveLabel = stringResource(R.string.move_station)
