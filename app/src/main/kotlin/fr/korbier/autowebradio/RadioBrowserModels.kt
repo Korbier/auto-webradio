@@ -144,7 +144,7 @@ object DirectoryVariants {
             .sortedByDescending { it.bitrate }
             .take(MAX_STREAMS - 1)
         val streams = if (others.isEmpty()) emptyList() else (listOf(chosen) + others).map { StreamVariant(label(it), it.streamUrl) }
-        return StationDraft(chosen.name, chosen.streamUrl, chosen.logoUrl, streams)
+        return StationDraft(chosen.name, chosen.streamUrl, chosen.logoUrl, streams, StationGroups.fromTags(chosen.tags))
     }
 
     /** « 128 kbit/s MP3 », « MP3 » sans débit connu, vide sans rien. */

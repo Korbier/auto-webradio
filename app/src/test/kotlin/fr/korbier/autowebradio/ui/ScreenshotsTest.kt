@@ -89,7 +89,7 @@ class ScreenshotsTest {
         onNode(hasSetTextAction()).performTextInput("jazz")
         mainClock.advanceTimeBy(3_000)
     }) {
-        DirectoryScreen(directoryActions(), { error("hors capture") }, { _, _, _ -> }, {})
+        DirectoryScreen(directoryActions(), { error("hors capture") }, { _, _, _, _ -> }, {})
     }
 
     @Test
@@ -102,12 +102,12 @@ class ScreenshotsTest {
         waitForIdle()
         mainClock.advanceTimeBy(3_000)
     }) {
-        DirectoryScreen(directoryActions(), { error("hors capture") }, { _, _, _ -> }, {})
+        DirectoryScreen(directoryActions(), { error("hors capture") }, { _, _, _, _ -> }, {})
     }
 
     @Test
     fun similaires() = shoot("similaires", dark = true) {
-        DirectorySimilarScreen(stations[1], directoryActions(), { error("hors capture") }, { _, _, _ -> }, {})
+        DirectorySimilarScreen(stations[1], directoryActions(), { error("hors capture") }, { _, _, _, _ -> }, {})
     }
 
     @Test
@@ -158,7 +158,7 @@ class ScreenshotsTest {
     }
 
     private fun listActions(): StationListActions {
-        val edit = EditActions({ error("hors capture") }, { _, _, _ -> }, { _, _, _, _ -> }, {}, {})
+        val edit = EditActions({ error("hors capture") }, { _, _, _, _ -> }, { _, _, _, _, _ -> }, {}, {})
         val preview = DirectoryPreview(ApplicationProvider.getApplicationContext())
         val directory = DirectoryActions(
             queries = DirectoryQueries(
@@ -171,6 +171,6 @@ class ScreenshotsTest {
             preview = preview,
             onPausePlayback = {}
         )
-        return StationListActions(noop, edit, directory, ShortcutActions {}) {}
+        return StationListActions(noop, edit, directory, ShortcutActions {}, GroupActions("") {}) {}
     }
 }

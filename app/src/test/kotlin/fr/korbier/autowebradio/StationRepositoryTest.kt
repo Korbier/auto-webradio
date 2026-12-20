@@ -165,4 +165,15 @@ class StationRepositoryTest {
         repository.add("A", listOf(high, low))
         assertEquals(0, repository.import(listOf(StationDraft("A bis", low.url, null))))
     }
+
+    @Test
+    fun `le groupe est ajoute, modifie, conserve par une modification sans groupe et importe`() {
+        val repository = StationRepository(MemoryStore())
+        val a = repository.add("A", listOf(StreamVariant("", "https://a.example/s")), null, "  Jazz ")
+        assertEquals("Jazz", repository.find(a.id)?.group)
+        assertEquals("Jazz", repository.update(a.id, "A2", "https://a.example/s", null)?.group)
+        assertEquals("Metal", repository.update(a.id, "A2", listOf(StreamVariant("", "https://a.example/s")), null, "Metal")?.group)
+        repository.import(listOf(StationDraft("B", "https://b.example/s", null, group = "Techno")))
+        assertEquals(listOf("Metal", "Techno"), repository.all().filter { it.name != "Algorythme Drum n Bass" }.map { it.group })
+    }
 }

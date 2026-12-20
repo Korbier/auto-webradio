@@ -4,6 +4,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Ajouté
+- Groupes de radios (#134) : chaque station peut avoir un groupe (genre, ambiance…), modifiable dans le formulaire (avec les groupes existants à toucher) et pré-rempli à l'import .m3u (`group-title`, sinon nom du fichier), à l'ajout depuis la recherche (premier style de l'annuaire) et à la saisie manuelle (groupe affiché). Dans la liste, on balaie de gauche à droite entre les groupes (un bandeau les nomme, le dernier groupe vu est mémorisé) et un bouton « au hasard » lance une station du groupe affiché. Le groupe est exporté dans le .m3u et le stockage reste lisible par les versions précédentes.
+
 ## [1.4.2] - 2026-12-20
 
 ### Corrigé

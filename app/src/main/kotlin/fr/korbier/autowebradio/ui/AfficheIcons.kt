@@ -38,6 +38,7 @@ object AfficheIcons {
     val Handle: ImageVector = strokeIcon("handle", "M4 7h16M4 12h16M4 17h16", 3f)
     val Check: ImageVector = strokeIcon("check", "M4 12l5 5 11-12", 3.4f)
     val Warning: ImageVector = strokeIcon("warning", "M12 5v9M12 18v1", 3.4f)
+    val Random: ImageVector = strokeIcon("random", "M3 7h4l9 10h5M3 17h4l2-2.5M14 9.5L16 7h5M18 4l3 3-3 3M18 14l3 3-3 3", 2.4f)
     val Play: ImageVector = fillIcon("play", "M6 3L21 12L6 21Z")
     val Pause: ImageVector = fillIcon("pause", "M5 4h5v16H5zM14 4h5v16h-5z")
     val Previous: ImageVector = fillIcon("previous", "M3 4h4v16H3zM21 4L8 12l13 8z")

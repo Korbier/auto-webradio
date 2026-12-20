@@ -8,22 +8,30 @@ object StationCodec {
     private const val FIELD_SEPARATOR = '\t'
     private const val BASE_FIELD_COUNT = 5
     private const val FULL_FIELD_COUNT = 7
-    private const val MAX_FIELD_COUNT = 8
+    private const val MAX_FIELD_COUNT = 9
     private const val POSITION_INDEX = 4
     private const val STREAMS_INDEX = 5
     private const val SELECTED_INDEX = 6
+    private const val GROUP_INDEX = 8
     private const val STREAM_SEPARATOR = '\u001E'
     private const val LABEL_SEPARATOR = '\u001F'
 
     /**
      * Les stations à flux unique gardent le format d'origine (5 champs, lisible par les versions précédentes) ;
      * à plusieurs flux, deux champs s'ajoutent : la liste des flux et l'indice du flux choisi.
-     * Le champ « URL » reste le premier flux. Un ancien dernier champ « 1 » (station épinglée, fonction retirée) est ignoré.
+     * Le champ « URL » reste le premier flux. Un ancien champ « 1 » (station épinglée, fonction retirée, indice 7) est ignoré.
+     * Le groupe est le champ d'indice 8 ; il n'est écrit que s'il n'est pas vide, ce qui garde le format d'avant pour les
+     * stations sans groupe. Une station à flux unique avec groupe écrit alors un champ de flux vide (repli sur l'URL).
      */
     fun encode(stations: List<Station>): String = stations.joinToString("\n") { station ->
         val base = listOf(station.id, station.name, station.streams.first().url, station.logoUrl.orEmpty(), station.position.toString())
-        val withStreams = if (station.hasChoice) base + encodeStreams(station.streams) + station.selectedIndex.toString() else base
-        withStreams.joinToString(FIELD_SEPARATOR.toString()) { escape(it) }
+        val streams = if (station.hasChoice) encodeStreams(station.streams) else ""
+        val fields = when {
+            station.group.isNotEmpty() -> base + streams + station.selectedIndex.toString() + "" + station.group
+            station.hasChoice -> base + streams + station.selectedIndex.toString()
+            else -> base
+        }
+        fields.joinToString(FIELD_SEPARATOR.toString()) { escape(it) }
     }
 
     private fun encodeStreams(streams: List<StreamVariant>): String =
@@ -63,7 +71,8 @@ object StationCodec {
             streams.ifEmpty { listOf(StreamVariant("", url)) },
             unescape(fields[3]).ifEmpty { null },
             position,
-            selected
+            selected,
+            fields.getOrNull(GROUP_INDEX)?.let(::unescape).orEmpty()
         )
         return station.copy(selected = station.selectedIndex)
     }

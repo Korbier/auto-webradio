@@ -28,9 +28,9 @@ class StationRepository(private val store: StationStore) {
 
     /** Ajoute une station avec ses flux (le premier est le flux par défaut). */
     @Synchronized
-    fun add(name: String, streams: List<StreamVariant>, logoUrl: String? = null): Station {
+    fun add(name: String, streams: List<StreamVariant>, logoUrl: String? = null, group: String = ""): Station {
         val current = stored
-        val station = Station(UUID.randomUUID().toString(), name, streams, logoUrl, current.size)
+        val station = Station(UUID.randomUUID().toString(), name, streams, logoUrl, current.size, group = StationGroups.clean(group))
         save(current + station)
         return station
     }
@@ -46,15 +46,21 @@ class StationRepository(private val store: StationStore) {
     }
 
     /**
-     * Modifie nom, flux et logo en conservant l'identifiant et la position. Le flux choisi est conservé s'il est
+     * Modifie nom, flux, logo et groupe (inchangé si null) en conservant l'identifiant et la position. Le flux choisi est conservé s'il est
      * toujours dans la liste, sinon le premier est choisi. Retourne null si la station n'existe pas.
      */
     @Synchronized
-    fun update(id: String, name: String, streams: List<StreamVariant>, logoUrl: String?): Station? {
+    fun update(id: String, name: String, streams: List<StreamVariant>, logoUrl: String?, group: String? = null): Station? {
         val current = stored
         val existing = current.firstOrNull { it.id == id } ?: return null
         val selected = streams.indexOfFirst { it.url == existing.url }.coerceAtLeast(0)
-        val updated = existing.copy(name = name, streams = streams, logoUrl = logoUrl, selected = selected)
+        val updated = existing.copy(
+            name = name,
+            streams = streams,
+            logoUrl = logoUrl,
+            selected = selected,
+            group = group?.let(StationGroups::clean) ?: existing.group
+        )
         save(current.map { if (it.id == id) updated else it })
         return updated
     }
@@ -87,7 +93,10 @@ class StationRepository(private val store: StationStore) {
     fun import(drafts: List<StationDraft>): Int {
         val current = stored
         val known = current.flatMap { station -> station.streams.map { it.url } }.toMutableSet()
-        val added = drafts.filter { known.add(it.url) }.map { Station(UUID.randomUUID().toString(), it.name, it.url, it.logoUrl) }
+        val added = drafts.filter { known.add(it.url) }.map {
+            val group = StationGroups.clean(it.group)
+            Station(UUID.randomUUID().toString(), it.name, listOf(StreamVariant("", it.url)), it.logoUrl, group = group)
+        }
         if (added.isNotEmpty()) save(current + added)
         return added.size
     }

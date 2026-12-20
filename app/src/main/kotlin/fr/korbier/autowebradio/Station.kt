@@ -6,6 +6,7 @@ data class StreamVariant(val label: String, val url: String)
 /**
  * Une station : nom, flux (au moins un ; le premier est le flux par défaut), logo optionnel (URL saisie à la main)
  * et position dans la liste (ST-01). [selected] est l'indice du flux choisi, mémorisé avec la station.
+ * [group] est un attribut propre à la station, modifiable, sans lien avec le fichier ou la recherche d'où elle vient.
  */
 data class Station(
     val id: String,
@@ -13,15 +14,17 @@ data class Station(
     val streams: List<StreamVariant>,
     val logoUrl: String? = null,
     val position: Int = 0,
-    val selected: Int = 0
+    val selected: Int = 0,
+    /** Groupe (genre, ambiance…) servant à naviguer dans la liste ; vide quand la station n'en a pas. */
+    val group: String = ""
 ) {
     init {
         require(streams.isNotEmpty()) { "Une station a au moins un flux" }
     }
 
     /** Station à flux unique. */
-    constructor(id: String, name: String, url: String, logoUrl: String? = null, position: Int = 0) :
-        this(id, name, listOf(StreamVariant("", url)), logoUrl, position)
+    constructor(id: String, name: String, url: String, logoUrl: String? = null, position: Int = 0, group: String = "") :
+        this(id, name, listOf(StreamVariant("", url)), logoUrl, position, group = group)
 
     /** Indice du flux choisi, ramené dans les bornes si la liste des flux a changé. */
     val selectedIndex: Int get() = selected.coerceIn(streams.indices)

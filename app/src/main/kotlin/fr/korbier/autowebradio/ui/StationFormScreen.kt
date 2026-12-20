@@ -43,6 +43,7 @@ import fr.korbier.autowebradio.ProbeResult
 import fr.korbier.autowebradio.R
 import fr.korbier.autowebradio.Station
 import fr.korbier.autowebradio.StationDraft
+import fr.korbier.autowebradio.StationGroups
 import fr.korbier.autowebradio.StreamUrl
 import fr.korbier.autowebradio.StreamVariant
 import fr.korbier.autowebradio.moved
@@ -62,13 +63,23 @@ private sealed interface AddStep {
 }
 
 /** Champs saisis du formulaire. */
-private class FormFields(val streams: List<StreamVariant>, val statuses: List<StreamStatus>, val name: String, val logoUrl: String)
+private class FormFields(
+    val streams: List<StreamVariant>,
+    val statuses: List<StreamStatus>,
+    val name: String,
+    val logoUrl: String,
+    val group: String
+)
+
+/** Réactions aux saisies du nom, du logo et du groupe. */
+private class FieldChanges(val onName: (String) -> Unit, val onLogo: (String) -> Unit, val onGroup: (String) -> Unit)
 
 /** État du formulaire : flux saisis, nom, logo, étape du test, et URL déjà vérifiées (saisie → URL du flux résolue). */
-private class FormState(start: StationDraft?, initial: Station?) {
+private class FormState(start: StationDraft?, initial: Station?, defaultGroup: String) {
     var streams by mutableStateOf(start?.streams?.ifEmpty { null } ?: listOf(StreamVariant("", start?.url.orEmpty())))
     var name by mutableStateOf(start?.name.orEmpty())
     var logoUrl by mutableStateOf(start?.logoUrl.orEmpty())
+    var group by mutableStateOf(if (initial != null) initial.group else start?.group?.ifEmpty { null } ?: defaultGroup)
     var step by mutableStateOf<AddStep>(AddStep.Editing)
     private var verified by mutableStateOf(initial?.streams?.associate { it.url to it.url }.orEmpty())
 
@@ -114,7 +125,7 @@ private class FormState(start: StationDraft?, initial: Station?) {
     }
 }
 
-private fun Station.toDraft() = StationDraft(name, url, logoUrl, streams.takeIf { hasChoice }.orEmpty())
+private fun Station.toDraft() = StationDraft(name, url, logoUrl, streams.takeIf { hasChoice }.orEmpty(), group)
 
 /**
  * Ajout d'une station par URL (ST-02) : l'utilisateur colle l'URL, teste la lecture, puis enregistre.
@@ -128,11 +139,12 @@ private fun Station.toDraft() = StationDraft(name, url, logoUrl, streams.takeIf 
 fun StationFormScreen(
     probe: suspend (String) -> ProbeResult,
     onDismiss: () -> Unit,
-    onSave: (name: String, streams: List<StreamVariant>, logoUrl: String?) -> Unit,
+    onSave: (name: String, streams: List<StreamVariant>, logoUrl: String?, group: String) -> Unit,
     initial: Station? = null,
     prefill: StationDraft? = null
 ) {
-    val form = remember { FormState(initial?.toDraft() ?: prefill, initial) }
+    val groups = LocalGroupChoices.current
+    val form = remember { FormState(initial?.toDraft() ?: prefill, initial, groups.current) }
     val scope = rememberCoroutineScope()
     // Pendant le test, on ne quitte pas l'écran (comme la boîte de dialogue d'avant).
     BackHandler { if (!form.testing) onDismiss() }
@@ -145,15 +157,15 @@ fun StationFormScreen(
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             FormHeader(initial != null, form.name, onDismiss, !form.testing)
             StationFormFields(
-                fields = FormFields(form.streams, form.statuses(), form.name, form.logoUrl),
+                fields = FormFields(form.streams, form.statuses(), form.name, form.logoUrl, form.group),
                 editable = !form.testing,
                 streamActions = StreamActions(
                     onChange = { index, value -> form.edit(form.streams.mapIndexed { i, old -> if (i == index) value else old }) },
                     onMove = { index, delta -> form.edit(form.streams.moved(index, delta)) },
                     onRemove = { index -> form.edit(form.streams.filterIndexed { i, _ -> i != index }) }
                 ),
-                onNameChange = { form.name = it },
-                onLogoChange = { form.logoUrl = it }
+                changes = FieldChanges({ form.name = it }, { form.logoUrl = it }, { form.group = it }),
+                knownGroups = groups.known
             )
             StatusRow(form.step)
         }
@@ -162,7 +174,11 @@ fun StationFormScreen(
             enabled = if (form.ready) form.name.isNotBlank() else form.canTest,
             testing = form.testing,
             onPrimary = {
-                if (form.ready) onSave(form.name.trim(), form.resolvedStreams(), StreamUrl.logo(form.logoUrl)) else runTest()
+                if (form.ready) {
+                    onSave(form.name.trim(), form.resolvedStreams(), StreamUrl.logo(form.logoUrl), StationGroups.clean(form.group))
+                } else {
+                    runTest()
+                }
             },
             onCancel = onDismiss
         )
@@ -188,13 +204,15 @@ private fun StationFormFields(
     fields: FormFields,
     editable: Boolean,
     streamActions: StreamActions,
-    onNameChange: (String) -> Unit,
-    onLogoChange: (String) -> Unit
+    changes: FieldChanges,
+    knownGroups: List<String>
 ) {
     Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         StreamRows(fields.streams, fields.statuses, editable, streamActions)
-        UnderlinedField(stringResource(R.string.add_name_label), fields.name, onNameChange, true, KeyboardType.Text)
-        UnderlinedField(stringResource(R.string.add_logo_label), fields.logoUrl, onLogoChange, true, KeyboardType.Uri)
+        UnderlinedField(stringResource(R.string.add_name_label), fields.name, changes.onName, true, KeyboardType.Text)
+        UnderlinedField(stringResource(R.string.add_group_label), fields.group, changes.onGroup, true, KeyboardType.Text)
+        GroupSuggestions(knownGroups, fields.group.trim(), changes.onGroup)
+        UnderlinedField(stringResource(R.string.add_logo_label), fields.logoUrl, changes.onLogo, true, KeyboardType.Uri)
     }
 }
 

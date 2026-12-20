@@ -19,6 +19,9 @@
     <string name="add_title">Add a station</string>
     <string name="add_url_label">Stream URL (or .m3u / .pls playlist)</string>
     <string name="add_name_label">Name</string>
+    <string name="add_group_label">Group (optional)</string>
+    <string name="group_none">Others</string>
+    <string name="group_random">Play a random station from this group</string>
     <string name="add_logo_label">Logo URL (optional)</string>
     <string name="add_test">Test</string>
     <string name="add_save">Save</string>

@@ -58,4 +58,23 @@ class StationM3uTest {
         val longUrl = "https://a.example/${"x".repeat(StreamUrl.MAX_URL_LENGTH)}"
         assertTrue(StationM3u.parse(longUrl).isEmpty())
     }
+
+    @Test
+    fun `le groupe vient de group-title, sinon du groupe par defaut`() {
+        val text = """
+            #EXTM3U
+            #EXTINF:-1 group-title="Jazz",A
+            https://a.example/s
+            #EXTINF:-1,B
+            https://b.example/s
+        """.trimIndent()
+        assertEquals(listOf("Jazz", "Fichier"), StationM3u.parse(text, "Fichier").map { it.group })
+        assertEquals(listOf("Jazz", ""), StationM3u.parse(text).map { it.group })
+    }
+
+    @Test
+    fun `le groupe est exporte puis relu`() {
+        val stations = listOf(Station("a", "Radio A", "https://a.example/s", null, 0, group = "Drum and bass"))
+        assertEquals(listOf("Drum and bass"), StationM3u.parse(StationM3u.export(stations)).map { it.group })
+    }
 }

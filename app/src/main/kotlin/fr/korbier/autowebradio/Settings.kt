@@ -61,6 +61,11 @@ class SettingsRepository(private val store: SettingsStore) {
         store.write(KEY_DEVICES, settings.bluetoothDevices.joinToString(RECORD_SEPARATOR.toString()) { it.encode() })
     }
 
+    /** Dernier groupe de stations affiché dans la liste (vide : aucun mémorisé ou « sans groupe »). */
+    fun lastGroup(): String = store.read(KEY_LAST_GROUP).orEmpty()
+
+    fun saveLastGroup(group: String) = store.write(KEY_LAST_GROUP, group)
+
     /** Appareils choisis ; à défaut, l'ancien réglage à un seul appareil (sans radio associée) est repris. */
     private fun loadDevices(): List<BluetoothTrigger> {
         val raw = store.read(KEY_DEVICES)
@@ -85,6 +90,7 @@ class SettingsRepository(private val store: SettingsStore) {
     private companion object {
         const val KEY_AUTO_RESUME = "auto_resume"
         const val KEY_THEME = "theme"
+        const val KEY_LAST_GROUP = "last_group"
         const val KEY_BLUETOOTH = "bluetooth_resume"
         const val KEY_DEVICES = "bluetooth_devices"
         const val RECORD_SEPARATOR = '\n'

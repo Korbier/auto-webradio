@@ -18,6 +18,9 @@
     <string name="add_title">Ajouter une station</string>
     <string name="add_url_label">URL du flux (ou playlist .m3u / .pls)</string>
     <string name="add_name_label">Nom</string>
+    <string name="add_group_label">Groupe (facultatif)</string>
+    <string name="group_none">Autres</string>
+    <string name="group_random">Lancer une station au hasard dans ce groupe</string>
     <string name="add_logo_label">URL du logo (facultatif)</string>
     <string name="add_test">Tester</string>
     <string name="add_save">Enregistrer</string>
