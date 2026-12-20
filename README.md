@@ -51,6 +51,9 @@ Bluetooth.*
 - **Radios similaires** : un appui long sur une station de votre liste propose
   de la retrouver dans Radio Browser et de lister celles qui partagent le plus
   de styles avec elle, classées par styles communs puis par popularité.
+- **Infos sur l'artiste** : quand le flux annonce un artiste, le lecteur propose une fiche
+  (type, origine, années d'activité depuis [MusicBrainz](https://musicbrainz.org/), extrait de
+  [Wikipédia](https://www.wikipedia.org/) sous CC BY-SA). Une seule demande, à l'ouverture de la fiche.
 - **Liste maîtrisée** : modification, suppression, réorganisation par
   glisser-déposer, import / export au format `.m3u`.
 - **Raccourci d'accueil** : un appui long sur n'importe quelle station propose
@@ -150,5 +153,6 @@ JetBrains Mono sont sous SIL Open Font License (voir `docs/licences/`).
 
 Le catalogue de stations de la recherche provient de
 [Radio Browser](https://www.radio-browser.info/), base communautaire ouverte ;
-AutoWebradio n'est affilié ni à Radio Browser ni à Google. Android Auto est une
+Les fiches d'artistes viennent de MusicBrainz et Wikidata (CC0) et de
+Wikipédia (extraits CC BY-SA 4.0). AutoWebradio n'est affilié ni à Radio Browser, MusicBrainz, Wikimedia ni à Google. Android Auto est une
 marque de Google LLC.
