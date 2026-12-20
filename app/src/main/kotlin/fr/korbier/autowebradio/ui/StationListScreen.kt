@@ -233,7 +233,7 @@ private fun ListHeader(state: HeaderState, actions: HeaderActions) {
             AfficheIconButton(AfficheIcons.Settings, stringResource(R.string.settings_title), actions.onOpenSettings)
         }
     }
-    Rule(5.dp)
+    Rule(AfficheStroke.strong)
 }
 
 /** Actions de la liste : la lecture et les ouvertures du formulaire de modification et de la confirmation de suppression. */

@@ -87,7 +87,7 @@ fun SettingsScreen(
         if (settings.bluetoothPlay) {
             DeviceChoice(settings.bluetoothDevices, bluetooth) { onChange(settings.copy(bluetoothDevices = it)) }
         }
-        Rule(3.dp)
+        Rule(AfficheStroke.rule)
         AboutBlock(about, Modifier.padding(top = 30.dp))
     }
 }
@@ -121,7 +121,7 @@ private fun AboutBlock(about: AboutActions, modifier: Modifier) {
             modifier = Modifier
                 .padding(top = 12.dp)
                 .fillMaxWidth()
-                .border(3.dp, colors.background)
+                .border(AfficheStroke.rule, colors.background)
                 .clickable(role = Role.Button, onClick = about.onOpenLicenses)
                 .heightIn(min = 52.dp)
                 .padding(horizontal = 12.dp)
@@ -139,10 +139,10 @@ class AboutActions(val versionName: String, val onOpenLicenses: () -> Unit)
 private fun SwitchRow(title: String, description: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     val colors = Affiche.colors
     Column {
-        Rule(3.dp)
+        Rule(AfficheStroke.rule)
         Row(Modifier.padding(vertical = 16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
-                Text(title, style = AfficheText.body(18).copy(fontWeight = FontWeight.ExtraBold))
+                Text(title, style = AfficheText.body(18).copy(fontWeight = FontWeight.Bold))
                 Text(description, style = AfficheText.body(14), modifier = Modifier.padding(top = 4.dp))
             }
             Box(
@@ -150,7 +150,7 @@ private fun SwitchRow(title: String, description: String, checked: Boolean, onCh
                 modifier = Modifier
                     .size(width = 76.dp, height = 48.dp)
                     .background(if (checked) colors.accent else Color.Transparent)
-                    .border(3.dp, colors.rule)
+                    .border(AfficheStroke.rule, colors.rule)
                     .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
                     .semantics { contentDescription = title }
             ) {
@@ -168,7 +168,7 @@ private fun SwitchRow(title: String, description: String, checked: Boolean, onCh
 @Composable
 private fun ThemeChoice(selected: ThemeMode, onSelect: (ThemeMode) -> Unit) {
     val colors = Affiche.colors
-    Row(Modifier.padding(top = 8.dp).fillMaxWidth().border(3.dp, colors.rule)) {
+    Row(Modifier.padding(top = 8.dp).fillMaxWidth().border(AfficheStroke.rule, colors.rule)) {
         ThemeMode.entries.forEach { mode ->
             val isSelected = mode == selected
             Row(
@@ -216,7 +216,7 @@ private fun DeviceChoice(selected: List<BluetoothTrigger>, bluetooth: BluetoothC
                 modifier = Modifier.padding(top = 8.dp)
             )
         } else {
-            Column(Modifier.padding(top = 8.dp).fillMaxWidth().border(3.dp, colors.rule)) {
+            Column(Modifier.padding(top = 8.dp).fillMaxWidth().border(AfficheStroke.rule, colors.rule)) {
                 bluetooth.devices.forEach { device ->
                     val trigger = selected.firstOrNull { it.address == device.address }
                     DeviceRow(device, trigger, bluetooth.stations) { updated ->

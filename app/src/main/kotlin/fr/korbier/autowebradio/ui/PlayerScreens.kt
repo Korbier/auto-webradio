@@ -60,7 +60,7 @@ fun MiniPlayer(station: Station, playback: PlaybackUiState, actions: PlaybackAct
     val colors = Affiche.colors
     val unreachable = playback.network == NetworkStatus.UNREACHABLE
     Column {
-        Rule(5.dp)
+        Rule(AfficheStroke.strong)
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth().background(colors.accent).heightIn(min = 93.dp).padding(start = 18.dp, end = 12.dp)
@@ -248,7 +248,7 @@ private fun SleepTimerRow(endsAtMs: Long?, onSleepTimer: (Int) -> Unit, sizes: P
                         .weight(1f)
                         .fillMaxHeight()
                         .background(colors.accent)
-                        .border(3.dp, colors.rule)
+                        .border(AfficheStroke.rule, colors.rule)
                         .padding(horizontal = 10.dp)
                 ) {
                     Text(
@@ -283,7 +283,7 @@ private const val COUNTDOWN_TICK_MS = 250L
 private fun SleepChip(label: String, modifier: Modifier, onClick: () -> Unit) {
     Box(
         contentAlignment = Alignment.Center,
-        modifier = modifier.fillMaxHeight().border(3.dp, Affiche.colors.rule).clickable(role = Role.Button, onClick = onClick)
+        modifier = modifier.fillMaxHeight().border(AfficheStroke.rule, Affiche.colors.rule).clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 12.dp)
     ) {
         Text(text = label, style = AfficheText.mono(14))

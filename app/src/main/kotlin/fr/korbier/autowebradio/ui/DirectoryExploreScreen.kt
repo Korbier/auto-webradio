@@ -161,7 +161,7 @@ private fun ExploreContent(
                 TagPicker(choice, tags, actions)
                 FiltersFields(choice.filters, actions)
             }
-            Rule(5.dp)
+            Rule(AfficheStroke.strong)
         }
         resultItems(ui, choice, actions, preview)
         item {
@@ -244,7 +244,7 @@ private fun TagChip(text: String, checked: Boolean, onToggle: () -> Unit) {
         modifier = Modifier
             .heightIn(min = 40.dp)
             .background(if (checked) colors.accent else colors.background)
-            .border(3.dp, colors.rule)
+            .border(AfficheStroke.rule, colors.rule)
             .toggleable(value = checked, role = Role.Checkbox, onValueChange = { onToggle() })
             .padding(horizontal = 12.dp, vertical = 8.dp)
     )

@@ -63,7 +63,7 @@ fun AfficheIconButton(
         modifier = modifier
             .size(style.size)
             .background(container)
-            .then(if (style.bordered) Modifier.border(3.dp, colors.rule) else Modifier)
+            .then(if (style.bordered) Modifier.border(AfficheStroke.rule, colors.rule) else Modifier)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label }
     ) {
@@ -89,7 +89,7 @@ fun AfficheTextButton(text: String, onClick: () -> Unit, modifier: Modifier = Mo
         contentAlignment = Alignment.Center,
         modifier = modifier
             .background(background)
-            .border(3.dp, colors.rule)
+            .border(AfficheStroke.rule, colors.rule)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
     ) {
         Text(text = text, style = AfficheText.display(20, 1f, -0.02f), color = content)

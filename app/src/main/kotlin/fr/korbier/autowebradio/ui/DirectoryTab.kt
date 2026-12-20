@@ -70,7 +70,7 @@ private fun TabCell(text: String, selected: Boolean, modifier: Modifier, onClick
         modifier = modifier
             .heightIn(min = 52.dp)
             .background(if (selected) colors.accent else colors.background)
-            .border(3.dp, colors.rule)
+            .border(AfficheStroke.rule, colors.rule)
             .selectable(selected = selected, role = Role.Tab, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 14.dp),
         textAlign = TextAlign.Center

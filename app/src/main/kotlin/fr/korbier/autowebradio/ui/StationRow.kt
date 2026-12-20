@@ -78,7 +78,7 @@ internal fun StationRow(state: StationRowState, actions: StationRowActions, modi
                 )
             }
         }
-        Rule(3.dp)
+        Rule(AfficheStroke.rule)
     }
 }
 
