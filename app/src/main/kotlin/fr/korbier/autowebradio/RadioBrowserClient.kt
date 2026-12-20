@@ -62,9 +62,14 @@ class RadioBrowserClient(private val servers: () -> List<String>, private val fe
         }
     }
 
-    /** Styles de l'annuaire pour le flux de [station] (une seule requête) ; liste vide si l'annuaire ne la connaît pas. */
-    fun tagsFor(station: Station): Lookup<List<String>> = lookup(RadioBrowserQuery.byUrl(station.streams.first().url)) { text ->
-        RadioBrowserJson.parseStations(text).firstOrNull { it.tags.isNotEmpty() }?.tags.orEmpty()
+    /**
+     * Styles et logo de l'annuaire pour le flux de [station] (une seule requête, le logo est dans la même réponse) ;
+     * rien si l'annuaire ne la connaît pas.
+     */
+    fun tagsFor(station: Station): Lookup<DirectoryInfo> = lookup(RadioBrowserQuery.byUrl(station.streams.first().url)) { text ->
+        val found = RadioBrowserJson.parseStations(text)
+        val main = found.firstOrNull { it.tags.isNotEmpty() } ?: found.firstOrNull()
+        DirectoryInfo(main?.tags.orEmpty(), found.firstNotNullOfOrNull { it.logoUrl }, main?.info() ?: StationInfo())
     }
 
     /**

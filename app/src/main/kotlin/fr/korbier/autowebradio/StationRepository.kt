@@ -136,10 +136,21 @@ fun StationRepository.update(id: String, name: String, url: String, logoUrl: Str
     update(id, name, listOf(StreamVariant("", url)), logoUrl)
 
 /** Stations dont les tags sont inconnus et que l'annuaire n'a pas encore été interrogé (au plus [limit]). */
-fun StationRepository.untagged(limit: Int): List<Station> = all().filterNot { it.tagsChecked }.take(limit)
+fun StationRepository.untagged(limit: Int): List<Station> = all().filterNot { it.tagsChecked && it.infoChecked }.take(limit)
 
 /** Enregistre le résultat de l'unique interrogation de l'annuaire pour la station (tags éventuellement vides). */
-fun StationRepository.setTags(id: String, tags: List<String>): Station? = modify(id) { it.copy(tags = tags, tagsChecked = true) }
+fun StationRepository.setTags(id: String, tags: List<String>): Station? = setInfo(id, DirectoryInfo(tags))
+
+/** Comme [setTags], et enregistre aussi le logo de l'annuaire, sans jamais écraser un logo déjà présent. */
+fun StationRepository.setInfo(id: String, info: DirectoryInfo): Station? = modify(id) {
+    it.copy(
+        tags = it.tags.ifEmpty { info.tags },
+        tagsChecked = true,
+        infoChecked = true,
+        logoUrl = it.logoUrl ?: info.logoUrl,
+        info = it.info.filledWith(info.details)
+    )
+}
 
 /** Met la station en favori, ou l'en retire. */
 fun StationRepository.setFavorite(id: String, favorite: Boolean): Station? = modify(id) { it.copy(favorite = favorite) }

@@ -6,6 +6,13 @@
     <string name="paused">Paused</string>
     <string name="connecting">Connecting…</string>
     <string name="live">Live</string>
+    <string name="info_country">Country</string>
+    <string name="info_language">Language</string>
+    <string name="info_format">Format</string>
+    <string name="info_popularity">Popularity</string>
+    <string name="info_website">Website</string>
+    <string name="info_bitrate">%1$d kbit/s</string>
+    <string name="info_clicks">%1$s listens</string>
     <string name="reconnecting">Reconnecting…</string>
     <string name="stream_unreachable">Stream unreachable. Tap play to retry.</string>
     <string name="next_station">Next station</string>

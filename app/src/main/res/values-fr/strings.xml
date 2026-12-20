@@ -5,6 +5,13 @@
     <string name="paused">En pause</string>
     <string name="connecting">Connexion…</string>
     <string name="live">En direct</string>
+    <string name="info_country">Pays</string>
+    <string name="info_language">Langue</string>
+    <string name="info_format">Format</string>
+    <string name="info_popularity">Popularité</string>
+    <string name="info_website">Site web</string>
+    <string name="info_bitrate">%1$d kbit/s</string>
+    <string name="info_clicks">%1$s écoutes</string>
     <string name="reconnecting">Reconnexion en cours…</string>
     <string name="stream_unreachable">Flux injoignable. Appuyez sur lecture pour réessayer.</string>
     <string name="next_station">Station suivante</string>

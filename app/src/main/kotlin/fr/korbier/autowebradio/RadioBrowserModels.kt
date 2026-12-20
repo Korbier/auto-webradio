@@ -18,11 +18,19 @@ data class DirectoryStation(
     /** Styles (tags) de la station, en minuscules et sans doublon. */
     val tags: List<String> = emptyList(),
     /** Popularité (nombre de clics) ; 0 quand elle est inconnue. */
-    val clickCount: Int = 0
-)
+    val clickCount: Int = 0,
+    val homepage: String? = null,
+    val language: String = ""
+) {
+    /** Ce que la station apporte à une station déjà connue (site, langue, pays, codec, débit, popularité). */
+    fun info() = StationInfo(homepage, language, country, codec, bitrate, clickCount)
+}
 
 /** Un style (tag) de l'annuaire et le nombre de stations qui le portent. */
 data class DirectoryTag(val name: String, val stationCount: Int)
+
+/** Ce que l'annuaire sait d'une station déjà connue : ses styles et, s'il y en a un, le lien de son logo. */
+data class DirectoryInfo(val tags: List<String>, val logoUrl: String? = null, val details: StationInfo = StationInfo())
 
 /** Filtres facultatifs d'une exploration : pays et langue (texte libre, comparé par inclusion côté annuaire). */
 data class DirectoryFilters(val country: String = "", val language: String = "")
@@ -72,7 +80,9 @@ object RadioBrowserJson {
                 codec = field(json, "codec").uppercase(),
                 bitrate = json.optInt("bitrate", 0).coerceAtLeast(0),
                 tags = field(json, "tags").split(',').map { it.trim().lowercase() }.filter { it.isNotEmpty() }.distinct(),
-                clickCount = json.optInt("clickcount", 0).coerceAtLeast(0)
+                clickCount = json.optInt("clickcount", 0).coerceAtLeast(0),
+                homepage = absoluteUrl(json, "homepage"),
+                language = field(json, "language").split(',').first().trim().lowercase()
             )
         }
     }

@@ -1,6 +1,7 @@
 package fr.korbier.autowebradio.ui
 
 import fr.korbier.autowebradio.DirectoryFilters
+import fr.korbier.autowebradio.DirectoryInfo
 import fr.korbier.autowebradio.DirectoryPreview
 import fr.korbier.autowebradio.DirectoryTag
 import fr.korbier.autowebradio.Lookup
@@ -18,7 +19,7 @@ class DirectoryQueries(
     /** Les radios proches d'une station de la liste (mêmes styles). */
     val similar: suspend (Station) -> Lookup<SimilarResult>,
     /** Les styles d'une station de la liste, retrouvée par son flux (une requête). */
-    val tagsFor: suspend (Station) -> Lookup<List<String>>
+    val tagsFor: suspend (Station) -> Lookup<DirectoryInfo>
 )
 
 /** Ce dont les écrans d'annuaire ont besoin : les requêtes, l'écoute d'essai et la mise en pause de la radio en cours. */

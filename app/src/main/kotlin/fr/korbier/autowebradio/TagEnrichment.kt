@@ -3,7 +3,8 @@ package fr.korbier.autowebradio
 import kotlinx.coroutines.delay
 
 /**
- * Complète les tags des stations qui n'en ont pas (import .m3u, saisie) en interrogeant Radio Browser avec parcimonie :
+ * Complète tags, logo et infos (une seule réponse de Radio Browser) des stations qui ne les ont pas (import .m3u, saisie)
+ * en interrogeant l'annuaire avec parcimonie :
  * une requête à la fois, espacées, quelques stations par lancement de l'appli, un seul essai par station (le résultat,
  * même vide, est mémorisé). Un échec réseau arrête la passe sans rien mémoriser : la station sera retentée plus tard.
  */
@@ -31,15 +32,15 @@ object TagEnrichment {
     }
 
     /** Interroge l'annuaire pour la seule [station] qui vient d'être ajoutée sans tags ; vrai si le résultat a été mémorisé. */
-    suspend fun runOne(repository: StationRepository, station: Station, lookup: suspend (Station) -> Lookup<List<String>>): Boolean {
-        val result = if (station.tagsChecked) null else lookup(station) as? Lookup.Found
-        return result != null && repository.setTags(station.id, result.value) != null
+    suspend fun runOne(repository: StationRepository, station: Station, lookup: suspend (Station) -> Lookup<DirectoryInfo>): Boolean {
+        val result = if (station.tagsChecked && station.infoChecked) null else lookup(station) as? Lookup.Found
+        return result != null && repository.setInfo(station.id, result.value) != null
     }
 
     /** Retourne le nombre de stations dont les tags ont été mémorisés. */
     suspend fun run(
         repository: StationRepository,
-        lookup: suspend (Station) -> Lookup<List<String>>,
+        lookup: suspend (Station) -> Lookup<DirectoryInfo>,
         pause: suspend () -> Unit = { delay(PAUSE_MS) },
         progress: Progress? = null
     ): Int {
@@ -51,7 +52,7 @@ object TagEnrichment {
             for (station in pending) {
                 if (done > 0) pause()
                 val result = lookup(station) as? Lookup.Found ?: break
-                repository.setTags(station.id, result.value)
+                repository.setInfo(station.id, result.value)
                 done++
             }
         } finally {

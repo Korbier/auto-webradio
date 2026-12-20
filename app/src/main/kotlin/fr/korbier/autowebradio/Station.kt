@@ -19,7 +19,11 @@ data class Station(
     /** Vrai quand les tags sont connus ou que l'annuaire a déjà été interrogé (un seul essai par station). */
     val tagsChecked: Boolean = false,
     /** Station mise en favori : la liste peut être limitée aux favoris. */
-    val favorite: Boolean = false
+    val favorite: Boolean = false,
+    /** Site, langue, pays, codec, débit et popularité de l'annuaire, quand on les connaît. */
+    val info: StationInfo = StationInfo(),
+    /** Vrai quand l'annuaire a déjà été interrogé pour le logo et les infos (un seul essai par station). */
+    val infoChecked: Boolean = false
 ) {
     init {
         require(streams.isNotEmpty()) { "Une station a au moins un flux" }
