@@ -16,6 +16,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Une radio ajoutée depuis la recherche sans tags dans l'annuaire reçoit désormais ses tags tout de suite (requête dédiée à l'ajout) au lieu d'attendre le prochain lancement de l'appli.
 
 ### Modifié
+- En mode Modifier, les quatre actions d'une radio (favori, modifier, supprimer, déplacer) passent sur une ligne sous le nom, qui retrouve toute la largeur.
 - Le bouton d'aide « ? » passe tout à droite de l'en-tête, avec un espace entre lui et le bouton de réglages.
 - Toucher dans la liste la radio en cours d'écoute la met en pause (au lieu de relancer la lecture).
 - La mise en favori se fait par une étoile à cocher ou décocher sur chaque ligne en mode Modifier ; l'entrée « Ajouter aux favoris » du menu d'appui long est retirée.

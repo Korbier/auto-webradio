@@ -57,30 +57,41 @@ internal fun StationRow(state: StationRowState, actions: StationRowActions, modi
     val background = if (state.isCurrent) colors.accent else Color.Transparent
     val content = if (state.isCurrent) colors.onAccent else colors.foreground
     Column(modifier) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().background(background).heightIn(min = RowHeight).padding(start = 18.dp, end = 8.dp)
-        ) {
-            RowIdentity(state, content, actions, Modifier.weight(1f))
+        Column(Modifier.fillMaxWidth().background(background)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth().heightIn(min = RowHeight).padding(start = 18.dp, end = 8.dp)
+            ) {
+                RowIdentity(state, content, actions, Modifier.weight(1f))
+                if (!state.editMode) RowTrailing(state, content)
+            }
+            // Mode Modifier : les actions ont leur propre ligne sous le nom, qui garde ainsi toute la largeur.
             if (state.editMode) {
-                RowEditActions(state.station, actions)
-            } else {
-                if (state.isCurrent && state.isPlaying) {
-                    EqualizerBars(active = true, color = content, modifier = Modifier.padding(horizontal = 8.dp).height(24.dp))
-                }
-                if (state.station.favorite) {
-                    Icon(AfficheIcons.Star, stringResource(R.string.favorite_label), Modifier.size(18.dp), tint = content)
-                }
-                Text(
-                    text = state.number.toString().padStart(2, '0'),
-                    style = AfficheText.mono(14),
-                    color = content,
-                    modifier = Modifier.width(36.dp).padding(start = 4.dp)
-                )
+                Row(
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth().padding(end = 8.dp, bottom = 6.dp)
+                ) { RowEditActions(state.station, actions) }
             }
         }
         Rule(AfficheStroke.rule)
     }
+}
+
+@Composable
+private fun RowTrailing(state: StationRowState, content: Color) {
+    if (state.isCurrent && state.isPlaying) {
+        EqualizerBars(active = true, color = content, modifier = Modifier.padding(horizontal = 8.dp).height(24.dp))
+    }
+    if (state.station.favorite) {
+        Icon(AfficheIcons.Star, stringResource(R.string.favorite_label), Modifier.size(18.dp), tint = content)
+    }
+    Text(
+        text = state.number.toString().padStart(2, '0'),
+        style = AfficheText.mono(14),
+        color = content,
+        modifier = Modifier.width(36.dp).padding(start = 4.dp)
+    )
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -107,7 +118,7 @@ private fun RowIdentity(state: StationRowState, content: Color, actions: Station
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(
                 text = state.station.name,
-                style = AfficheText.display(if (state.editMode) 24 else 30, 1f, -0.035f),
+                style = AfficheText.display(30, 1f, -0.035f),
                 color = content,
                 maxLines = if (state.editMode) 2 else 1,
                 overflow = if (state.isPlaying && !state.editMode) TextOverflow.Clip else TextOverflow.Ellipsis,
