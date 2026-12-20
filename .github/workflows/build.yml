@@ -36,6 +36,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: AutoWebradio-apk
+          retention-days: 7
           path: app/build/outputs/apk/debug/app-debug.apk
 
   test:
@@ -59,6 +60,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: rapport-tests-unitaires
+          retention-days: 7
           path: app/build/reports/tests/testDebugUnitTest/
 
   quality:
@@ -91,6 +93,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: rapports-qualite
+          retention-days: 7
           path: |
             app/build/reports/lint-results-debug.*
             app/build/reports/ktlint/
@@ -134,4 +137,5 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: rapport-trivy
+          retention-days: 7
           path: trivy-report.txt
