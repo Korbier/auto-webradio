@@ -15,6 +15,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Une radio ajoutée depuis la recherche sans tags dans l'annuaire reçoit désormais ses tags tout de suite (requête dédiée à l'ajout) au lieu d'attendre le prochain lancement de l'appli.
 
 ### Modifié
+- Les artefacts de la CI (APK de debug, rapports de tests, de qualité et Trivy) sont conservés 7 jours au lieu de 90 ; les fichiers des Releases ne sont pas concernés.
 - L'écran du lecteur affiche des barres d'égaliseur animées dans l'étiquette d'état tant que la lecture est en cours ; elles s'immobilisent en pause, en connexion ou hors réseau.
 - Les tags de la station reviennent sur l'écran du lecteur (retirés par erreur avec la ligne de tags de la barre de filtre, #140).
 - Identité « Affiche » plus fine (#147) : filets de 1,5 px au lieu de 3 (2 px pour les séparateurs forts, 1 px pour les cases), titres en Bricolage Grotesque Bold au lieu d'ExtraBold (police variable, remplace les deux fichiers statiques). Couleurs, angles droits et pochettes inchangés.
