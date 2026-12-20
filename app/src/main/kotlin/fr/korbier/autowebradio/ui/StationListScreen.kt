@@ -272,7 +272,11 @@ private fun StationList(
             StationRow(
                 state = StationRowState(station, reorder.items.indexOf(station) + 1, isCurrent, isCurrent && playback.isPlaying, editMode),
                 actions = StationRowActions(
-                    onClick = { callbacks.actions.playback.onPlayStation(station) },
+                    onClick = {
+                        // Un second appui sur la radio en cours d'écoute la met en pause.
+                        val playbackActions = callbacks.actions.playback
+                        if (isCurrent && playback.isPlaying) playbackActions.onTogglePlayPause() else playbackActions.onPlayStation(station)
+                    },
                     onLongClick = { callbacks.onShortcut(station) },
                     onEdit = { callbacks.onEdit(station) },
                     onToggleFavorite = { callbacks.actions.shortcut.onToggleFavorite(station) },
