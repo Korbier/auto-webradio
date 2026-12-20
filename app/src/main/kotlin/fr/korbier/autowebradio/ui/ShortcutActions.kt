@@ -9,7 +9,7 @@ import androidx.compose.ui.res.stringResource
 import fr.korbier.autowebradio.R
 import fr.korbier.autowebradio.Station
 
-/** Actions de l'appui long : création du raccourci d'écran d'accueil d'une station ; mise en favori ou retrait (étoile du mode Modifier). */
+/** Actions de l'appui long : raccourci d'accueil d'une station ; favori (étoile du mode Modifier, hors menu). */
 class ShortcutActions(val onCreateShortcut: (Station) -> Unit, val onToggleFavorite: (Station) -> Unit)
 
 /** Ouverte par un appui long sur une ligne : propose un raccourci d'écran d'accueil ou des radios similaires. */
