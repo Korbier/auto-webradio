@@ -8,6 +8,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Fiche « Infos sur l'artiste » (#141, #142, #143), jamais publiée : le plus souvent elle ne ramenait rien.
 
 ### Modifié
+- Les tags de la station reviennent sur l'écran du lecteur (retirés par erreur avec la ligne de tags de la barre de filtre, #140).
 - Android Auto (#144) : l'arbre de médias se réduit à deux listes, « Favoris » et « Toutes les radios » (le groupement par tag, qui donnait trop de dossiers d'une seule radio, est abandonné), chacune commençant par une entrée « Au hasard » qui tire une station dans cette liste ; un bouton « Au hasard » (station tirée parmi celles du filtre du téléphone) est ajouté à l'écran de lecture et à la notification.
 - « Suivante » et « précédente » (écran, notification, Android Auto, volant) respectent le filtre de tags et de favoris : le filtre est mémorisé et la file de lecture le suit (la radio en cours y reste même si le filtre l'exclut).
 - Le bouton + ouvre un sous-menu qui réunit les trois accès à l'ajout d'une radio : recherche dans l'annuaire, saisie à la main et importation d'un fichier .m3u (le bouton de recherche et l'import des paramètres disparaissent).
