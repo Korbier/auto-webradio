@@ -69,6 +69,23 @@ class TagFilterTest {
     }
 
     @Test
+    fun `run one fetches tags of a station added without any`() = runBlocking {
+        val store = object : StationStore {
+            var text: String? = null
+            override fun read() = text
+            override fun write(value: String) {
+                text = value
+            }
+        }
+        val repository = StationRepository(store)
+        val added = repository.add("Une", listOf(StreamVariant("", "https://une.example/s")))
+        assertEquals(false, TagEnrichment.runOne(repository, added) { Lookup.Offline })
+        assertEquals(true, TagEnrichment.runOne(repository, added) { Lookup.Found(listOf("jazz")) })
+        assertEquals(listOf("jazz"), repository.find(added.id)!!.tags)
+        assertEquals(false, TagEnrichment.runOne(repository, repository.find(added.id)!!) { Lookup.Found(listOf("x")) })
+    }
+
+    @Test
     fun `codec round trips tags and reads old lines`() {
         val tagged = station("a", "jazz", "swing").copy(tagsChecked = true)
         val checkedEmpty = station("b").copy(tagsChecked = true)
