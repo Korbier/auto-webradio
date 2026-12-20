@@ -286,16 +286,18 @@ class RadioService : MediaLibraryService() {
         @UnstableApi
         override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
             val builder = MediaSession.ConnectionResult.AcceptedResultBuilder(session)
+            val commands = MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon()
+                .add(randomCommand)
             if (controller.isFrom(packageName)) {
-                builder.setAvailableSessionCommands(
-                    MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon()
-                        .add(SessionCommand(ACTION_SLEEP_TIMER, Bundle.EMPTY))
-                        .add(SessionCommand(ACTION_RELOAD_STATION, Bundle.EMPTY))
-                        .build()
-                )
+                commands.add(SessionCommand(ACTION_SLEEP_TIMER, Bundle.EMPTY)).add(SessionCommand(ACTION_RELOAD_STATION, Bundle.EMPTY))
             }
-            return builder.build()
+            // Bouton « Au hasard » de l'écran de lecture (Android Auto, notification) : seul le hasard est ouvert à tous.
+            return builder.setAvailableSessionCommands(commands.build())
+                .setCustomLayout(ImmutableList.of(randomButton(this@RadioService, randomCommand)))
+                .build()
         }
+
+        private val randomCommand = SessionCommand(ACTION_RANDOM, Bundle.EMPTY)
 
         @UnstableApi
         override fun onCustomCommand(
@@ -305,6 +307,10 @@ class RadioService : MediaLibraryService() {
             args: Bundle
         ): ListenableFuture<SessionResult> {
             val code = when {
+                customCommand.customAction == ACTION_RANDOM -> {
+                    player.playRandom(repository.all(), filters.load()) { it.item() }
+                    SessionResult.RESULT_SUCCESS
+                }
                 !controller.isFrom(packageName) -> SessionError.ERROR_PERMISSION_DENIED
                 customCommand.customAction == ACTION_SLEEP_TIMER -> {
                     sleepTimer.start(args.getInt(EXTRA_SLEEP_MINUTES).coerceIn(0, MAX_SLEEP_MINUTES))
@@ -365,6 +371,7 @@ class RadioService : MediaLibraryService() {
             }
         }
 
+        @UnstableApi
         override fun onGetChildren(
             session: MediaLibrarySession,
             browser: MediaSession.ControllerInfo,
@@ -373,7 +380,9 @@ class RadioService : MediaLibraryService() {
             pageSize: Int,
             params: LibraryParams?
         ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = Futures.immediateFuture(
-            LibraryResult.ofItemList(ImmutableList.copyOf(repository.all().map { it.item() }), params)
+            AutoLibrary.children(parentId, repository.all())?.let { entries ->
+                LibraryResult.ofItemList(ImmutableList.copyOf(entries.map { it.toMediaItem(this@RadioService) { s -> s.item() } }), params)
+            } ?: LibraryResult.ofError(SessionError.ERROR_BAD_VALUE)
         )
 
         @UnstableApi
@@ -382,7 +391,13 @@ class RadioService : MediaLibraryService() {
             browser: MediaSession.ControllerInfo,
             mediaId: String
         ): ListenableFuture<LibraryResult<MediaItem>> {
-            val item = if (mediaId == ROOT_ID) root else repository.find(mediaId)?.item()
+            val stations = repository.all()
+            val item = if (mediaId == ROOT_ID) {
+                root
+            } else {
+                (AutoLibrary.entry(mediaId, stations) ?: repository.find(mediaId)?.let(AutoEntry::Item))
+                    ?.toMediaItem(this@RadioService) { it.item() }
+            }
             return Futures.immediateFuture(
                 if (item != null) {
                     LibraryResult.ofItem(item, null)
@@ -420,7 +435,11 @@ class RadioService : MediaLibraryService() {
             val item = mediaItems.singleOrNull()
             val searchQuery = item?.requestMetadata?.searchQuery
             if (searchQuery != null) return resolveVoiceSearch(stations, searchQuery)
-            val queue = item?.let { StationQueue.of(filters.load().visible(stations, it.mediaId), it.mediaId) }
+            val queue = if (item?.mediaId == AutoLibrary.RANDOM_ID) {
+                AutoLibrary.randomQueue(stations, filters.load(), player.currentMediaItem?.mediaId)
+            } else {
+                item?.let { StationQueue.of(filters.load().visible(stations, it.mediaId), it.mediaId) }
+            }
             // Un élément inconnu n'est jamais transmis tel quel au lecteur (#88).
             val resolved = mediaItems.mapNotNull { repository.find(it.mediaId)?.item() }
             return when {
@@ -451,7 +470,7 @@ class RadioService : MediaLibraryService() {
     }
 
     companion object {
-        private const val ROOT_ID = "root"
+        private const val ROOT_ID = AutoLibrary.ROOT_ID
         private const val LOGO_NOTIFY_DELAY_MS = 500L
 
         /** Clé des extras de session portant le [NetworkStatus] vers l'écran du téléphone. */
@@ -465,6 +484,7 @@ class RadioService : MediaLibraryService() {
         const val ACTION_SLEEP_TIMER = "fr.korbier.autowebradio.SLEEP_TIMER"
         const val EXTRA_SLEEP_MINUTES = "minutes"
         private const val MAX_SLEEP_MINUTES = 24 * 60
+        const val ACTION_RANDOM = "fr.korbier.autowebradio.RANDOM"
         const val ACTION_RELOAD_STATION = "fr.korbier.autowebradio.RELOAD_STATION"
         const val EXTRA_STATION_ID = "station_id"
     }

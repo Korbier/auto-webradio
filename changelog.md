@@ -5,6 +5,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ## [Non publié]
 
 ### Modifié
+- Android Auto (#144) : l'arbre de médias propose « Au hasard » (station tirée parmi celles du filtre du téléphone), un dossier « Favoris », un dossier « Styles » (un sous-dossier par tag) puis toutes les stations ; un bouton « Au hasard » est ajouté à l'écran de lecture et à la notification. Les infos sur l'artiste restent sur le téléphone (Android Auto n'a pas d'écran libre).
 - « Suivante » et « précédente » (écran, notification, Android Auto, volant) respectent le filtre de tags et de favoris : le filtre est mémorisé et la file de lecture le suit (la radio en cours y reste même si le filtre l'exclut).
 - Le bouton + ouvre un sous-menu qui réunit les trois accès à l'ajout d'une radio : recherche dans l'annuaire, saisie à la main et importation d'un fichier .m3u (le bouton de recherche et l'import des paramètres disparaissent).
 - L'export .m3u passe dans la barre d'action sous l'en-tête et exporte la liste affichée (filtre de tags et favoris pris en compte) ; la barre place les filtres (tags, favoris) à gauche, la radio au hasard au milieu et l'export à droite.
