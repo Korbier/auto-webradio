@@ -4,17 +4,18 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
-### Supprimé
-- Fiche « Infos sur l'artiste » (#141, #142, #143), jamais publiée : le plus souvent elle ne ramenait rien.
+## [1.5.0] - 2026-12-20
 
 ### Ajouté
 - Réglage Bluetooth : la radio associée à un appareil peut aussi être « Une radio au hasard » ou « Une radio au hasard parmi les favoris » (sans favori, tirage dans toute la liste ; la dernière radio écoutée est évitée) ; les réglages déjà enregistrés restent valables.
 - Un écran d'aide décrit l'interface (écoute, ajout, appui long, mode Modifier, tags et favoris, lecteur, réglages, Android Auto) ; il s'ouvre par un bouton « ? » à côté du bouton de réglages.
 - Le logo d'une radio est récupéré en même temps que ses tags (même réponse de Radio Browser, sans requête de plus), à l'import comme à l'ajout, sauf si la radio a déjà un logo saisi ; la pochette générée reste en repli.
 - Le lecteur affiche une fiche de la radio (pays, langue, format et débit, popularité, site web cliquable), récupérée avec les tags dans la même réponse de Radio Browser ; les radios déjà présentes sont complétées peu à peu (12 par lancement).
-
-### Corrigé
-- Une radio ajoutée depuis la recherche sans tags dans l'annuaire reçoit désormais ses tags tout de suite (requête dédiée à l'ajout) au lieu d'attendre le prochain lancement de l'appli.
+- Notifications d'importation des tags : « Importation des tags pour les stations x, y, z… » pendant la passe, puis « Tags importés » ; un interrupteur de l'écran de paramètres les active ou les coupe.
+- Favoris (#138) : « Ajouter aux favoris » / « Retirer des favoris » dans le dialogue d'appui long (avec le raccourci et les radios similaires), étoile sur les lignes favorites, et bouton étoile à deux positions à côté du bouton de tags pour n'afficher que les favoris (combinable avec le filtre de tags et avec la radio au hasard). Stockage rétrocompatible.
+- Les tags du sélecteur sont triés par ordre alphabétique.
+- Le sélecteur de tags a un bouton « Effacer la sélection » toujours visible (grisé sans sélection).
+- Filtre de la liste par tags (#136) : une barre sous l'en-tête propose un sélecteur multi-choix parmi les tags existants des radios de l'appli (pas de saisie libre), affiche les tags choisis (toucher un tag le retire) et un bouton « radio au hasard » parmi les radios filtrées. Les tags Radio Browser sont conservés à l'ajout depuis l'annuaire ; pour les autres stations (import .m3u, saisie), l'appli les demande à Radio Browser avec parcimonie (12 stations au plus par lancement, une requête toutes les 3 s, un seul essai par station, résultat mémorisé). Le stockage reste compatible avec les anciennes données, et l'export/import .m3u transporte les tags (`group-title`).
 
 ### Modifié
 - En mode Modifier, les quatre actions d'une radio (favori, modifier, supprimer, déplacer) passent sur une ligne sous le nom, qui retrouve toute la largeur.
@@ -30,15 +31,13 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Le bouton + ouvre un sous-menu qui réunit les trois accès à l'ajout d'une radio : recherche dans l'annuaire, saisie à la main et importation d'un fichier .m3u (le bouton de recherche et l'import des paramètres disparaissent).
 - L'export .m3u passe dans la barre d'action sous l'en-tête et exporte la liste affichée (filtre de tags et favoris pris en compte) ; la barre place les filtres (tags, favoris) à gauche, la radio au hasard au milieu et l'export à droite.
 - Les tags n'apparaissent plus sur l'écran du lecteur ni sous forme de pastilles dans la barre : le bouton de sélection des tags affiche le nombre de tags choisis.
+- Version 1.5.0 (`versionName`, `versionCode` 10500).
 
-### Ajouté
-- Notifications d'importation des tags : « Importation des tags pour les stations x, y, z… » pendant la passe, puis « Tags importés » ; un interrupteur de l'écran de paramètres les active ou les coupe.
-- Favoris (#138) : « Ajouter aux favoris » / « Retirer des favoris » dans le dialogue d'appui long (avec le raccourci et les radios similaires), étoile sur les lignes favorites, et bouton étoile à deux positions à côté du bouton de tags pour n'afficher que les favoris (combinable avec le filtre de tags et avec la radio au hasard). Stockage rétrocompatible.
-- Les tags du sélecteur sont triés par ordre alphabétique.
-- Le sélecteur de tags a un bouton « Effacer la sélection » toujours visible (grisé sans sélection).
+### Corrigé
+- Une radio ajoutée depuis la recherche sans tags dans l'annuaire reçoit désormais ses tags tout de suite (requête dédiée à l'ajout) au lieu d'attendre le prochain lancement de l'appli.
 
-### Ajouté
-- Filtre de la liste par tags (#136) : une barre sous l'en-tête propose un sélecteur multi-choix parmi les tags existants des radios de l'appli (pas de saisie libre), affiche les tags choisis (toucher un tag le retire) et un bouton « radio au hasard » parmi les radios filtrées. Les tags Radio Browser sont conservés à l'ajout depuis l'annuaire ; pour les autres stations (import .m3u, saisie), l'appli les demande à Radio Browser avec parcimonie (12 stations au plus par lancement, une requête toutes les 3 s, un seul essai par station, résultat mémorisé). Le stockage reste compatible avec les anciennes données, et l'export/import .m3u transporte les tags (`group-title`).
+### Supprimé
+- Fiche « Infos sur l'artiste » (#141, #142, #143), jamais publiée : le plus souvent elle ne ramenait rien.
 
 ## [1.4.2] - 2026-12-20
 
@@ -147,7 +146,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ### Supprimé
 - Réglage « Lire au branchement Bluetooth du véhicule », qui n'avait aucun effet : son interrupteur, ses textes et le champ `bluetoothPlay` sont retirés ; une ancienne valeur enregistrée est simplement ignorée (#46).
 
-[Non publié]: https://github.com/Korbier/auto-webradio/compare/1.4.2...HEAD
+[Non publié]: https://github.com/Korbier/auto-webradio/compare/1.5.0...HEAD
+[1.5.0]: https://github.com/Korbier/auto-webradio/compare/1.4.2...1.5.0
 [1.4.2]: https://github.com/Korbier/auto-webradio/compare/1.4.1...1.4.2
 [1.4.1]: https://github.com/Korbier/auto-webradio/compare/1.4.0...1.4.1
 [1.4.0]: https://github.com/Korbier/auto-webradio/compare/1.3.0...1.4.0
