@@ -32,7 +32,6 @@
     <string name="error_no_data">The server answered but sent no audio.</string>
     <string name="edit_title">Edit station</string>
     <string name="move_station">Drag to reorder</string>
-    <string name="import_list">Import</string>
     <string name="export_list">Export</string>
     <string name="export_done">List exported.</string>
     <string name="export_failed">Export failed.</string>
@@ -78,12 +77,10 @@
     <string name="open_player">Open the player</string>
     <string name="close_player">Close the player</string>
     <string name="previous_station">Previous station</string>
-    <string name="settings_list">List</string>
     <string name="setting_on">ON</string>
     <string name="setting_off">OFF</string>
     <string name="tags_pick">Filter by tags</string>
     <string name="tags_random">Random station</string>
-    <string name="tags_none">All tags</string>
     <string name="tags_empty">No tags yet. Stations added from the directory bring theirs; the others are looked up gradually.</string>
     <string name="tags_clear">Clear selection</string>
     <string name="favorite_add">Add to favorites</string>
@@ -92,7 +89,6 @@
     <string name="favorites_filter_on">Show favorites only</string>
     <string name="favorites_filter_off">Show all stations</string>
     <string name="tags_done">OK</string>
-    <string name="directory_open">Search for a station</string>
     <string name="directory_title">Search for a station</string>
     <string name="directory_query_label">Station name</string>
     <string name="directory_hint">Type at least 2 letters of a station name.</string>
@@ -160,4 +156,13 @@
     <string name="artist_info_sources">Sources: MusicBrainz (musicbrainz.org, open CC0 data) and Wikipedia (CC BY-SA 4.0). This information may be incomplete or about a namesake.</string>
     <string name="licenses_artist_info_title">Artist information</string>
     <string name="licenses_artist_info">Artist info uses MusicBrainz (core data, CC0), Wikidata (CC0) and Wikipedia (excerpts under the CC BY-SA 4.0 license, linked to the article and its history). AutoWebradio is not affiliated with any of these services.</string>
+    <string name="add_menu_search">Search for a station</string>
+    <string name="add_menu_manual">Enter manually</string>
+    <string name="add_menu_import">Import an .m3u file</string>
+    <string name="export_empty">No station to export.</string>
+    <string name="tag_import_channel">Tag import</string>
+    <string name="tag_import_running">Importing tags for stations %1$s</string>
+    <string name="tag_import_done">Tags imported</string>
+    <string name="setting_tag_notifications">Tag notifications</string>
+    <string name="setting_tag_notifications_desc">Shows a notification while the stations\' tags are being imported, and when it is done.</string>
 </resources>

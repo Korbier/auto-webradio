@@ -30,6 +30,7 @@ class RadioService : MediaLibraryService() {
 
     private lateinit var player: ExoPlayer
     private lateinit var repository: StationRepository
+    private lateinit var filters: ListFilterRepository
     private lateinit var lastPlayback: LastPlaybackRepository
     private var librarySession: MediaLibrarySession? = null
     private lateinit var networkWatcher: NetworkWatcher
@@ -48,6 +49,7 @@ class RadioService : MediaLibraryService() {
     override fun onCreate() {
         super.onCreate()
         repository = StationRepository(SharedPreferencesStationStore(this))
+        filters = ListFilterRepository(SharedPreferencesSettingsStore(this))
         covers = CoverArtwork(this)
         // Un logo prêt (téléchargé en arrière-plan) remplace la pochette générée dans la navigation de la voiture.
         // Les logos prêts sont regroupés : une seule mise à jour de la liste par demi-seconde, pas une par logo.
@@ -76,7 +78,10 @@ class RadioService : MediaLibraryService() {
         restoreLastStation()
         setUpAudioFocus()
         player.addListener(LastPlaybackSaver())
-        val zapping = ZappingPlayer(player) { player.syncQueue(repository.all()) { it.item() } }
+        val zapping = ZappingPlayer(player) {
+            // Suivante / précédente respectent le filtre (tags, favoris) choisi sur l'écran de la liste.
+            player.syncQueue(filters.load().visible(repository.all(), player.currentMediaItem?.mediaId)) { it.item() }
+        }
         librarySession = MediaLibrarySession.Builder(this, zapping, LibraryCallback()).build()
         // Pictogramme monochrome de la barre d'état et de la notification média (le cadran).
         val notificationProvider = DefaultMediaNotificationProvider.Builder(this).build()
@@ -415,7 +420,7 @@ class RadioService : MediaLibraryService() {
             val item = mediaItems.singleOrNull()
             val searchQuery = item?.requestMetadata?.searchQuery
             if (searchQuery != null) return resolveVoiceSearch(stations, searchQuery)
-            val queue = item?.let { StationQueue.of(stations, it.mediaId) }
+            val queue = item?.let { StationQueue.of(filters.load().visible(stations, it.mediaId), it.mediaId) }
             // Un élément inconnu n'est jamais transmis tel quel au lecteur (#88).
             val resolved = mediaItems.mapNotNull { repository.find(it.mediaId)?.item() }
             return when {

@@ -156,7 +156,6 @@ fun PlayerScreen(station: Station, playback: PlaybackUiState, actions: PlaybackA
                         modifier = Modifier.padding(top = sizes.gap).fillMaxWidth().height(sizes.button)
                     )
                 }
-                TagsLine(station.tags, Modifier.padding(top = sizes.gap))
                 if (station.hasChoice) {
                     QualityRow(
                         station = station,

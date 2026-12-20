@@ -33,11 +33,9 @@ import fr.korbier.autowebradio.ui.AutoWebradioTheme
 import fr.korbier.autowebradio.ui.BluetoothChoices
 import fr.korbier.autowebradio.ui.DirectoryActions
 import fr.korbier.autowebradio.ui.DirectoryQueries
-import fr.korbier.autowebradio.ui.EditActions
 import fr.korbier.autowebradio.ui.FileActions
 import fr.korbier.autowebradio.ui.LicensesScreen
 import fr.korbier.autowebradio.ui.LocalArtistInfoSource
-import fr.korbier.autowebradio.ui.PlaybackActions
 import fr.korbier.autowebradio.ui.SettingsScreen
 import fr.korbier.autowebradio.ui.StationListActions
 import fr.korbier.autowebradio.ui.StationListScreen
@@ -72,11 +70,12 @@ private fun AutoWebradioRoot() {
     val repository = remember { StationRepository(SharedPreferencesStationStore(context)) }
     var stations by remember { mutableStateOf(repository.all()) }
     val refresh = { stations = repository.all() }
-    val files = rememberImportExport(repository, refresh)
     AutoWebradioTheme(settings.theme) {
         when (screen) {
             Screen.LIST -> CompositionLocalProvider(LocalArtistInfoSource provides rememberArtistInfoSource()) {
-                AutoWebradioApp(repository, stations, refresh) { screen = Screen.SETTINGS }
+                AutoWebradioApp(repository, stations, refresh, rememberImportExport(repository, refresh)) {
+                    screen = Screen.SETTINGS
+                }
             }
             Screen.SETTINGS -> SettingsScreen(
                 settings = settings,
@@ -84,7 +83,6 @@ private fun AutoWebradioRoot() {
                     settings = it
                     settingsRepository.save(it)
                 },
-                files = files,
                 bluetooth = rememberBluetoothChoices(settings, stations) {
                     settings = it
                     settingsRepository.save(it)
@@ -98,7 +96,13 @@ private fun AutoWebradioRoot() {
 }
 
 @Composable
-private fun AutoWebradioApp(repository: StationRepository, stations: List<Station>, refresh: () -> Unit, onOpenSettings: () -> Unit) {
+private fun AutoWebradioApp(
+    repository: StationRepository,
+    stations: List<Station>,
+    refresh: () -> Unit,
+    files: FileActions,
+    onOpenSettings: () -> Unit
+) {
     val context = LocalContext.current
     val playback = remember { PlaybackConnection(context) }
     DisposableEffect(playback) { onDispose { playback.release() } }
@@ -112,50 +116,33 @@ private fun AutoWebradioApp(repository: StationRepository, stations: List<Statio
     }
 
     // Tags des stations qui n'en ont pas : quelques requêtes espacées par lancement, un seul essai par station.
-    LaunchedEffect(directory) { if (TagEnrichment.run(repository, directory.queries.tagsFor) > 0) refresh() }
+    // Une notification (réglable dans les paramètres) annonce la passe et sa fin.
+    val notifier = remember {
+        val settings = SettingsRepository(SharedPreferencesSettingsStore(context))
+        TagImportNotifier(context) { settings.load().tagNotifications }
+    }
+    LaunchedEffect(directory) { if (TagEnrichment.run(repository, directory.queries.tagsFor, progress = notifier) > 0) refresh() }
+
+    // Le filtre est mémorisé : le service de lecture le relit pour « suivante » / « précédente ».
+    val filters = remember { ListFilterRepository(SharedPreferencesSettingsStore(context)) }
+    var filter by remember { mutableStateOf(filters.load()) }
 
     StationListScreen(
         stations = stations,
         playback = playback.state,
         actions = StationListActions(
-            playback = PlaybackActions(
-                onPlayStation = playback::play,
-                onTogglePlayPause = playback::togglePlayPause,
-                onNext = playback::next,
-                onPrevious = playback::previous,
-                onSleepTimer = playback::setSleepTimer,
-                onSelectStream = { station, index ->
-                    repository.select(station.id, index)
-                    refresh()
-                    playback.reloadStation(station.id)
-                }
-            ),
-            edit = EditActions(
-                probeStream = { input -> StreamProbe.probe(input) },
-                onAddStation = { name, streams, logoUrl, tags ->
-                    repository.add(name, streams, logoUrl, tags)
-                    refresh()
-                },
-                onEditStation = { station, name, streams, logoUrl, tags ->
-                    if (streams != station.streams) playback.stopIfPlaying(station.id)
-                    repository.update(station.id, name, streams, logoUrl, tags)
-                    refresh()
-                },
-                onDeleteStation = { station ->
-                    playback.stopIfPlaying(station.id)
-                    repository.remove(station.id)
-                    StationShortcut.disable(context, listOf(station.id))
-                    refresh()
-                },
-                onReorder = { ids ->
-                    repository.reorder(ids)
-                    refresh()
-                }
-            ),
+            playback = playbackActions(playback, repository, refresh),
+            edit = editActions(playback, repository, refresh),
             directory = directory,
             shortcut = rememberShortcutActions(repository, refresh),
+            files = files,
             onOpenSettings = onOpenSettings
-        )
+        ),
+        filter = filter,
+        onFilterChange = {
+            filter = it
+            filters.save(it)
+        }
     )
 }
 
@@ -208,10 +195,12 @@ private fun rememberImportExport(repository: StationRepository, onChanged: () ->
     val scope = rememberCoroutineScope()
     fun toast(message: String) = Toast.makeText(context, message, Toast.LENGTH_LONG).show()
 
+    // Liste à exporter : celle qui est affichée (filtrée), mémorisée le temps du choix du fichier.
+    var toExport by remember { mutableStateOf<List<Station>>(emptyList()) }
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("audio/x-mpegurl")) { uri ->
         if (uri != null) {
             scope.launch {
-                val ok = withContext(Dispatchers.IO) { writeText(context, uri, StationM3u.export(repository.all())) }
+                val ok = withContext(Dispatchers.IO) { writeText(context, uri, StationM3u.export(toExport)) }
                 toast(resources.getString(if (ok) R.string.export_done else R.string.export_failed))
             }
         }
@@ -230,7 +219,17 @@ private fun rememberImportExport(repository: StationRepository, onChanged: () ->
             }
         }
     }
-    return FileActions(onImport = { importLauncher.launch(arrayOf("*/*")) }, onExport = { exportLauncher.launch("stations.m3u") })
+    return FileActions(
+        onImport = { importLauncher.launch(arrayOf("*/*")) },
+        onExport = { stations ->
+            if (stations.isEmpty()) {
+                toast(resources.getString(R.string.export_empty))
+            } else {
+                toExport = stations
+                exportLauncher.launch("stations.m3u")
+            }
+        }
+    )
 }
 
 private fun writeText(context: Context, uri: Uri, text: String): Boolean = runCatching {
