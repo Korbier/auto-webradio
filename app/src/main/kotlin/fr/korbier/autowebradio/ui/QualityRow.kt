@@ -45,7 +45,7 @@ internal fun QualityRow(station: Station, unreachable: Boolean, onSelect: (Stati
                         .weight(1f)
                         .fillMaxHeight()
                         .background(if (chosen) colors.accent else Color.Transparent)
-                        .border(3.dp, colors.rule)
+                        .border(AfficheStroke.rule, colors.rule)
                         .selectable(selected = chosen, role = Role.RadioButton, onClick = { onSelect(station, index) })
                         .padding(horizontal = 6.dp)
                 ) {

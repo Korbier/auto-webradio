@@ -90,7 +90,7 @@ private fun SimilarContent(station: Station, reply: Lookup<SimilarResult>?, acti
                     )
                 }
             }
-            Rule(5.dp)
+            Rule(AfficheStroke.strong)
         }
         similarItems(station, reply, actions, preview)
         item {

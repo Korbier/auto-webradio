@@ -30,7 +30,8 @@ class CoverArtwork(private val context: Context, private val sizePx: Int = DEFAU
             color = colors.foreground
             textSize = sizePx * StationCover.TEXT_SIZE_RATIO
             letterSpacing = LETTER_SPACING
-            typeface = ResourcesCompat.getFont(context, R.font.bricolage_grotesque_extrabold) ?: Typeface.DEFAULT_BOLD
+            typeface = ResourcesCompat.getFont(context, R.font.bricolage_grotesque_variable) ?: Typeface.DEFAULT_BOLD
+            fontVariationSettings = "'wght' $WEIGHT"
         }
         canvas.drawText(StationCover.initial(stationName), sizePx * StationCover.LEFT_RATIO, sizePx * StationCover.BASELINE_RATIO, paint)
         val output = ByteArrayOutputStream()
@@ -43,5 +44,6 @@ class CoverArtwork(private val context: Context, private val sizePx: Int = DEFAU
         const val DEFAULT_SIZE = 320
         const val LETTER_SPACING = -0.06f
         const val PNG_QUALITY = 100
+        const val WEIGHT = 700
     }
 }
