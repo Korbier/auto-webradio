@@ -90,8 +90,8 @@
     <string name="tags_random">Random station</string>
     <string name="tags_empty">No tags yet. Stations added from the directory bring theirs; the others are looked up gradually.</string>
     <string name="tags_clear">Clear selection</string>
-    <string name="favorite_add">Add to favorites</string>
-    <string name="favorite_remove">Remove from favorites</string>
+    <string name="favorite_add_named">Add %1$s to favorites</string>
+    <string name="favorite_remove_named">Remove %1$s from favorites</string>
     <string name="favorite_label">Favorite</string>
     <string name="favorites_filter_on">Show favorites only</string>
     <string name="favorites_filter_off">Show all stations</string>

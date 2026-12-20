@@ -9,10 +9,10 @@ import androidx.compose.ui.res.stringResource
 import fr.korbier.autowebradio.R
 import fr.korbier.autowebradio.Station
 
-/** Actions de l'appui long : création du raccourci d'écran d'accueil d'une station, et mise en favori ou retrait. */
+/** Actions de l'appui long : création du raccourci d'écran d'accueil d'une station ; mise en favori ou retrait (étoile du mode Modifier). */
 class ShortcutActions(val onCreateShortcut: (Station) -> Unit, val onToggleFavorite: (Station) -> Unit)
 
-/** Ouverte par un appui long sur une ligne : propose un raccourci d'écran d'accueil, les favoris ou des radios similaires. */
+/** Ouverte par un appui long sur une ligne : propose un raccourci d'écran d'accueil ou des radios similaires. */
 @Composable
 internal fun ShortcutDialog(station: Station, actions: ShortcutActions, onSimilar: () -> Unit, onClose: () -> Unit) {
     AlertDialog(
@@ -26,15 +26,6 @@ internal fun ShortcutDialog(station: Station, actions: ShortcutActions, onSimila
                         onClose()
                     }
                 ) { Text(stringResource(R.string.create_shortcut), style = AfficheText.mono(14)) }
-                TextButton(
-                    onClick = {
-                        actions.onToggleFavorite(station)
-                        onClose()
-                    }
-                ) {
-                    val label = if (station.favorite) R.string.favorite_remove else R.string.favorite_add
-                    Text(stringResource(label), style = AfficheText.mono(14))
-                }
                 TextButton(onClick = onSimilar) { Text(stringResource(R.string.similar_open), style = AfficheText.mono(14)) }
             }
         },

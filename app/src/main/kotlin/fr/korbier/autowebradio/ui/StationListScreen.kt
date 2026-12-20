@@ -271,6 +271,7 @@ private fun StationList(
                     onClick = { callbacks.actions.playback.onPlayStation(station) },
                     onLongClick = { callbacks.onShortcut(station) },
                     onEdit = { callbacks.onEdit(station) },
+                    onToggleFavorite = { callbacks.actions.shortcut.onToggleFavorite(station) },
                     onDelete = { callbacks.onDelete(station) },
                     dragHandle = reorder.handle(station.id) { visibleOrder ->
                         callbacks.actions.edit.onReorder(TagFilter.mergeOrder(allStations.map(Station::id), visibleOrder))
