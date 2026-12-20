@@ -36,17 +36,21 @@ internal class ZappingPlayer(player: Player, private val syncQueue: () -> Unit) 
     }
 
     // La file est resynchronisée avec la liste avant chaque saut : les stations ajoutées ou réordonnées depuis y figurent (#64).
-    override fun seekToPrevious() {
+    override fun seekToPrevious() = seekToPreviousMediaItem()
+
+    override fun seekToPreviousMediaItem() {
         syncQueue()
-        seekToPreviousMediaItem()
+        super.seekToPreviousMediaItem()
     }
 
     // Une coupure réseau ne doit jamais afficher d'erreur dans la voiture : la reprise est silencieuse (RE-05, RE-06).
     override fun getPlayerError(): PlaybackException? = null
 
-    override fun seekToNext() {
+    override fun seekToNext() = seekToNextMediaItem()
+
+    override fun seekToNextMediaItem() {
         syncQueue()
-        seekToNextMediaItem()
+        super.seekToNextMediaItem()
     }
 
     // Titre ICY « Artiste - Titre » publié en deux champs, pour la notification, Android Auto et l'écran (le nom de la station

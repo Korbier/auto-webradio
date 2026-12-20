@@ -45,12 +45,11 @@ import fr.korbier.autowebradio.R
 import fr.korbier.autowebradio.Station
 import fr.korbier.autowebradio.ThemeMode
 
-/** Écran de réglages (UI-04). Chaque changement est enregistré aussitôt ; l'import / export de la liste et « À propos » y vivent. */
+/** Écran de réglages (UI-04). Chaque changement est enregistré aussitôt ; « À propos » y vit. */
 @Composable
 fun SettingsScreen(
     settings: AppSettings,
     onChange: (AppSettings) -> Unit,
-    files: FileActions,
     bluetooth: BluetoothChoices,
     about: AboutActions,
     onBack: () -> Unit
@@ -74,6 +73,12 @@ fun SettingsScreen(
             )
         }
         SwitchRow(
+            title = stringResource(R.string.setting_tag_notifications),
+            description = stringResource(R.string.setting_tag_notifications_desc),
+            checked = settings.tagNotifications,
+            onCheckedChange = { onChange(settings.copy(tagNotifications = it)) }
+        )
+        SwitchRow(
             title = stringResource(R.string.setting_bluetooth),
             description = stringResource(R.string.setting_bluetooth_desc),
             checked = settings.bluetoothPlay,
@@ -83,11 +88,6 @@ fun SettingsScreen(
             DeviceChoice(settings.bluetoothDevices, bluetooth) { onChange(settings.copy(bluetoothDevices = it)) }
         }
         Rule(3.dp)
-        SectionLabel(stringResource(R.string.settings_list), Modifier.padding(top = 16.dp))
-        Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            AfficheTextButton(stringResource(R.string.import_list), files.onImport, Modifier.weight(1f).height(54.dp))
-            AfficheTextButton(stringResource(R.string.export_list), files.onExport, Modifier.weight(1f).height(54.dp))
-        }
         AboutBlock(about, Modifier.padding(top = 30.dp))
     }
 }

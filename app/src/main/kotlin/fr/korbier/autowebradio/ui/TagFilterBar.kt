@@ -3,17 +3,16 @@ package fr.korbier.autowebradio.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -34,10 +33,15 @@ import fr.korbier.autowebradio.TagCount
 /** Tags existants parmi les stations de la liste et ceux qui sont choisis. */
 class TagFilterState(val available: List<TagCount>, val selected: List<String>, val favoritesOnly: Boolean)
 
-/** Actions de la barre : nouvelle sélection, et choix d'une radio au hasard parmi celles qui restent. */
-class TagFilterActions(val onChange: (List<String>) -> Unit, val onFavoritesOnly: (Boolean) -> Unit, val onRandom: () -> Unit)
+/** Actions de la barre : nouvelle sélection, favoris, radio au hasard parmi celles qui restent, et export de la liste affichée. */
+class TagFilterActions(
+    val onChange: (List<String>) -> Unit,
+    val onFavoritesOnly: (Boolean) -> Unit,
+    val onRandom: () -> Unit,
+    val onExport: () -> Unit
+)
 
-/** Barre sous l'en-tête : sélecteur de tags, radio au hasard et tags choisis (touchez-en un pour le retirer). */
+/** Barre d'action sous l'en-tête : filtres (tags, favoris) à gauche, radio au hasard au milieu, export à droite. */
 @Composable
 fun TagFilterBar(state: TagFilterState, actions: TagFilterActions) {
     var picking by remember { mutableStateOf(false) }
@@ -46,42 +50,41 @@ fun TagFilterBar(state: TagFilterState, actions: TagFilterActions) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp)
     ) {
-        val active = state.selected.isNotEmpty()
-        val star = AfficheButtonStyle(filled = state.favoritesOnly)
-        AfficheIconButton(
-            icon = AfficheIcons.Tag,
-            label = stringResource(R.string.tags_pick),
-            onClick = { picking = true },
-            style = AfficheButtonStyle(filled = active)
-        )
+        val count = state.selected.size
+        val pickLabel = stringResource(R.string.tags_pick)
+        Box {
+            AfficheIconButton(
+                icon = AfficheIcons.Tag,
+                label = if (count > 0) "$pickLabel ($count)" else pickLabel,
+                onClick = { picking = true },
+                style = AfficheButtonStyle(filled = count > 0)
+            )
+            if (count > 0) CountBadge(count, Modifier.align(Alignment.BottomEnd))
+        }
         AfficheIconButton(
             icon = AfficheIcons.Star,
             label = stringResource(if (state.favoritesOnly) R.string.favorites_filter_off else R.string.favorites_filter_on),
             onClick = { actions.onFavoritesOnly(!state.favoritesOnly) },
-            style = star
+            style = AfficheButtonStyle(filled = state.favoritesOnly)
         )
+        Spacer(Modifier.weight(1f))
         AfficheIconButton(AfficheIcons.Dice, stringResource(R.string.tags_random), actions.onRandom)
-        Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (!active) Text(stringResource(R.string.tags_none), style = AfficheText.label, color = Affiche.colors.muted)
-            state.selected.forEach { tag -> TagChip(tag) { actions.onChange(state.selected - tag) } }
-        }
+        Spacer(Modifier.weight(1f))
+        AfficheIconButton(AfficheIcons.Export, stringResource(R.string.export_list), actions.onExport)
     }
     Rule(2.dp)
     if (picking) TagPickerDialog(state, actions.onChange) { picking = false }
 }
 
+/** Pastille du nombre de tags choisis, posée dans le coin du bouton de sélection. */
 @Composable
-private fun TagChip(tag: String, onRemove: () -> Unit) {
+private fun CountBadge(count: Int, modifier: Modifier) {
     val colors = Affiche.colors
     Text(
-        text = "${tag.uppercase()} ×",
+        text = count.toString(),
         style = AfficheText.label,
-        color = colors.onAccent,
-        modifier = Modifier
-            .background(colors.accent)
-            .border(2.dp, colors.rule)
-            .clickable(role = Role.Button, onClick = onRemove)
-            .padding(horizontal = 8.dp, vertical = 6.dp)
+        color = colors.background,
+        modifier = modifier.background(colors.foreground).padding(horizontal = 6.dp, vertical = 2.dp)
     )
 }
 
@@ -128,21 +131,5 @@ private fun TagRow(item: TagCount, checked: Boolean, onToggle: () -> Unit) {
         }
         Text(item.tag, style = AfficheText.mono(14), modifier = Modifier.weight(1f))
         Text(item.count.toString(), style = AfficheText.label, color = colors.muted)
-    }
-}
-
-/** Tags d'une station sur une ligne défilante (écran du lecteur) ; rien si elle n'en a pas. */
-@Composable
-fun TagsLine(tags: List<String>, modifier: Modifier = Modifier) {
-    if (tags.isEmpty()) return
-    val colors = Affiche.colors
-    Row(modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        tags.forEach { tag ->
-            Text(
-                text = tag.uppercase(),
-                style = AfficheText.label,
-                modifier = Modifier.border(2.dp, colors.rule).padding(horizontal = 8.dp, vertical = 6.dp)
-            )
-        }
     }
 }

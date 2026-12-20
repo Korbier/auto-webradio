@@ -76,7 +76,7 @@ class ScreenshotsTest {
 
     @Test
     fun reglages() = shoot("reglages", dark = true) {
-        SettingsScreen(AppSettings(), {}, FileActions({}, {}), BluetoothChoices(emptyList(), emptyList()) {}, AboutActions("1.0.0") {}) {}
+        SettingsScreen(AppSettings(), {}, BluetoothChoices(emptyList(), emptyList()) {}, AboutActions("1.0.0") {}) {}
     }
 
     @Test
@@ -132,7 +132,7 @@ class ScreenshotsTest {
             bluetoothPlay = true,
             bluetoothDevices = listOf(BluetoothTrigger("Ma voiture", "AA:01", "2"), BluetoothTrigger("Enceinte cuisine", "AA:02"))
         )
-        SettingsScreen(settings, {}, FileActions({}, {}), BluetoothChoices(devices, stations) {}, AboutActions("1.3.0") {}) {}
+        SettingsScreen(settings, {}, BluetoothChoices(devices, stations) {}, AboutActions("1.3.0") {}) {}
     }
 
     private val found = listOf(
@@ -173,6 +173,6 @@ class ScreenshotsTest {
             preview = preview,
             onPausePlayback = {}
         )
-        return StationListActions(noop, edit, directory, ShortcutActions({}, {})) {}
+        return StationListActions(noop, edit, directory, ShortcutActions({}, {}), FileActions({}, {})) {}
     }
 }

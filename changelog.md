@@ -4,10 +4,16 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Modifié
+- « Suivante » et « précédente » (écran, notification, Android Auto, volant) respectent le filtre de tags et de favoris : le filtre est mémorisé et la file de lecture le suit (la radio en cours y reste même si le filtre l'exclut).
+- Le bouton + ouvre un sous-menu qui réunit les trois accès à l'ajout d'une radio : recherche dans l'annuaire, saisie à la main et importation d'un fichier .m3u (le bouton de recherche et l'import des paramètres disparaissent).
+- L'export .m3u passe dans la barre d'action sous l'en-tête et exporte la liste affichée (filtre de tags et favoris pris en compte) ; la barre place les filtres (tags, favoris) à gauche, la radio au hasard au milieu et l'export à droite.
+- Les tags n'apparaissent plus sur l'écran du lecteur ni sous forme de pastilles dans la barre : le bouton de sélection des tags affiche le nombre de tags choisis.
+
 ### Ajouté
+- Notifications d'importation des tags : « Importation des tags pour les stations x, y, z… » pendant la passe, puis « Tags importés » ; un interrupteur de l'écran de paramètres les active ou les coupe.
 - Favoris (#138) : « Ajouter aux favoris » / « Retirer des favoris » dans le dialogue d'appui long (avec le raccourci et les radios similaires), étoile sur les lignes favorites, et bouton étoile à deux positions à côté du bouton de tags pour n'afficher que les favoris (combinable avec le filtre de tags et avec la radio au hasard). Stockage rétrocompatible.
 - Les tags du sélecteur sont triés par ordre alphabétique.
-- Les tags de la radio en cours s'affichent sur l'écran du lecteur.
 - Le sélecteur de tags a un bouton « Effacer la sélection » toujours visible (grisé sans sélection).
 
 ### Ajouté
