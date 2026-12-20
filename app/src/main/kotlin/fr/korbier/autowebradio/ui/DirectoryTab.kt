@@ -34,7 +34,7 @@ enum class DirectoryTab { Name, Style }
 fun DirectoryScreen(
     directory: DirectoryActions,
     probe: suspend (String) -> ProbeResult,
-    onSave: (name: String, streams: List<StreamVariant>, logoUrl: String?) -> Unit,
+    onSave: (name: String, streams: List<StreamVariant>, logoUrl: String?, tags: List<String>) -> Unit,
     onDismiss: () -> Unit
 ) {
     var tab by rememberSaveable { mutableStateOf(DirectoryTab.Name) }

@@ -46,7 +46,7 @@ import kotlinx.coroutines.flow.collectLatest
 fun DirectorySearchScreen(
     directory: DirectoryActions,
     probe: suspend (String) -> ProbeResult,
-    onSave: (name: String, streams: List<StreamVariant>, logoUrl: String?) -> Unit,
+    onSave: (name: String, streams: List<StreamVariant>, logoUrl: String?, tags: List<String>) -> Unit,
     onTab: (DirectoryTab) -> Unit,
     onDismiss: () -> Unit
 ) {

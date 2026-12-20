@@ -81,6 +81,12 @@
     <string name="settings_list">List</string>
     <string name="setting_on">ON</string>
     <string name="setting_off">OFF</string>
+    <string name="tags_pick">Filter by tags</string>
+    <string name="tags_random">Random station</string>
+    <string name="tags_none">All tags</string>
+    <string name="tags_empty">No tags yet. Stations added from the directory bring theirs; the others are looked up gradually.</string>
+    <string name="tags_done">OK</string>
+    <string name="tags_clear">Clear</string>
     <string name="directory_open">Search for a station</string>
     <string name="directory_title">Search for a station</string>
     <string name="directory_query_label">Station name</string>

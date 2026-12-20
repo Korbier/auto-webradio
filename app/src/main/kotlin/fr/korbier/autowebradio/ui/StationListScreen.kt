@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,6 +33,7 @@ import fr.korbier.autowebradio.ProbeResult
 import fr.korbier.autowebradio.R
 import fr.korbier.autowebradio.Station
 import fr.korbier.autowebradio.StreamVariant
+import fr.korbier.autowebradio.TagFilter
 
 /** Actions de lecture. */
 class PlaybackActions(
@@ -48,8 +50,8 @@ class PlaybackActions(
 /** Actions d'ajout, de modification, de suppression et de réorganisation des stations. */
 class EditActions(
     val probeStream: suspend (String) -> ProbeResult,
-    val onAddStation: (name: String, streams: List<StreamVariant>, logoUrl: String?) -> Unit,
-    val onEditStation: (Station, name: String, streams: List<StreamVariant>, logoUrl: String?) -> Unit,
+    val onAddStation: (name: String, streams: List<StreamVariant>, logoUrl: String?, tags: List<String>) -> Unit,
+    val onEditStation: (Station, name: String, streams: List<StreamVariant>, logoUrl: String?, tags: List<String>) -> Unit,
     val onDeleteStation: (Station) -> Unit,
     val onReorder: (List<String>) -> Unit
 )
@@ -88,11 +90,12 @@ private sealed interface ListOverlay {
 fun StationListScreen(stations: List<Station>, playback: PlaybackUiState, actions: StationListActions) {
     var overlay by remember { mutableStateOf<ListOverlay?>(null) }
     var editMode by remember { mutableStateOf(false) }
+    var savedTags by rememberSaveable { mutableStateOf("") }
     val listState = rememberLazyListState()
     val current = stations.firstOrNull { it.id == playback.stationId }
     val close = { overlay = null }
-    val addAndClose = { name: String, streams: List<StreamVariant>, logoUrl: String? ->
-        actions.edit.onAddStation(name, streams, logoUrl)
+    val addAndClose = { name: String, streams: List<StreamVariant>, logoUrl: String?, tags: List<String> ->
+        actions.edit.onAddStation(name, streams, logoUrl, tags)
         overlay = null
     }
     BackHandler(enabled = editMode && overlay == null) { editMode = false }
@@ -117,14 +120,17 @@ fun StationListScreen(stations: List<Station>, playback: PlaybackUiState, action
             initial = shown.station,
             probe = actions.edit.probeStream,
             onDismiss = close,
-            onSave = { name, streams, logoUrl ->
-                actions.edit.onEditStation(shown.station, name, streams, logoUrl)
+            onSave = { name, streams, logoUrl, tags ->
+                actions.edit.onEditStation(shown.station, name, streams, logoUrl, tags)
                 close()
             }
         )
         else -> {
             ListBody(
                 content = ListContent(stations, playback, current, listState),
+                tagFilter = TagFilterSelection(savedTags.split(TAG_JOIN).filter(String::isNotEmpty)) {
+                    savedTags = it.joinToString(TAG_JOIN)
+                },
                 actions = actions,
                 editing = EditingState(editMode) { editMode = !editMode },
                 show = { overlay = it }
@@ -140,11 +146,22 @@ fun StationListScreen(stations: List<Station>, playback: PlaybackUiState, action
 /** Ce que la liste affiche : stations, état de lecture, station en cours et position de défilement. */
 private class ListContent(val stations: List<Station>, val playback: PlaybackUiState, val current: Station?, val listState: LazyListState)
 
+/** Tags choisis pour filtrer la liste et leur mise à jour. */
+private class TagFilterSelection(val selected: List<String>, val onChange: (List<String>) -> Unit)
+
+private const val TAG_JOIN = "\u001F"
+
 /** Mode Modifier et sa bascule. */
 private class EditingState(val enabled: Boolean, val onToggle: () -> Unit)
 
 @Composable
-private fun ListBody(content: ListContent, actions: StationListActions, editing: EditingState, show: (ListOverlay) -> Unit) {
+private fun ListBody(
+    content: ListContent,
+    tagFilter: TagFilterSelection,
+    actions: StationListActions,
+    editing: EditingState,
+    show: (ListOverlay) -> Unit
+) {
     Scaffold(
         containerColor = Affiche.colors.background,
         bottomBar = {
@@ -160,13 +177,25 @@ private fun ListBody(content: ListContent, actions: StationListActions, editing:
                 actions.onOpenSettings
             )
             ListHeader(header, headerActions)
+            val available = remember(content.stations) { TagFilter.available(content.stations) }
+            val selected = tagFilter.selected.filter { chosen -> available.any { it.tag == chosen } }
+            val visible = remember(content.stations, selected) { TagFilter.apply(content.stations, selected) }
+            TagFilterBar(
+                TagFilterState(available, selected),
+                TagFilterActions(
+                    onChange = tagFilter.onChange,
+                    onRandom = {
+                        TagFilter.random(visible, content.playback.stationId)?.let(actions.playback.onPlayStation)
+                    }
+                )
+            )
             val callbacks = ListCallbacks(
                 actions,
                 { show(ListOverlay.Edit(it)) },
                 { show(ListOverlay.Delete(it)) },
                 { show(ListOverlay.Shortcut(it)) }
             )
-            StationList(content.stations, content.playback, content.listState, editing.enabled, callbacks)
+            StationList(visible, content.stations, content.playback, content.listState, editing.enabled, callbacks)
         }
     }
 }
@@ -215,6 +244,7 @@ private class ListCallbacks(
 @Composable
 private fun StationList(
     stations: List<Station>,
+    allStations: List<Station>,
     playback: PlaybackUiState,
     listState: LazyListState,
     editMode: Boolean,
@@ -239,7 +269,9 @@ private fun StationList(
                     onLongClick = { callbacks.onShortcut(station) },
                     onEdit = { callbacks.onEdit(station) },
                     onDelete = { callbacks.onDelete(station) },
-                    dragHandle = reorder.handle(station.id, callbacks.actions.edit.onReorder)
+                    dragHandle = reorder.handle(station.id) { visibleOrder ->
+                        callbacks.actions.edit.onReorder(TagFilter.mergeOrder(allStations.map(Station::id), visibleOrder))
+                    }
                 ),
                 modifier = if (station.id == reorder.draggingId) {
                     Modifier.zIndex(1f).graphicsLayer { translationY = reorder.dragOffset }

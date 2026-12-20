@@ -38,7 +38,7 @@ fun DirectorySimilarScreen(
     station: Station,
     directory: DirectoryActions,
     probe: suspend (String) -> ProbeResult,
-    onSave: (name: String, streams: List<StreamVariant>, logoUrl: String?) -> Unit,
+    onSave: (name: String, streams: List<StreamVariant>, logoUrl: String?, tags: List<String>) -> Unit,
     onDismiss: () -> Unit
 ) {
     var attempt by remember { mutableIntStateOf(0) }

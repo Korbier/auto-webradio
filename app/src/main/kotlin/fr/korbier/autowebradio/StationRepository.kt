@@ -28,9 +28,9 @@ class StationRepository(private val store: StationStore) {
 
     /** Ajoute une station avec ses flux (le premier est le flux par défaut). */
     @Synchronized
-    fun add(name: String, streams: List<StreamVariant>, logoUrl: String? = null): Station {
+    fun add(name: String, streams: List<StreamVariant>, logoUrl: String? = null, tags: List<String> = emptyList()): Station {
         val current = stored
-        val station = Station(UUID.randomUUID().toString(), name, streams, logoUrl, current.size)
+        val station = Station(UUID.randomUUID().toString(), name, streams, logoUrl, current.size, 0, tags, tags.isNotEmpty())
         save(current + station)
         return station
     }
@@ -50,11 +50,29 @@ class StationRepository(private val store: StationStore) {
      * toujours dans la liste, sinon le premier est choisi. Retourne null si la station n'existe pas.
      */
     @Synchronized
-    fun update(id: String, name: String, streams: List<StreamVariant>, logoUrl: String?): Station? {
+    fun update(id: String, name: String, streams: List<StreamVariant>, logoUrl: String?, tags: List<String>? = null): Station? {
         val current = stored
         val existing = current.firstOrNull { it.id == id } ?: return null
         val selected = streams.indexOfFirst { it.url == existing.url }.coerceAtLeast(0)
-        val updated = existing.copy(name = name, streams = streams, logoUrl = logoUrl, selected = selected)
+        val kept = tags ?: existing.tags
+        val updated = existing.copy(
+            name = name,
+            streams = streams,
+            logoUrl = logoUrl,
+            selected = selected,
+            tags = kept,
+            tagsChecked = existing.tagsChecked || kept.isNotEmpty()
+        )
+        save(current.map { if (it.id == id) updated else it })
+        return updated
+    }
+
+    /** Enregistre le résultat de l'unique interrogation de l'annuaire pour la station (tags éventuellement vides). */
+    @Synchronized
+    fun setTags(id: String, tags: List<String>): Station? {
+        val current = stored
+        val existing = current.firstOrNull { it.id == id } ?: return null
+        val updated = existing.copy(tags = tags, tagsChecked = true)
         save(current.map { if (it.id == id) updated else it })
         return updated
     }
@@ -87,7 +105,10 @@ class StationRepository(private val store: StationStore) {
     fun import(drafts: List<StationDraft>): Int {
         val current = stored
         val known = current.flatMap { station -> station.streams.map { it.url } }.toMutableSet()
-        val added = drafts.filter { known.add(it.url) }.map { Station(UUID.randomUUID().toString(), it.name, it.url, it.logoUrl) }
+        val added = drafts.filter { known.add(it.url) }.map {
+            Station(UUID.randomUUID().toString(), it.name, it.url, it.logoUrl)
+                .copy(tags = it.tags, tagsChecked = it.tags.isNotEmpty())
+        }
         if (added.isNotEmpty()) save(current + added)
         return added.size
     }
@@ -113,3 +134,6 @@ fun StationRepository.add(name: String, url: String, logoUrl: String? = null): S
 /** Modifie une station en lui donnant un flux unique. */
 fun StationRepository.update(id: String, name: String, url: String, logoUrl: String?): Station? =
     update(id, name, listOf(StreamVariant("", url)), logoUrl)
+
+/** Stations dont les tags sont inconnus et que l'annuaire n'a pas encore été interrogé (au plus [limit]). */
+fun StationRepository.untagged(limit: Int): List<Station> = all().filterNot { it.tagsChecked }.take(limit)

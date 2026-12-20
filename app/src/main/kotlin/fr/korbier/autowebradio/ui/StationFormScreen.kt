@@ -69,6 +69,7 @@ private class FormState(start: StationDraft?, initial: Station?) {
     var streams by mutableStateOf(start?.streams?.ifEmpty { null } ?: listOf(StreamVariant("", start?.url.orEmpty())))
     var name by mutableStateOf(start?.name.orEmpty())
     var logoUrl by mutableStateOf(start?.logoUrl.orEmpty())
+    val tags = start?.tags.orEmpty()
     var step by mutableStateOf<AddStep>(AddStep.Editing)
     private var verified by mutableStateOf(initial?.streams?.associate { it.url to it.url }.orEmpty())
 
@@ -114,7 +115,7 @@ private class FormState(start: StationDraft?, initial: Station?) {
     }
 }
 
-private fun Station.toDraft() = StationDraft(name, url, logoUrl, streams.takeIf { hasChoice }.orEmpty())
+private fun Station.toDraft() = StationDraft(name, url, logoUrl, streams.takeIf { hasChoice }.orEmpty(), tags)
 
 /**
  * Ajout d'une station par URL (ST-02) : l'utilisateur colle l'URL, teste la lecture, puis enregistre.
@@ -128,7 +129,7 @@ private fun Station.toDraft() = StationDraft(name, url, logoUrl, streams.takeIf 
 fun StationFormScreen(
     probe: suspend (String) -> ProbeResult,
     onDismiss: () -> Unit,
-    onSave: (name: String, streams: List<StreamVariant>, logoUrl: String?) -> Unit,
+    onSave: (name: String, streams: List<StreamVariant>, logoUrl: String?, tags: List<String>) -> Unit,
     initial: Station? = null,
     prefill: StationDraft? = null
 ) {
@@ -162,7 +163,7 @@ fun StationFormScreen(
             enabled = if (form.ready) form.name.isNotBlank() else form.canTest,
             testing = form.testing,
             onPrimary = {
-                if (form.ready) onSave(form.name.trim(), form.resolvedStreams(), StreamUrl.logo(form.logoUrl)) else runTest()
+                if (form.ready) onSave(form.name.trim(), form.resolvedStreams(), StreamUrl.logo(form.logoUrl), form.tags) else runTest()
             },
             onCancel = onDismiss
         )

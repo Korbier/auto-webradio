@@ -89,7 +89,7 @@ class ScreenshotsTest {
         onNode(hasSetTextAction()).performTextInput("jazz")
         mainClock.advanceTimeBy(3_000)
     }) {
-        DirectoryScreen(directoryActions(), { error("hors capture") }, { _, _, _ -> }, {})
+        DirectoryScreen(directoryActions(), { error("hors capture") }, { _, _, _, _ -> }, {})
     }
 
     @Test
@@ -102,12 +102,12 @@ class ScreenshotsTest {
         waitForIdle()
         mainClock.advanceTimeBy(3_000)
     }) {
-        DirectoryScreen(directoryActions(), { error("hors capture") }, { _, _, _ -> }, {})
+        DirectoryScreen(directoryActions(), { error("hors capture") }, { _, _, _, _ -> }, {})
     }
 
     @Test
     fun similaires() = shoot("similaires", dark = true) {
-        DirectorySimilarScreen(stations[1], directoryActions(), { error("hors capture") }, { _, _, _ -> }, {})
+        DirectorySimilarScreen(stations[1], directoryActions(), { error("hors capture") }, { _, _, _, _ -> }, {})
     }
 
     @Test
@@ -149,7 +149,8 @@ class ScreenshotsTest {
                 search = { SearchOutcome.Found(found) },
                 tags = { Lookup.Found(tags) },
                 searchByTags = { _, _ -> SearchOutcome.Found(found) },
-                similar = { Lookup.Found(SimilarResult(listOf("jazz", "eclectic", "world"), found.drop(1))) }
+                similar = { Lookup.Found(SimilarResult(listOf("jazz", "eclectic", "world"), found.drop(1))) },
+                tagsFor = { Lookup.Found(emptyList()) }
             ),
             countClick = {},
             preview = DirectoryPreview(ApplicationProvider.getApplicationContext()),
@@ -158,14 +159,15 @@ class ScreenshotsTest {
     }
 
     private fun listActions(): StationListActions {
-        val edit = EditActions({ error("hors capture") }, { _, _, _ -> }, { _, _, _, _ -> }, {}, {})
+        val edit = EditActions({ error("hors capture") }, { _, _, _, _ -> }, { _, _, _, _, _ -> }, {}, {})
         val preview = DirectoryPreview(ApplicationProvider.getApplicationContext())
         val directory = DirectoryActions(
             queries = DirectoryQueries(
                 search = { error("hors capture") },
                 tags = { error("hors capture") },
                 searchByTags = { _, _ -> error("hors capture") },
-                similar = { error("hors capture") }
+                similar = { error("hors capture") },
+                tagsFor = { error("hors capture") }
             ),
             countClick = {},
             preview = preview,

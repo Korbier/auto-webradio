@@ -16,7 +16,9 @@ class DirectoryQueries(
     /** Les stations qui portent tous les styles donnés, selon les filtres. */
     val searchByTags: suspend (List<String>, DirectoryFilters) -> SearchOutcome,
     /** Les radios proches d'une station de la liste (mêmes styles). */
-    val similar: suspend (Station) -> Lookup<SimilarResult>
+    val similar: suspend (Station) -> Lookup<SimilarResult>,
+    /** Les styles d'une station de la liste, retrouvée par son flux (une requête). */
+    val tagsFor: suspend (Station) -> Lookup<List<String>>
 )
 
 /** Ce dont les écrans d'annuaire ont besoin : les requêtes, l'écoute d'essai et la mise en pause de la radio en cours. */
