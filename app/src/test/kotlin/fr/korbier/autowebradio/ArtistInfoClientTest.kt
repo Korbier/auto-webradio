@@ -16,7 +16,7 @@ class ArtistInfoClientTest {
 
         override fun fetch(url: String): String {
             calls += url
-            val key = url.substringAfter("/summary/")
+            val key = url.removePrefix("https://").replace(".wikipedia.org/api/rest_v1/page/summary/", "/")
             return (answers[key] ?: { throw HttpStatusException(404) })()
         }
     }
@@ -27,7 +27,7 @@ class ArtistInfoClientTest {
 
     @Test
     fun `renvoie la fiche de l'article trouve avec sa description`() {
-        val fetcher = fake("Daft_Punk" to { daftPunk.second })
+        val fetcher = fake("fr/Daft_Punk" to { daftPunk.second })
         val info = (ArtistInfoClient(fetcher, "fr").lookup("Daft Punk") as Lookup.Found).value!!
         assertEquals("Daft Punk", info.name)
         assertEquals("groupe de musique électronique français", info.description)
@@ -38,8 +38,8 @@ class ArtistInfoClientTest {
     @Test
     fun `un article sans rapport avec la musique est ecarte et le titre desambiguise essaye`() {
         val fetcher = fake(
-            "Air" to { page("Air", "mélange gazeux", "L'air est le mélange de gaz de l'atmosphère terrestre.") },
-            "Air_%28groupe_de_musique%29" to { page("Air (groupe de musique)", "groupe français", "Air est un groupe de musique.") }
+            "fr/Air" to { page("Air", "mélange gazeux", "L'air est le mélange de gaz de l'atmosphère terrestre.") },
+            "fr/Air_%28groupe_de_musique%29" to { page("Air (groupe de musique)", "groupe français", "Air est un groupe de musique.") }
         )
         val info = (ArtistInfoClient(fetcher, "fr").lookup("Air") as Lookup.Found).value!!
         assertEquals("Air (groupe de musique)", info.name)
@@ -48,7 +48,7 @@ class ArtistInfoClientTest {
 
     @Test
     fun `repli sur l'anglais puis aucune fiche`() {
-        val fetcher = fake("Zed_Band" to { page("Zed Band", "English band", "Zed Band is a rock band.", "en") })
+        val fetcher = fake("en/Zed_Band" to { page("Zed Band", "English band", "Zed Band is a rock band.", "en") })
         val info = (ArtistInfoClient(fetcher, "de").lookup("Zed Band") as Lookup.Found).value!!
         assertEquals("en", info.bio.lang)
         assertNull((ArtistInfoClient(fake(), "fr").lookup("Inconnu") as Lookup.Found).value)
@@ -56,7 +56,7 @@ class ArtistInfoClientTest {
 
     @Test
     fun `une fiche est gardee en memoire`() {
-        val fetcher = fake("Daft_Punk" to { daftPunk.second })
+        val fetcher = fake("fr/Daft_Punk" to { daftPunk.second })
         val client = ArtistInfoClient(fetcher, "fr")
         client.lookup("Daft Punk")
         client.lookup(" daft punk ")
@@ -65,9 +65,9 @@ class ArtistInfoClientTest {
 
     @Test
     fun `reseau absent ou service en erreur`() {
-        assertEquals(Lookup.Offline, ArtistInfoClient(fake("A" to { throw IOException("x") }), "fr").lookup("A"))
-        assertEquals(Lookup.Unavailable, ArtistInfoClient(fake("A" to { throw HttpStatusException(429) }), "fr").lookup("A"))
-        assertEquals(Lookup.Unavailable, ArtistInfoClient(fake("A" to { "pas du json" }), "fr").lookup("A"))
+        assertEquals(Lookup.Offline, ArtistInfoClient(fake("fr/A" to { throw IOException("x") }), "fr").lookup("A"))
+        assertEquals(Lookup.Unavailable, ArtistInfoClient(fake("fr/A" to { throw HttpStatusException(429) }), "fr").lookup("A"))
+        assertEquals(Lookup.Unavailable, ArtistInfoClient(fake("fr/A" to { "pas du json" }), "fr").lookup("A"))
     }
 
     @Test
