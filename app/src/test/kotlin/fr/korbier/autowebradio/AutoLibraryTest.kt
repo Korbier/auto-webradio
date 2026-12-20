@@ -12,35 +12,50 @@ class AutoLibraryTest {
     private val stations = listOf(station("a", true, "jazz", "rock"), station("b", false, "jazz"), station("c"))
 
     @Test
-    fun `root lists random then folders then stations`() {
+    fun `root lists only favorites and all stations`() {
         val root = AutoLibrary.children(AutoLibrary.ROOT_ID, stations)!!
-        assertEquals(AutoEntry.RandomStation, root[0])
-        assertEquals(AutoEntry.Folder(AutoLibrary.FAVORITES_ID, 1), root[1])
-        assertEquals(AutoEntry.Folder(AutoLibrary.TAGS_ID, 2), root[2])
-        assertEquals(listOf("a", "b", "c"), root.drop(3).map { (it as AutoEntry.Item).station.id })
+        assertEquals(listOf(AutoEntry.Folder(AutoLibrary.FAVORITES_ID, 1), AutoEntry.Folder(AutoLibrary.ALL_ID, 3)), root)
     }
 
     @Test
-    fun `empty folders and empty list are not shown`() {
-        val plain = listOf(station("x"))
-        assertEquals(listOf(AutoEntry.RandomStation, AutoEntry.Item(plain[0])), AutoLibrary.children(AutoLibrary.ROOT_ID, plain))
+    fun `empty list shows nothing`() {
         assertEquals(emptyList<AutoEntry>(), AutoLibrary.children(AutoLibrary.ROOT_ID, emptyList()))
     }
 
     @Test
-    fun `favorites and tag folders hold the matching stations`() {
-        fun ids(parent: String) = AutoLibrary.children(parent, stations)!!.map { (it as AutoEntry.Item).station.id }
+    fun `folders hold the matching stations`() {
+        fun ids(parent: String) = AutoLibrary.children(parent, stations)!!.filterIsInstance<AutoEntry.Item>().map { it.station.id }
         assertEquals(listOf("a"), ids(AutoLibrary.FAVORITES_ID))
-        assertEquals(listOf("a", "b"), ids(AutoLibrary.tagFolderId("jazz")))
-        val tags = AutoLibrary.children(AutoLibrary.TAGS_ID, stations)!!
-        assertEquals(listOf(AutoEntry.Folder("tag:jazz", 2, "jazz"), AutoEntry.Folder("tag:rock", 1, "rock")), tags)
+        assertEquals(listOf("a", "b", "c"), ids(AutoLibrary.ALL_ID))
+    }
+
+    @Test
+    fun `each folder starts with a random entry`() {
+        for (id in listOf(AutoLibrary.FAVORITES_ID, AutoLibrary.ALL_ID)) {
+            assertEquals(AutoEntry.RandomStation(id), AutoLibrary.children(id, stations)!!.first())
+            assertEquals(id, AutoLibrary.randomFolder(AutoLibrary.randomId(id)))
+        }
+        assertNull(AutoLibrary.randomFolder("random:nope"))
+        assertNull(AutoLibrary.randomFolder("a"))
+        assertEquals(AutoEntry.RandomStation("all"), AutoLibrary.entry("random:all", stations))
+    }
+
+    @Test
+    fun `random in a folder picks inside that folder`() {
+        val fav = AutoLibrary.randomQueueIn(AutoLibrary.FAVORITES_ID, stations, null, Random(1))!!
+        assertEquals(listOf("a"), fav.stations.map { it.id })
+        val all = AutoLibrary.randomQueueIn(AutoLibrary.ALL_ID, stations, "a", Random(1))!!
+        assertEquals(listOf("a", "b", "c"), all.stations.map { it.id })
+        assertEquals(true, all.stations[all.startIndex].id != "a")
+        assertNull(AutoLibrary.randomQueueIn(AutoLibrary.FAVORITES_ID, listOf(station("x")), null))
     }
 
     @Test
     fun `unknown parent has no children`() {
         assertNull(AutoLibrary.children("nope", stations))
+        assertNull(AutoLibrary.children("tag:jazz", stations))
         assertNull(AutoLibrary.entry("nope", stations))
-        assertEquals(AutoEntry.Folder("tag:jazz", 2, "jazz"), AutoLibrary.entry("tag:jazz", stations))
+        assertEquals(AutoEntry.Folder("all", 3), AutoLibrary.entry("all", stations))
     }
 
     @Test

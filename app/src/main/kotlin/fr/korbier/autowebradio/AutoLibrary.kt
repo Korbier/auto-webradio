@@ -4,54 +4,54 @@ import kotlin.random.Random
 
 /** Un élément de l'arbre de médias présenté à Android Auto. */
 sealed interface AutoEntry {
-    /** Élément « Au hasard » : le choisir lance une station tirée au sort. */
-    data object RandomStation : AutoEntry
+    /** Entrée « Au hasard » en tête du dossier [folderId] : la choisir lance une station tirée dans ce dossier. */
+    data class RandomStation(val folderId: String) : AutoEntry
 
-    /** Dossier (favoris, liste des styles ou un style) contenant [count] éléments ; [tag] pour un dossier de style. */
-    data class Folder(val id: String, val count: Int, val tag: String? = null) : AutoEntry
+    /** Dossier (favoris ou toutes les radios) contenant [count] stations. */
+    data class Folder(val id: String, val count: Int) : AutoEntry
 
     data class Item(val station: Station) : AutoEntry
 }
 
 /**
- * Arbre de médias d'Android Auto : « Au hasard », dossier Favoris, dossier Styles (un sous-dossier par tag), puis toutes
- * les stations. Android Auto n'accepte pas d'écran libre : les favoris et les tags passent par ces dossiers. Logique pure.
+ * Arbre de médias d'Android Auto : deux listes, « Favoris » et « Toutes les radios », chacune commençant par « Au hasard ».
+ * Android Auto n'accepte pas d'écran libre : les favoris passent par un dossier. Logique pure.
  */
 object AutoLibrary {
     const val ROOT_ID = "root"
-    const val RANDOM_ID = "random"
     const val FAVORITES_ID = "favorites"
-    const val TAGS_ID = "tags"
-    private const val TAG_PREFIX = "tag:"
+    const val ALL_ID = "all"
+    private const val RANDOM_PREFIX = "random:"
 
-    fun tagFolderId(tag: String): String = TAG_PREFIX + tag
+    fun randomId(folderId: String): String = RANDOM_PREFIX + folderId
+
+    /** Dossier d'une entrée « Au hasard » d'identifiant [id], ou null si [id] n'en est pas une. */
+    fun randomFolder(id: String): String? = id.takeIf { it.startsWith(RANDOM_PREFIX) }?.removePrefix(RANDOM_PREFIX)?.takeIf(::isFolder)
+
+    private fun isFolder(id: String) = id == FAVORITES_ID || id == ALL_ID
+
+    private fun inFolder(id: String, stations: List<Station>) = if (id == FAVORITES_ID) stations.filter { it.favorite } else stations
 
     /** Contenu du dossier [parentId], ou null s'il n'existe pas. */
-    fun children(parentId: String, stations: List<Station>): List<AutoEntry>? = when {
-        parentId == ROOT_ID -> root(stations)
-        parentId == FAVORITES_ID -> stations.filter { it.favorite }.map(AutoEntry::Item)
-        parentId == TAGS_ID -> TagFilter.available(stations).map { AutoEntry.Folder(tagFolderId(it.tag), it.count, it.tag) }
-        parentId.startsWith(TAG_PREFIX) -> stations.filter { parentId.removePrefix(TAG_PREFIX) in it.tags }.map(AutoEntry::Item)
+    fun children(parentId: String, stations: List<Station>): List<AutoEntry>? = when (parentId) {
+        ROOT_ID -> if (stations.isEmpty()) emptyList() else listOf(folder(FAVORITES_ID, stations), folder(ALL_ID, stations))
+        FAVORITES_ID, ALL_ID -> inFolder(parentId, stations).let { list ->
+            if (list.isEmpty()) emptyList() else listOf<AutoEntry>(AutoEntry.RandomStation(parentId)) + list.map(AutoEntry::Item)
+        }
         else -> null
     }
 
-    private fun root(stations: List<Station>): List<AutoEntry> {
-        if (stations.isEmpty()) return emptyList()
-        val favorites = stations.count { it.favorite }
-        val tags = TagFilter.available(stations).size
-        return buildList {
-            add(AutoEntry.RandomStation)
-            if (favorites > 0) add(AutoEntry.Folder(FAVORITES_ID, favorites))
-            if (tags > 0) add(AutoEntry.Folder(TAGS_ID, tags))
-            addAll(stations.map(AutoEntry::Item))
-        }
-    }
+    private fun folder(id: String, stations: List<Station>) = AutoEntry.Folder(id, inFolder(id, stations).size)
 
-    /** L'élément [id] (« Au hasard » ou dossier), ou null pour tout autre identifiant. */
-    fun entry(id: String, stations: List<Station>): AutoEntry? {
-        if (id == RANDOM_ID) return AutoEntry.RandomStation
-        val children = if (id == ROOT_ID) null else children(id, stations)
-        return children?.let { AutoEntry.Folder(id, it.size, id.takeIf { _ -> id.startsWith(TAG_PREFIX) }?.removePrefix(TAG_PREFIX)) }
+    /** Le dossier [id], ou null pour tout autre identifiant. */
+    fun entry(id: String, stations: List<Station>): AutoEntry? =
+        randomFolder(id)?.let { AutoEntry.RandomStation(it) } ?: if (isFolder(id)) folder(id, stations) else null
+
+    /** File de lecture d'une station tirée au sort dans le dossier [folderId] (la file est ce dossier), en évitant [currentId]. */
+    fun randomQueueIn(folderId: String, stations: List<Station>, currentId: String?, random: Random = Random): StationQueue? {
+        val scope = inFolder(folderId, stations)
+        val picked = TagFilter.random(scope, currentId, random) ?: return null
+        return StationQueue.of(scope, picked.id)
     }
 
     /**
