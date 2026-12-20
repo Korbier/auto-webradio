@@ -33,8 +33,8 @@ import fr.korbier.autowebradio.ui.BluetoothChoices
 import fr.korbier.autowebradio.ui.DirectoryActions
 import fr.korbier.autowebradio.ui.DirectoryQueries
 import fr.korbier.autowebradio.ui.FileActions
-import fr.korbier.autowebradio.ui.LicensesScreen
 import fr.korbier.autowebradio.ui.HelpScreen
+import fr.korbier.autowebradio.ui.LicensesScreen
 import fr.korbier.autowebradio.ui.NavActions
 import fr.korbier.autowebradio.ui.SettingsScreen
 import fr.korbier.autowebradio.ui.StationListActions
