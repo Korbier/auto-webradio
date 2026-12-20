@@ -165,4 +165,7 @@
     <string name="tag_import_done">Tags imported</string>
     <string name="setting_tag_notifications">Tag notifications</string>
     <string name="setting_tag_notifications_desc">Shows a notification while the stations\' tags are being imported, and when it is done.</string>
+    <string name="auto_random">Random station</string>
+    <string name="auto_favorites">Favorites</string>
+    <string name="auto_tags">Styles</string>
 </resources>
