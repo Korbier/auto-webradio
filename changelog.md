@@ -8,6 +8,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Fiche « Infos sur l'artiste » (#141, #142, #143), jamais publiée : le plus souvent elle ne ramenait rien.
 
 ### Modifié
+- L'écran du lecteur affiche des barres d'égaliseur animées dans l'étiquette d'état tant que la lecture est en cours ; elles s'immobilisent en pause, en connexion ou hors réseau.
+- Les tags de la station reviennent sur l'écran du lecteur (retirés par erreur avec la ligne de tags de la barre de filtre, #140).
 - Identité « Affiche » plus fine (#147) : filets de 1,5 px au lieu de 3 (2 px pour les séparateurs forts, 1 px pour les cases), titres en Bricolage Grotesque Bold au lieu d'ExtraBold (police variable, remplace les deux fichiers statiques). Couleurs, angles droits et pochettes inchangés.
 - Android Auto (#144) : l'arbre de médias se réduit à deux listes, « Favoris » et « Toutes les radios » (le groupement par tag, qui donnait trop de dossiers d'une seule radio, est abandonné), chacune commençant par une entrée « Au hasard » qui tire une station dans cette liste ; un bouton « Au hasard » (station tirée parmi celles du filtre du téléphone) est ajouté à l'écran de lecture et à la notification.
 - « Suivante » et « précédente » (écran, notification, Android Auto, volant) respectent le filtre de tags et de favoris : le filtre est mémorisé et la file de lecture le suit (la radio en cours y reste même si le filtre l'exclut).

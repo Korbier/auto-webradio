@@ -3,6 +3,7 @@ package fr.korbier.autowebradio.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -133,5 +135,21 @@ private fun TagRow(item: TagCount, checked: Boolean, onToggle: () -> Unit) {
         }
         Text(item.tag, style = AfficheText.mono(14), modifier = Modifier.weight(1f))
         Text(item.count.toString(), style = AfficheText.label, color = colors.muted)
+    }
+}
+
+/** Tags d'une station sur une ligne défilante (écran du lecteur) ; rien si elle n'en a pas. */
+@Composable
+fun TagsLine(tags: List<String>, modifier: Modifier = Modifier) {
+    if (tags.isEmpty()) return
+    val colors = Affiche.colors
+    Row(modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        tags.forEach { tag ->
+            Text(
+                text = tag.uppercase(),
+                style = AfficheText.label,
+                modifier = Modifier.border(AfficheStroke.fine, colors.rule).padding(horizontal = 8.dp, vertical = 6.dp)
+            )
+        }
     }
 }
