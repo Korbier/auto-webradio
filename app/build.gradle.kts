@@ -16,8 +16,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // versionCode = major * 10000 + minor * 100 + patch ; versionName doit correspondre au tag Git (voir release.yml).
-        versionCode = 10402
-        versionName = "1.4.2"
+        versionCode = 10500
+        versionName = "1.5.0"
     }
 
     // Signature de release : le keystore vient de variables d'environnement (secrets GitHub, voir release.yml).
