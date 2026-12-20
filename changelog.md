@@ -4,6 +4,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+## [1.4.2] - 2026-12-20
+
 ### Corrigé
 - Le titre et l'interprète du morceau ne s'affichaient pas dans l'APK de la Release (R8 renommait les méthodes de `Player.Listener` que le mandataire de `ZappingPlayer` identifie par leur nom) : règle de conservation ajoutée dans `proguard-rules.pro`.
 
@@ -109,7 +111,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ### Supprimé
 - Réglage « Lire au branchement Bluetooth du véhicule », qui n'avait aucun effet : son interrupteur, ses textes et le champ `bluetoothPlay` sont retirés ; une ancienne valeur enregistrée est simplement ignorée (#46).
 
-[Non publié]: https://github.com/Korbier/auto-webradio/compare/1.4.1...HEAD
+[Non publié]: https://github.com/Korbier/auto-webradio/compare/1.4.2...HEAD
+[1.4.2]: https://github.com/Korbier/auto-webradio/compare/1.4.1...1.4.2
 [1.4.1]: https://github.com/Korbier/auto-webradio/compare/1.4.0...1.4.1
 [1.4.0]: https://github.com/Korbier/auto-webradio/compare/1.3.0...1.4.0
 [1.3.0]: https://github.com/Korbier/auto-webradio/compare/1.2.0...1.3.0
