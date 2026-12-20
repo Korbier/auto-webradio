@@ -15,6 +15,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,6 +36,7 @@ import fr.korbier.autowebradio.ui.DirectoryQueries
 import fr.korbier.autowebradio.ui.EditActions
 import fr.korbier.autowebradio.ui.FileActions
 import fr.korbier.autowebradio.ui.LicensesScreen
+import fr.korbier.autowebradio.ui.LocalArtistInfoSource
 import fr.korbier.autowebradio.ui.PlaybackActions
 import fr.korbier.autowebradio.ui.SettingsScreen
 import fr.korbier.autowebradio.ui.StationListActions
@@ -73,7 +75,9 @@ private fun AutoWebradioRoot() {
     val files = rememberImportExport(repository, refresh)
     AutoWebradioTheme(settings.theme) {
         when (screen) {
-            Screen.LIST -> AutoWebradioApp(repository, stations, refresh) { screen = Screen.SETTINGS }
+            Screen.LIST -> CompositionLocalProvider(LocalArtistInfoSource provides rememberArtistInfoSource()) {
+                AutoWebradioApp(repository, stations, refresh) { screen = Screen.SETTINGS }
+            }
             Screen.SETTINGS -> SettingsScreen(
                 settings = settings,
                 onChange = {
@@ -180,6 +184,16 @@ private fun rememberDirectoryActions(pausePlayback: () -> Unit): DirectoryAction
             preview = preview,
             onPausePlayback = pausePlayback
         )
+    }
+}
+
+/** Fiches d'artistes (MusicBrainz, Wikipédia) pour le lecteur : une seule recherche à la fois, hors du thread principal. */
+@Composable
+private fun rememberArtistInfoSource(): ArtistInfoSource {
+    val context = LocalContext.current
+    return remember {
+        val client = ArtistInfoClient(UrlTextFetcher(versionName(context)))
+        ArtistInfoSource { artist -> withContext(Dispatchers.IO) { client.lookup(artist) } }
     }
 }
 

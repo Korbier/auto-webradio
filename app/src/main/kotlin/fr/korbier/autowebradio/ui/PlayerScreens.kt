@@ -24,7 +24,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -41,6 +44,7 @@ import fr.korbier.autowebradio.PlaybackUiState
 import fr.korbier.autowebradio.R
 import fr.korbier.autowebradio.SleepTimer
 import fr.korbier.autowebradio.Station
+import fr.korbier.autowebradio.TrackInfo
 import fr.korbier.autowebradio.formatCountdown
 import fr.korbier.autowebradio.track
 import kotlinx.coroutines.delay
@@ -123,6 +127,7 @@ private fun PlayPauseButton(isPlaying: Boolean, onClick: () -> Unit) {
 fun PlayerScreen(station: Station, playback: PlaybackUiState, actions: PlaybackActions, onClose: () -> Unit) {
     BackHandler(onBack = onClose)
     val colors = Affiche.colors
+    var infoFor by remember { mutableStateOf<TrackInfo?>(null) }
     BoxWithConstraints(Modifier.fillMaxSize().background(colors.background)) {
         val sizes = if (maxHeight < COMPACT_HEIGHT) PlayerSizes.Compact else PlayerSizes.Regular
         Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 16.dp)) {
@@ -144,6 +149,13 @@ fun PlayerScreen(station: Station, playback: PlaybackUiState, actions: PlaybackA
                     )
                 }
                 TrackBlock(station, playback, sizes, Modifier.padding(top = sizes.gap))
+                playback.track(station.name)?.takeIf { it.artist != null && playback.network == NetworkStatus.OK }?.let { track ->
+                    AfficheTextButton(
+                        text = stringResource(R.string.artist_info_open),
+                        onClick = { infoFor = track },
+                        modifier = Modifier.padding(top = sizes.gap).fillMaxWidth().height(sizes.button)
+                    )
+                }
                 TagsLine(station.tags, Modifier.padding(top = sizes.gap))
                 if (station.hasChoice) {
                     QualityRow(
@@ -158,6 +170,7 @@ fun PlayerScreen(station: Station, playback: PlaybackUiState, actions: PlaybackA
             }
             PlayerControls(playback, actions, sizes, Modifier.padding(top = 12.dp))
         }
+        infoFor?.let { track -> TrackInfoScreen(track.artist.orEmpty(), track.title) { infoFor = null } }
     }
 }
 

@@ -5,6 +5,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ## [Non publié]
 
 ### Ajouté
+- Infos sur l'artiste en cours d'écoute : un bouton « Infos sur l'artiste » du lecteur (visible quand le flux annonce un artiste) ouvre une fiche avec le type, l'origine, les années d'activité (MusicBrainz, données de base CC0) et un extrait de Wikipédia (CC BY-SA 4.0, avec lien vers l'article). Une seule demande à l'ouverture de la fiche, jamais en continu ; résultat gardé en mémoire. Pas de pochettes (droits non libres) ni de tags/genres MusicBrainz (licence non commerciale). Mentions ajoutées dans Licences open source, `NOTICE` et `docs/privacy.md` ; le User-Agent des requêtes porte désormais l'adresse du projet.
+
+### Ajouté
 - Favoris (#138) : « Ajouter aux favoris » / « Retirer des favoris » dans le dialogue d'appui long (avec le raccourci et les radios similaires), étoile sur les lignes favorites, et bouton étoile à deux positions à côté du bouton de tags pour n'afficher que les favoris (combinable avec le filtre de tags et avec la radio au hasard). Stockage rétrocompatible.
 - Les tags du sélecteur sont triés par ordre alphabétique.
 - Les tags de la radio en cours s'affichent sur l'écran du lecteur.

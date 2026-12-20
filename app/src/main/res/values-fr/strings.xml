@@ -143,4 +143,21 @@
     <string name="shortcut_unsupported">Ce lanceur ne permet pas d\'ajouter de raccourci.</string>
     <string name="shortcut_disabled">Cette station a été supprimée : ce raccourci ne fonctionne plus.</string>
     <string name="shortcut_unavailable">Raccourci inopérant : la station a été supprimée.</string>
+    <string name="artist_info_open">Infos sur l\'artiste</string>
+    <string name="artist_info_loading">Recherche en cours…</string>
+    <string name="artist_info_none">Aucune information libre trouvée pour cet artiste.</string>
+    <string name="artist_info_offline">Pas de connexion : impossible de chercher les informations.</string>
+    <string name="artist_info_unavailable">Le service d\'informations ne répond pas pour le moment. Réessayez dans un instant.</string>
+    <string name="artist_info_retry">Réessayer</string>
+    <string name="artist_kind_person">Personne</string>
+    <string name="artist_kind_group">Groupe</string>
+    <string name="artist_field_kind">Type</string>
+    <string name="artist_field_area">Origine</string>
+    <string name="artist_field_years">Années</string>
+    <string name="artist_field_bio">À propos</string>
+    <string name="artist_bio_credit">Extrait de Wikipédia (%1$s), licence CC BY-SA 4.0.</string>
+    <string name="artist_bio_read_more">Lire l\'article complet</string>
+    <string name="artist_info_sources">Sources : MusicBrainz (musicbrainz.org, données libres CC0) et Wikipédia (CC BY-SA 4.0). Ces informations peuvent être incomplètes ou concerner un homonyme.</string>
+    <string name="licenses_artist_info_title">Informations sur les artistes</string>
+    <string name="licenses_artist_info">Les fiches d\'artistes utilisent MusicBrainz (données de base en CC0), Wikidata (CC0) et Wikipédia (extraits sous licence CC BY-SA 4.0, avec lien vers l\'article et son historique). AutoWebradio n\'est affiliée à aucun de ces services.</string>
 </resources>

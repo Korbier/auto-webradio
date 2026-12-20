@@ -7,13 +7,14 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Requêtes HTTP vers l'annuaire. Le User-Agent identifie l'appli et sa version, sans aucune donnée personnelle
- * (demande de Radio Browser). Pas de cookie ni d'identifiant d'appareil : seuls partent la recherche ou les filtres,
+ * Requêtes HTTP vers l'annuaire et les sources d'informations. Le User-Agent identifie l'appli, sa version et une adresse
+ * de contact publique (page du projet), sans aucune donnée personnelle
+ * (demande de Radio Browser, MusicBrainz, Wikimedia). Pas de cookie ni d'identifiant d'appareil : seuls partent la recherche ou les filtres,
  * le nom et les styles d'une station pour les radios similaires, et l'identifiant d'une station de l'annuaire écoutée
- * ou ajoutée (comptage des clics). Voir docs/privacy.md.
+ * ou ajoutée (comptage des clics), et le nom d'un artiste quand l'utilisateur demande sa fiche. Voir docs/privacy.md.
  */
 class UrlTextFetcher(versionName: String) : TextFetcher {
-    private val userAgent = "AutoWebradio/${versionName.ifBlank { "0" }}"
+    private val userAgent = "AutoWebradio/${versionName.ifBlank { "0" }} ( $CONTACT_URL )"
 
     override fun fetch(url: String): String {
         val connection = URL(url).openConnection() as HttpURLConnection
@@ -44,6 +45,7 @@ class UrlTextFetcher(versionName: String) : TextFetcher {
     }
 
     private companion object {
+        const val CONTACT_URL = "https://github.com/Korbier/auto-webradio"
         const val BUFFER_BYTES = 8192
         const val TIMEOUT_MS = 6_000
         const val MAX_BYTES = 2 * 1024 * 1024

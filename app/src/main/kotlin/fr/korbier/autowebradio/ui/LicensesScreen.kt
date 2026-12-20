@@ -37,6 +37,9 @@ fun LicensesScreen(onBack: () -> Unit) {
         Rule(3.dp, Modifier.padding(top = 26.dp))
         SectionLabel(stringResource(R.string.licenses_radio_browser_title), Modifier.padding(top = 16.dp))
         Text(stringResource(R.string.licenses_radio_browser), style = AfficheText.body(14), modifier = Modifier.padding(top = 8.dp))
+        Rule(3.dp, Modifier.padding(top = 26.dp))
+        SectionLabel(stringResource(R.string.licenses_artist_info_title), Modifier.padding(top = 16.dp))
+        Text(stringResource(R.string.licenses_artist_info), style = AfficheText.body(14), modifier = Modifier.padding(top = 8.dp))
     }
 }
 
