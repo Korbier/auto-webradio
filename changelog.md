@@ -8,6 +8,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Fiche « Infos sur l'artiste » (#141, #142, #143), jamais publiée : le plus souvent elle ne ramenait rien.
 
 ### Ajouté
+- Un écran d'aide décrit l'interface (écoute, ajout, appui long, mode Modifier, tags et favoris, lecteur, réglages, Android Auto) ; il s'ouvre par un bouton « ? » à côté du bouton de réglages.
 - Le logo d'une radio est récupéré en même temps que ses tags (même réponse de Radio Browser, sans requête de plus), à l'import comme à l'ajout, sauf si la radio a déjà un logo saisi ; la pochette générée reste en repli.
 - Le lecteur affiche une fiche de la radio (pays, langue, format et débit, popularité, site web cliquable), récupérée avec les tags dans la même réponse de Radio Browser ; les radios déjà présentes sont complétées peu à peu (12 par lancement).
 
@@ -15,6 +16,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Une radio ajoutée depuis la recherche sans tags dans l'annuaire reçoit désormais ses tags tout de suite (requête dédiée à l'ajout) au lieu d'attendre le prochain lancement de l'appli.
 
 ### Modifié
+- Toucher dans la liste la radio en cours d'écoute la met en pause (au lieu de relancer la lecture).
 - La mise en favori se fait par une étoile à cocher ou décocher sur chaque ligne en mode Modifier ; l'entrée « Ajouter aux favoris » du menu d'appui long est retirée.
 - Les artefacts de la CI (APK de debug, rapports de tests, de qualité et Trivy) sont conservés 7 jours au lieu de 90 ; les fichiers des Releases ne sont pas concernés.
 - L'écran du lecteur affiche des barres d'égaliseur animées dans l'étiquette d'état tant que la lecture est en cours ; elles s'immobilisent en pause, en connexion ou hors réseau.

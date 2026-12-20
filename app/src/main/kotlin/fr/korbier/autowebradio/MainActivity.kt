@@ -33,7 +33,9 @@ import fr.korbier.autowebradio.ui.BluetoothChoices
 import fr.korbier.autowebradio.ui.DirectoryActions
 import fr.korbier.autowebradio.ui.DirectoryQueries
 import fr.korbier.autowebradio.ui.FileActions
+import fr.korbier.autowebradio.ui.HelpScreen
 import fr.korbier.autowebradio.ui.LicensesScreen
+import fr.korbier.autowebradio.ui.NavActions
 import fr.korbier.autowebradio.ui.SettingsScreen
 import fr.korbier.autowebradio.ui.StationListActions
 import fr.korbier.autowebradio.ui.StationListScreen
@@ -43,7 +45,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** Écrans de l'application, sans bibliothèque de navigation (trois écrans seulement). */
-private enum class Screen { LIST, SETTINGS, LICENSES }
+private enum class Screen { LIST, SETTINGS, LICENSES, HELP }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -70,9 +72,13 @@ private fun AutoWebradioRoot() {
     val refresh = { stations = repository.all() }
     AutoWebradioTheme(settings.theme) {
         when (screen) {
-            Screen.LIST -> AutoWebradioApp(repository, stations, refresh, rememberImportExport(repository, refresh)) {
-                screen = Screen.SETTINGS
-            }
+            Screen.LIST -> AutoWebradioApp(
+                repository,
+                stations,
+                refresh,
+                rememberImportExport(repository, refresh),
+                NavActions({ screen = Screen.SETTINGS }, { screen = Screen.HELP })
+            )
             Screen.SETTINGS -> SettingsScreen(
                 settings = settings,
                 onChange = {
@@ -86,6 +92,7 @@ private fun AutoWebradioRoot() {
                 about = AboutActions(versionName(context)) { screen = Screen.LICENSES },
                 onBack = { screen = Screen.LIST }
             )
+            Screen.HELP -> HelpScreen(onBack = { screen = Screen.LIST })
             Screen.LICENSES -> LicensesScreen(onBack = { screen = Screen.SETTINGS })
         }
     }
@@ -97,7 +104,7 @@ private fun AutoWebradioApp(
     stations: List<Station>,
     refresh: () -> Unit,
     files: FileActions,
-    onOpenSettings: () -> Unit
+    nav: NavActions
 ) {
     val context = LocalContext.current
     val playback = remember { PlaybackConnection(context) }
@@ -132,7 +139,7 @@ private fun AutoWebradioApp(
             directory = directory,
             shortcut = rememberShortcutActions(repository, refresh),
             files = files,
-            onOpenSettings = onOpenSettings
+            nav = nav
         ),
         filter = filter,
         onFilterChange = {

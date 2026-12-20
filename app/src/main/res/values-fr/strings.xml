@@ -158,4 +158,22 @@
     <string name="auto_random">Au hasard</string>
     <string name="auto_favorites">Favoris</string>
     <string name="auto_all">Toutes les radios</string>
+    <string name="help_open">Aide</string>
+    <string name="help_title">Aide</string>
+    <string name="help_1_title">Écouter et zapper</string>
+    <string name="help_1_body">Touchez une radio pour la lancer. Le lecteur s\'ouvre en touchant le bandeau du bas ; les boutons précédent et suivant zappent dans la liste affichée, filtres compris.</string>
+    <string name="help_2_title">Ajouter une radio</string>
+    <string name="help_2_body">Le bouton + propose de rechercher une station dans l\'annuaire Radio Browser (par nom ou par style), de la saisir à la main avec une ou plusieurs URL de flux, ou d\'importer un fichier .m3u.</string>
+    <string name="help_3_title">Appui long sur une radio</string>
+    <string name="help_3_body">Un appui long ouvre un menu : créer un raccourci sur l\'écran d\'accueil du téléphone, ou chercher des radios similaires.</string>
+    <string name="help_4_title">Mode Modifier</string>
+    <string name="help_4_body">Le crayon en haut active le mode Modifier. Sur chaque ligne : l\'étoile coche ou décoche le favori, le crayon modifie la radio, la corbeille la supprime, et la poignée à droite réorganise la liste par glisser-déposer. Le bouton coche termine le mode.</string>
+    <string name="help_5_title">Tags, favoris et hasard</string>
+    <string name="help_5_body">Sous l\'en-tête, le bouton tags filtre la liste par un ou plusieurs tags, l\'étoile n\'affiche que les favoris, le dé lance une radio au hasard dans la liste affichée, et le bouton d\'export enregistre la liste affichée en .m3u.</string>
+    <string name="help_6_title">Le lecteur</string>
+    <string name="help_6_body">Le lecteur montre le titre et l\'artiste quand la radio les diffuse, la fiche de la radio (pays, langue, format, site), le choix de la qualité de flux quand plusieurs sont connues, et la minuterie d\'arrêt.</string>
+    <string name="help_7_title">Réglages</string>
+    <string name="help_7_body">Le bouton réglages permet de choisir le thème, de lancer une radio au branchement d\'un appareil Bluetooth (par appareil, avec sa radio) et d\'activer ou non les notifications de récupération des tags.</string>
+    <string name="help_8_title">Android Auto</string>
+    <string name="help_8_body">Dans la voiture, la racine propose « Au hasard », les Favoris, les Styles (un dossier par tag) puis les radios. Le bouton « Au hasard » relance une radio ; suivant et précédent suivent le filtre choisi sur le téléphone.</string>
 </resources>

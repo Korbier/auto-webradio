@@ -158,4 +158,22 @@
     <string name="auto_random">Random station</string>
     <string name="auto_favorites">Favorites</string>
     <string name="auto_all">All stations</string>
+    <string name="help_open">Help</string>
+    <string name="help_title">Help</string>
+    <string name="help_1_title">Listen and zap</string>
+    <string name="help_1_body">Tap a station to play it. Tap the bottom bar to open the player; previous and next zap through the displayed list, filters included.</string>
+    <string name="help_2_title">Add a station</string>
+    <string name="help_2_body">The + button lets you search the Radio Browser directory (by name or by style), enter a station by hand with one or more stream URLs, or import an .m3u file.</string>
+    <string name="help_3_title">Long press on a station</string>
+    <string name="help_3_body">A long press opens a menu: create a shortcut on the phone\'s home screen, or look for similar stations.</string>
+    <string name="help_4_title">Edit mode</string>
+    <string name="help_4_body">The pencil at the top turns on edit mode. On each row: the star ticks or unticks the favorite, the pencil edits the station, the bin deletes it, and the handle on the right reorders the list by drag and drop. The check button ends the mode.</string>
+    <string name="help_5_title">Tags, favorites and random</string>
+    <string name="help_5_body">Under the header, the tags button filters the list by one or more tags, the star shows favorites only, the dice plays a random station from the displayed list, and the export button saves the displayed list as .m3u.</string>
+    <string name="help_6_title">The player</string>
+    <string name="help_6_body">The player shows the title and artist when the station broadcasts them, the station card (country, language, format, website), the stream quality choice when several are known, and the sleep timer.</string>
+    <string name="help_7_title">Settings</string>
+    <string name="help_7_body">The settings button lets you pick the theme, start a station when a Bluetooth device connects (per device, with its own station), and turn the tag-fetch notifications on or off.</string>
+    <string name="help_8_title">Android Auto</string>
+    <string name="help_8_body">In the car, the root offers "Random", Favorites, Styles (one folder per tag), then the stations. The "Random" button plays another station; next and previous follow the filter chosen on the phone.</string>
 </resources>
