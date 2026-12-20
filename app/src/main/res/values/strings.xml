@@ -54,6 +54,8 @@
     <string name="bluetooth_no_device">No paired device. Pair your car in the phone\'s Bluetooth settings first.</string>
     <string name="bluetooth_no_selection">No device chosen yet: nothing will start.</string>
     <string name="bluetooth_last_station">Last station listened to</string>
+    <string name="bluetooth_random_station">Random station</string>
+    <string name="bluetooth_random_favorite">Random station among favorites</string>
     <string name="bluetooth_station_label">Station: %1$s ▾</string>
     <string name="bluetooth_permission_denied">Permission refused: Bluetooth playback stays off.</string>
     <string name="setting_theme">Theme</string>

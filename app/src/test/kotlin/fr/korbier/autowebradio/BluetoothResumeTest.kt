@@ -1,6 +1,7 @@
 package fr.korbier.autowebradio
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -48,4 +49,29 @@ class BluetoothResumeTest {
 
     @Test
     fun `sans appareil choisi rien ne demarre`() = assertNull(target(settings = enabled.copy(bluetoothDevices = emptyList())))
+
+    private fun withStation(id: String?) = enabled.copy(bluetoothDevices = listOf(speaker.copy(stationId = id)))
+
+    @Test
+    fun `le hasard evite la derniere radio`() {
+        repeat(20) { assertNotEquals("c", target(address = speaker.address, settings = withStation(BluetoothResume.RANDOM))) }
+    }
+
+    @Test
+    fun `le hasard parmi les favoris ne tire que des favoris`() {
+        val favs = stations.map { if (it.id == "a") it.copy(favorite = true) else it }
+        repeat(20) {
+            assertEquals("a", target(address = speaker.address, settings = withStation(BluetoothResume.RANDOM_FAVORITE), known = favs))
+        }
+    }
+
+    @Test
+    fun `sans favori le hasard parmi les favoris tire dans toute la liste`() {
+        val id = target(address = speaker.address, settings = withStation(BluetoothResume.RANDOM_FAVORITE))
+        assert(id in listOf("a", "b"))
+    }
+
+    @Test
+    fun `sans radio le hasard ne demarre rien`() =
+        assertNull(target(address = speaker.address, settings = withStation(BluetoothResume.RANDOM), known = emptyList(), lastPlayed = null))
 }

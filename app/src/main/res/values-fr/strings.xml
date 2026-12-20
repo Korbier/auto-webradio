@@ -53,6 +53,8 @@
     <string name="bluetooth_no_device">Aucun appareil appairé. Appairez d\'abord la voiture dans les réglages Bluetooth du téléphone.</string>
     <string name="bluetooth_no_selection">Aucun appareil choisi : rien ne démarrera.</string>
     <string name="bluetooth_last_station">Dernière radio écoutée</string>
+    <string name="bluetooth_random_station">Une radio au hasard</string>
+    <string name="bluetooth_random_favorite">Une radio au hasard parmi les favoris</string>
     <string name="bluetooth_station_label">Radio : %1$s ▾</string>
     <string name="bluetooth_permission_denied">Permission refusée : la lecture Bluetooth reste désactivée.</string>
     <string name="setting_theme">Thème</string>
