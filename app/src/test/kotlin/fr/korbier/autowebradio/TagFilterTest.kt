@@ -13,9 +13,9 @@ class TagFilterTest {
     private val stations = listOf(station("a", "jazz", "rock"), station("b", "jazz"), station("c"), station("d", "rock", "pop"))
 
     @Test
-    fun `available tags are counted and sorted`() {
+    fun `available tags are counted and sorted alphabetically`() {
         assertEquals(
-            listOf(TagCount("jazz", 2), TagCount("rock", 2), TagCount("pop", 1)),
+            listOf(TagCount("jazz", 2), TagCount("pop", 1), TagCount("rock", 2)),
             TagFilter.available(stations)
         )
     }

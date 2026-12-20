@@ -6,6 +6,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ### Ajouté
 - Favoris (#138) : « Ajouter aux favoris » / « Retirer des favoris » dans le dialogue d'appui long (avec le raccourci et les radios similaires), étoile sur les lignes favorites, et bouton étoile à deux positions à côté du bouton de tags pour n'afficher que les favoris (combinable avec le filtre de tags et avec la radio au hasard). Stockage rétrocompatible.
+- Les tags du sélecteur sont triés par ordre alphabétique.
 - Les tags de la radio en cours s'affichent sur l'écran du lecteur.
 - Le sélecteur de tags a un bouton « Effacer la sélection » toujours visible (grisé sans sélection).
 

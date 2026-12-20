@@ -1,5 +1,7 @@
 package fr.korbier.autowebradio
 
+import java.text.Collator
+import java.util.Locale
 import kotlin.random.Random
 
 /** Un tag présent dans la liste et le nombre de stations qui le portent. */
@@ -7,11 +9,11 @@ data class TagCount(val tag: String, val count: Int)
 
 /** Filtre de la liste par tags choisis. Logique pure, testable sans Android. */
 object TagFilter {
-    /** Tags de la liste, les plus portés d'abord puis par ordre alphabétique. */
+    /** Tags de la liste par ordre alphabétique (accents et casse ignorés), avec leur nombre de stations. */
     fun available(stations: List<Station>): List<TagCount> = stations.flatMap { it.tags }
         .groupingBy { it }.eachCount()
         .map { TagCount(it.key, it.value) }
-        .sortedWith(compareByDescending<TagCount> { it.count }.thenBy { it.tag })
+        .sortedWith(compareBy(Collator.getInstance(Locale.FRENCH)) { it.tag })
 
     /** Stations qui portent tous les [selected] (et, avec [favoritesOnly], qui sont des favoris) ; toute la liste sans filtre. */
     fun apply(stations: List<Station>, selected: List<String>, favoritesOnly: Boolean = false): List<Station> =
