@@ -7,6 +7,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ### Supprimé
 - Fiche « Infos sur l'artiste » (#141, #142, #143), jamais publiée : le plus souvent elle ne ramenait rien.
 
+### Corrigé
+- Une radio ajoutée depuis la recherche sans tags dans l'annuaire reçoit désormais ses tags tout de suite (requête dédiée à l'ajout) au lieu d'attendre le prochain lancement de l'appli.
+
 ### Modifié
 - L'écran du lecteur affiche des barres d'égaliseur animées dans l'étiquette d'état tant que la lecture est en cours ; elles s'immobilisent en pause, en connexion ou hors réseau.
 - Les tags de la station reviennent sur l'écran du lecteur (retirés par erreur avec la ligne de tags de la barre de filtre, #140).

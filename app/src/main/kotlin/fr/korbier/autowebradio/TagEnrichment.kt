@@ -30,6 +30,12 @@ object TagEnrichment {
         return if (stations.size > NAMES_SHOWN) "$names…" else names
     }
 
+    /** Interroge l'annuaire pour la seule [station] qui vient d'être ajoutée sans tags ; vrai si le résultat a été mémorisé. */
+    suspend fun runOne(repository: StationRepository, station: Station, lookup: suspend (Station) -> Lookup<List<String>>): Boolean {
+        val result = if (station.tagsChecked) null else lookup(station) as? Lookup.Found
+        return result != null && repository.setTags(station.id, result.value) != null
+    }
+
     /** Retourne le nombre de stations dont les tags ont été mémorisés. */
     suspend fun run(
         repository: StationRepository,

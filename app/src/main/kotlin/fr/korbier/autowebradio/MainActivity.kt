@@ -128,7 +128,7 @@ private fun AutoWebradioApp(
         playback = playback.state,
         actions = StationListActions(
             playback = playbackActions(playback, repository, refresh),
-            edit = editActions(playback, repository, refresh),
+            edit = editActions(playback, repository, directory, refresh),
             directory = directory,
             shortcut = rememberShortcutActions(repository, refresh),
             files = files,
