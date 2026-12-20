@@ -174,7 +174,7 @@ private fun rememberDirectoryActions(pausePlayback: () -> Unit): DirectoryAction
     }
 }
 
-/** Fiches d'artistes (MusicBrainz, Wikipédia) pour le lecteur : une seule recherche à la fois, hors du thread principal. */
+/** Fiches d'artistes (Wikipédia) pour le lecteur : une seule recherche à la fois, hors du thread principal. */
 @Composable
 private fun rememberArtistInfoSource(): ArtistInfoSource {
     val context = LocalContext.current

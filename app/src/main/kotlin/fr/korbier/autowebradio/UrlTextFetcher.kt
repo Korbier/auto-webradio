@@ -9,7 +9,7 @@ import java.net.URL
 /**
  * Requêtes HTTP vers l'annuaire et les sources d'informations. Le User-Agent identifie l'appli, sa version et une adresse
  * de contact publique (page du projet), sans aucune donnée personnelle
- * (demande de Radio Browser, MusicBrainz, Wikimedia). Pas de cookie ni d'identifiant d'appareil : seuls partent la
+ * (demande de Radio Browser et Wikimedia). Pas de cookie ni d'identifiant d'appareil : seuls partent la
  * recherche ou les filtres, le nom et les styles d'une station pour les radios similaires, et l'identifiant d'une
  * station de l'annuaire écoutée
  * ou ajoutée (comptage des clics), et le nom d'un artiste quand l'utilisateur demande sa fiche. Voir
