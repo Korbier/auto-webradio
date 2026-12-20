@@ -27,12 +27,15 @@ object AutoLibrary {
         else -> null
     }
 
-    private fun folder(id: String, stations: List<Station>) =
-        AutoEntry.Folder(id, if (id == FAVORITES_ID) stations.count { it.favorite } else stations.size)
+    private fun folder(id: String, stations: List<Station>): AutoEntry.Folder {
+        val count = if (id == FAVORITES_ID) stations.count { it.favorite } else stations.size
+        return AutoEntry.Folder(id, count)
+    }
 
     /** Le dossier [id], ou null pour tout autre identifiant. */
-    fun entry(id: String, stations: List<Station>): AutoEntry? =
-        if (id == FAVORITES_ID || id == ALL_ID) folder(id, stations) else null
+    fun entry(id: String, stations: List<Station>): AutoEntry? {
+        return if (id == FAVORITES_ID || id == ALL_ID) folder(id, stations) else null
+    }
 
     /**
      * File de lecture d'une station tirée au sort parmi celles qui passent le [filter] du téléphone (toutes si le filtre ne
