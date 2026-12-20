@@ -144,6 +144,7 @@ fun PlayerScreen(station: Station, playback: PlaybackUiState, actions: PlaybackA
                     )
                 }
                 TrackBlock(station, playback, sizes, Modifier.padding(top = sizes.gap))
+                TagsLine(station.tags, Modifier.padding(top = sizes.gap))
                 if (station.hasChoice) {
                     QualityRow(
                         station = station,

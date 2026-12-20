@@ -32,10 +32,10 @@ import fr.korbier.autowebradio.R
 import fr.korbier.autowebradio.TagCount
 
 /** Tags existants parmi les stations de la liste et ceux qui sont choisis. */
-class TagFilterState(val available: List<TagCount>, val selected: List<String>)
+class TagFilterState(val available: List<TagCount>, val selected: List<String>, val favoritesOnly: Boolean)
 
 /** Actions de la barre : nouvelle sélection, et choix d'une radio au hasard parmi celles qui restent. */
-class TagFilterActions(val onChange: (List<String>) -> Unit, val onRandom: () -> Unit)
+class TagFilterActions(val onChange: (List<String>) -> Unit, val onFavoritesOnly: (Boolean) -> Unit, val onRandom: () -> Unit)
 
 /** Barre sous l'en-tête : sélecteur de tags, radio au hasard et tags choisis (touchez-en un pour le retirer). */
 @Composable
@@ -47,11 +47,18 @@ fun TagFilterBar(state: TagFilterState, actions: TagFilterActions) {
         modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp)
     ) {
         val active = state.selected.isNotEmpty()
+        val star = AfficheButtonStyle(filled = state.favoritesOnly)
         AfficheIconButton(
             icon = AfficheIcons.Tag,
             label = stringResource(R.string.tags_pick),
             onClick = { picking = true },
             style = AfficheButtonStyle(filled = active)
+        )
+        AfficheIconButton(
+            icon = AfficheIcons.Star,
+            label = stringResource(if (state.favoritesOnly) R.string.favorites_filter_off else R.string.favorites_filter_on),
+            onClick = { actions.onFavoritesOnly(!state.favoritesOnly) },
+            style = star
         )
         AfficheIconButton(AfficheIcons.Dice, stringResource(R.string.tags_random), actions.onRandom)
         Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -98,8 +105,8 @@ private fun TagPickerDialog(state: TagFilterState, onChange: (List<String>) -> U
         },
         confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.tags_done), style = AfficheText.mono(14)) } },
         dismissButton = {
-            if (state.selected.isNotEmpty()) {
-                TextButton(onClick = { onChange(emptyList()) }) { Text(stringResource(R.string.tags_clear), style = AfficheText.mono(14)) }
+            TextButton(onClick = { onChange(emptyList()) }, enabled = state.selected.isNotEmpty()) {
+                Text(stringResource(R.string.tags_clear), style = AfficheText.mono(14))
             }
         }
     )
@@ -121,5 +128,21 @@ private fun TagRow(item: TagCount, checked: Boolean, onToggle: () -> Unit) {
         }
         Text(item.tag, style = AfficheText.mono(14), modifier = Modifier.weight(1f))
         Text(item.count.toString(), style = AfficheText.label, color = colors.muted)
+    }
+}
+
+/** Tags d'une station sur une ligne défilante (écran du lecteur) ; rien si elle n'en a pas. */
+@Composable
+fun TagsLine(tags: List<String>, modifier: Modifier = Modifier) {
+    if (tags.isEmpty()) return
+    val colors = Affiche.colors
+    Row(modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        tags.forEach { tag ->
+            Text(
+                text = tag.uppercase(),
+                style = AfficheText.label,
+                modifier = Modifier.border(2.dp, colors.rule).padding(horizontal = 8.dp, vertical = 6.dp)
+            )
+        }
     }
 }

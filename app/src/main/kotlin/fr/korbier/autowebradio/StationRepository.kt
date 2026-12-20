@@ -67,12 +67,12 @@ class StationRepository(private val store: StationStore) {
         return updated
     }
 
-    /** Enregistre le résultat de l'unique interrogation de l'annuaire pour la station (tags éventuellement vides). */
+    /** Applique [change] à la station [id] ; retourne la station modifiée, ou null si elle n'existe pas. */
     @Synchronized
-    fun setTags(id: String, tags: List<String>): Station? {
+    fun modify(id: String, change: (Station) -> Station): Station? {
         val current = stored
         val existing = current.firstOrNull { it.id == id } ?: return null
-        val updated = existing.copy(tags = tags, tagsChecked = true)
+        val updated = change(existing)
         save(current.map { if (it.id == id) updated else it })
         return updated
     }
@@ -137,3 +137,9 @@ fun StationRepository.update(id: String, name: String, url: String, logoUrl: Str
 
 /** Stations dont les tags sont inconnus et que l'annuaire n'a pas encore été interrogé (au plus [limit]). */
 fun StationRepository.untagged(limit: Int): List<Station> = all().filterNot { it.tagsChecked }.take(limit)
+
+/** Enregistre le résultat de l'unique interrogation de l'annuaire pour la station (tags éventuellement vides). */
+fun StationRepository.setTags(id: String, tags: List<String>): Station? = modify(id) { it.copy(tags = tags, tagsChecked = true) }
+
+/** Met la station en favori, ou l'en retire. */
+fun StationRepository.setFavorite(id: String, favorite: Boolean): Station? = modify(id) { it.copy(favorite = favorite) }

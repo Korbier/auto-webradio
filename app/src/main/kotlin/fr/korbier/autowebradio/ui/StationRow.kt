@@ -67,6 +67,9 @@ internal fun StationRow(state: StationRowState, actions: StationRowActions, modi
                 if (state.isCurrent && state.isPlaying) {
                     EqualizerBars(active = true, color = content, modifier = Modifier.padding(horizontal = 8.dp).height(24.dp))
                 }
+                if (state.station.favorite) {
+                    Icon(AfficheIcons.Star, stringResource(R.string.favorite_label), Modifier.size(18.dp), tint = content)
+                }
                 Text(
                     text = state.number.toString().padStart(2, '0'),
                     style = AfficheText.mono(14),

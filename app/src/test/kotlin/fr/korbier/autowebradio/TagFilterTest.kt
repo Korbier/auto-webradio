@@ -13,9 +13,9 @@ class TagFilterTest {
     private val stations = listOf(station("a", "jazz", "rock"), station("b", "jazz"), station("c"), station("d", "rock", "pop"))
 
     @Test
-    fun `available tags are counted and sorted`() {
+    fun `available tags are counted and sorted alphabetically`() {
         assertEquals(
-            listOf(TagCount("jazz", 2), TagCount("rock", 2), TagCount("pop", 1)),
+            listOf(TagCount("jazz", 2), TagCount("pop", 1), TagCount("rock", 2)),
             TagFilter.available(stations)
         )
     }
@@ -88,5 +88,32 @@ class TagFilterTest {
         assertEquals(listOf("jazz", "rock"), drafts[0].tags)
         assertTrue(drafts[1].tags.isEmpty())
         assertTrue("group-title" !in text.lines().last { it.startsWith("#EXTINF") })
+    }
+
+    @Test
+    fun `favorites filter combines with tags and survives the codec`() {
+        val favorites = stations.map { if (it.id in listOf("a", "c")) it.copy(favorite = true) else it }
+        assertEquals(listOf("a", "c"), TagFilter.apply(favorites, emptyList(), true).map { it.id })
+        assertEquals(listOf("a"), TagFilter.apply(favorites, listOf("jazz"), true).map { it.id })
+        val decoded = StationCodec.decode(StationCodec.encode(favorites.mapIndexed { i, s -> s.copy(position = i) }))
+        assertEquals(listOf(true, false, true, false), decoded.map { it.favorite })
+        assertEquals(listOf("jazz", "rock"), decoded[0].tags)
+    }
+
+    @Test
+    fun `repository toggles favorite`() {
+        val store = object : StationStore {
+            var text: String? = null
+            override fun read() = text
+
+            override fun write(value: String) {
+                text = value
+            }
+        }
+        val repository = StationRepository(store)
+        val id = repository.all().first().id
+        assertEquals(true, repository.setFavorite(id, true)?.favorite)
+        assertEquals(true, StationRepository(store).find(id)?.favorite)
+        assertEquals(false, repository.setFavorite(id, false)?.favorite)
     }
 }

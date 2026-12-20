@@ -24,7 +24,7 @@ object StationCodec {
     fun encode(stations: List<Station>): String = stations.joinToString("\n") { station ->
         val base = listOf(station.id, station.name, station.streams.first().url, station.logoUrl.orEmpty(), station.position.toString())
         val withStreams = if (station.hasChoice) base + encodeStreams(station.streams) + station.selectedIndex.toString() else base
-        val withTags = if (station.tagsChecked || station.tags.isNotEmpty()) withStreams + TagsField.encode(station) else withStreams
+        val withTags = withStreams + TagsField.encode(station)
         withTags.joinToString(FIELD_SEPARATOR.toString()) { escape(it) }
     }
 

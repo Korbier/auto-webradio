@@ -38,6 +38,7 @@ object AfficheIcons {
     val Handle: ImageVector = strokeIcon("handle", "M4 7h16M4 12h16M4 17h16", 3f)
     val Tag: ImageVector = strokeIcon("tag", "M4 4h8l8 8-8 8-8-8zM8 8h1", 2.6f)
     val Dice: ImageVector = strokeIcon("dice", "M4 4h16v16H4zM8 8h1M15 8h1M12 12h1M8 16h1M15 16h1", 2.6f)
+    val Star: ImageVector = strokeIcon("star", "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z", 2.4f)
     val Check: ImageVector = strokeIcon("check", "M4 12l5 5 11-12", 3.4f)
     val Warning: ImageVector = strokeIcon("warning", "M12 5v9M12 18v1", 3.4f)
     val Play: ImageVector = fillIcon("play", "M6 3L21 12L6 21Z")
