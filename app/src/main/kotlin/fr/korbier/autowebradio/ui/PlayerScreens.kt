@@ -187,7 +187,8 @@ private fun PlayerTopBar(playback: PlaybackUiState, onClose: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.height(34.dp).background(colors.accent).padding(horizontal = 12.dp)
         ) {
-            Box(Modifier.size(9.dp).background(colors.onAccent))
+            val live = playback.network == NetworkStatus.OK && !playback.isBuffering && playback.isPlaying
+            EqualizerBars(active = live, color = colors.onAccent, modifier = Modifier.height(18.dp), barWidth = 3.dp)
             Text(text = status.uppercase(), style = AfficheText.mono(13).copy(letterSpacing = 0.08f.em), color = colors.onAccent)
         }
     }
