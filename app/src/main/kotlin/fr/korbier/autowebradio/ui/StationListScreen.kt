@@ -2,6 +2,7 @@ package fr.korbier.autowebradio.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,6 +13,8 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -19,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,6 +30,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import fr.korbier.autowebradio.ListFilter
 import fr.korbier.autowebradio.PlaybackUiState
 import fr.korbier.autowebradio.ProbeResult
 import fr.korbier.autowebradio.R
@@ -56,8 +59,8 @@ class EditActions(
     val onReorder: (List<String>) -> Unit
 )
 
-/** Actions d'import / export de la liste (proposées dans les réglages). */
-class FileActions(val onImport: () -> Unit, val onExport: () -> Unit)
+/** Import d'un fichier .m3u (menu +) et export de la liste affichée (barre d'action). */
+class FileActions(val onImport: () -> Unit, val onExport: (List<Station>) -> Unit)
 
 /** Actions de l'écran principal, regroupées pour garder des signatures lisibles. */
 class StationListActions(
@@ -65,6 +68,7 @@ class StationListActions(
     val edit: EditActions,
     val directory: DirectoryActions,
     val shortcut: ShortcutActions,
+    val files: FileActions,
     val onOpenSettings: () -> Unit
 )
 
@@ -87,11 +91,15 @@ private sealed interface ListOverlay {
 
 /** Écran principal : liste des stations (UI-01), mini-lecteur persistant (UI-02) et mode Modifier. */
 @Composable
-fun StationListScreen(stations: List<Station>, playback: PlaybackUiState, actions: StationListActions) {
+fun StationListScreen(
+    stations: List<Station>,
+    playback: PlaybackUiState,
+    actions: StationListActions,
+    filter: ListFilter = ListFilter(),
+    onFilterChange: (ListFilter) -> Unit = {}
+) {
     var overlay by remember { mutableStateOf<ListOverlay?>(null) }
     var editMode by remember { mutableStateOf(false) }
-    var savedTags by rememberSaveable { mutableStateOf("") }
-    var favoritesOnly by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val current = stations.firstOrNull { it.id == playback.stationId }
     val close = { overlay = null }
@@ -129,11 +137,8 @@ fun StationListScreen(stations: List<Station>, playback: PlaybackUiState, action
         else -> {
             ListBody(
                 content = ListContent(stations, playback, current, listState),
-                tagFilter = TagFilterSelection(savedTags.split(TAG_JOIN).filter(String::isNotEmpty), favoritesOnly, {
-                    favoritesOnly = it
-                }) {
-                    savedTags = it.joinToString(TAG_JOIN)
-                },
+                filter = filter,
+                onFilterChange = onFilterChange,
                 actions = actions,
                 editing = EditingState(editMode) { editMode = !editMode },
                 show = { overlay = it }
@@ -149,23 +154,14 @@ fun StationListScreen(stations: List<Station>, playback: PlaybackUiState, action
 /** Ce que la liste affiche : stations, état de lecture, station en cours et position de défilement. */
 private class ListContent(val stations: List<Station>, val playback: PlaybackUiState, val current: Station?, val listState: LazyListState)
 
-/** Tags choisis pour filtrer la liste et leur mise à jour. */
-private class TagFilterSelection(
-    val selected: List<String>,
-    val favoritesOnly: Boolean,
-    val onFavoritesOnly: (Boolean) -> Unit,
-    val onChange: (List<String>) -> Unit
-)
-
-private const val TAG_JOIN = "\u001F"
-
 /** Mode Modifier et sa bascule. */
 private class EditingState(val enabled: Boolean, val onToggle: () -> Unit)
 
 @Composable
 private fun ListBody(
     content: ListContent,
-    tagFilter: TagFilterSelection,
+    filter: ListFilter,
+    onFilterChange: (ListFilter) -> Unit,
     actions: StationListActions,
     editing: EditingState,
     show: (ListOverlay) -> Unit
@@ -180,25 +176,22 @@ private fun ListBody(
             val header = HeaderState(content.stations.size, editing.enabled)
             val headerActions = HeaderActions(
                 editing.onToggle,
-                { show(ListOverlay.Add) },
-                { show(ListOverlay.Directory) },
+                AddMenuActions({ show(ListOverlay.Directory) }, { show(ListOverlay.Add) }, actions.files.onImport),
                 actions.onOpenSettings
             )
             ListHeader(header, headerActions)
             val available = remember(content.stations) { TagFilter.available(content.stations) }
-            val selected = tagFilter.selected.filter { chosen -> available.any { it.tag == chosen } }
-            val visible =
-                remember(content.stations, selected, tagFilter.favoritesOnly) {
-                    TagFilter.apply(content.stations, selected, tagFilter.favoritesOnly)
-                }
+            val selected = filter.effectiveTags(content.stations)
+            val visible = remember(content.stations, filter) { filter.visible(content.stations) }
             TagFilterBar(
-                TagFilterState(available, selected, tagFilter.favoritesOnly),
+                TagFilterState(available, selected, filter.favoritesOnly),
                 TagFilterActions(
-                    onChange = tagFilter.onChange,
-                    onFavoritesOnly = tagFilter.onFavoritesOnly,
+                    onChange = { onFilterChange(filter.copy(tags = it)) },
+                    onFavoritesOnly = { onFilterChange(filter.copy(favoritesOnly = it)) },
                     onRandom = {
                         TagFilter.random(visible, content.playback.stationId)?.let(actions.playback.onPlayStation)
-                    }
+                    },
+                    onExport = { actions.files.onExport(visible) }
                 )
             )
             val callbacks = ListCallbacks(
@@ -216,7 +209,7 @@ private fun ListBody(
 private class HeaderState(val count: Int, val editMode: Boolean)
 
 /** Boutons de l'en-tête. */
-private class HeaderActions(val onToggleEdit: () -> Unit, val onAdd: () -> Unit, val onSearch: () -> Unit, val onOpenSettings: () -> Unit)
+private class HeaderActions(val onToggleEdit: () -> Unit, val add: AddMenuActions, val onOpenSettings: () -> Unit)
 
 @Composable
 private fun ListHeader(state: HeaderState, actions: HeaderActions) {
@@ -236,9 +229,7 @@ private fun ListHeader(state: HeaderState, actions: HeaderActions) {
                 onClick = actions.onToggleEdit,
                 style = AfficheButtonStyle(filled = state.editMode)
             )
-            AfficheIconButton(AfficheIcons.Search, stringResource(R.string.directory_open), actions.onSearch)
-            val addStyle = AfficheButtonStyle(filled = true)
-            AfficheIconButton(AfficheIcons.Add, stringResource(R.string.add_station), actions.onAdd, style = addStyle)
+            AddMenuButton(actions.add)
             AfficheIconButton(AfficheIcons.Settings, stringResource(R.string.settings_title), actions.onOpenSettings)
         }
     }
@@ -311,4 +302,26 @@ private fun DeleteStationDialog(station: Station, onDelete: (Station) -> Unit, o
         },
         dismissButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.cancel), style = AfficheText.mono(14)) } }
     )
+}
+
+/** Les accès à l'ajout d'une radio : recherche dans l'annuaire, saisie manuelle et importation d'un fichier .m3u. */
+private class AddMenuActions(val onSearch: () -> Unit, val onManual: () -> Unit, val onImport: () -> Unit)
+
+/** Bouton + : un sous-menu réunit les différentes façons d'ajouter une radio. */
+@Composable
+private fun AddMenuButton(actions: AddMenuActions) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        val style = AfficheButtonStyle(filled = true)
+        AfficheIconButton(AfficheIcons.Add, stringResource(R.string.add_station), { open = true }, style = style)
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            val choose = { action: () -> Unit ->
+                open = false
+                action()
+            }
+            DropdownMenuItem(text = { Text(stringResource(R.string.add_menu_search)) }, onClick = { choose(actions.onSearch) })
+            DropdownMenuItem(text = { Text(stringResource(R.string.add_menu_manual)) }, onClick = { choose(actions.onManual) })
+            DropdownMenuItem(text = { Text(stringResource(R.string.add_menu_import)) }, onClick = { choose(actions.onImport) })
+        }
+    }
 }

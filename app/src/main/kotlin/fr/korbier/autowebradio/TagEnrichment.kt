@@ -14,18 +14,42 @@ object TagEnrichment {
     /** Pause entre deux requêtes. */
     const val PAUSE_MS = 3_000L
 
+    /** Nombre de noms de stations cités dans la notification. */
+    private const val NAMES_SHOWN = 3
+
+    /** Suivi d'une passe : stations interrogées au départ, puis nombre de stations dont les tags ont été mémorisés. */
+    interface Progress {
+        fun onStart(stations: List<Station>)
+
+        fun onFinish(done: Int)
+    }
+
+    /** « x, y, z… » : les premiers noms, suivis de « … » s'il y en a d'autres. */
+    fun namesSummary(stations: List<Station>): String {
+        val names = stations.take(NAMES_SHOWN).joinToString(", ") { it.name }
+        return if (stations.size > NAMES_SHOWN) "$names…" else names
+    }
+
     /** Retourne le nombre de stations dont les tags ont été mémorisés. */
     suspend fun run(
         repository: StationRepository,
         lookup: suspend (Station) -> Lookup<List<String>>,
-        pause: suspend () -> Unit = { delay(PAUSE_MS) }
+        pause: suspend () -> Unit = { delay(PAUSE_MS) },
+        progress: Progress? = null
     ): Int {
+        val pending = repository.untagged(MAX_PER_RUN)
+        if (pending.isEmpty()) return 0
+        progress?.onStart(pending)
         var done = 0
-        for (station in repository.untagged(MAX_PER_RUN)) {
-            if (done > 0) pause()
-            val result = lookup(station) as? Lookup.Found ?: return done
-            repository.setTags(station.id, result.value)
-            done++
+        try {
+            for (station in pending) {
+                if (done > 0) pause()
+                val result = lookup(station) as? Lookup.Found ?: break
+                repository.setTags(station.id, result.value)
+                done++
+            }
+        } finally {
+            progress?.onFinish(done)
         }
         return done
     }

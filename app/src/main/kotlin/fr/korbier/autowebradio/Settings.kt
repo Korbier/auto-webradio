@@ -25,6 +25,7 @@ data class BluetoothTrigger(val name: String, val address: String, val stationId
 
 /**
  * Réglages de l'application (UI-04), stockés localement.
+ * Les notifications d'importation des tags sont activées par défaut.
  * La lecture au branchement Bluetooth (AA-07) est désactivée par défaut et ne vaut que si au moins un appareil est choisi.
  * L'ancienne clé `bluetooth_play` (réglage retiré avant la 1.0.0) n'est plus lue : une valeur restante est ignorée.
  */
@@ -32,7 +33,8 @@ data class AppSettings(
     val autoResume: Boolean = true,
     val theme: ThemeMode = ThemeMode.SYSTEM,
     val bluetoothPlay: Boolean = false,
-    val bluetoothDevices: List<BluetoothTrigger> = emptyList()
+    val bluetoothDevices: List<BluetoothTrigger> = emptyList(),
+    val tagNotifications: Boolean = true
 )
 
 /** Stockage brut clé / valeur des réglages (abstraction pour tester sans Android). */
@@ -50,7 +52,8 @@ class SettingsRepository(private val store: SettingsStore) {
             autoResume = store.read(KEY_AUTO_RESUME)?.toBooleanStrictOrNull() ?: defaults.autoResume,
             theme = ThemeMode.entries.firstOrNull { it.name == store.read(KEY_THEME) } ?: defaults.theme,
             bluetoothPlay = store.read(KEY_BLUETOOTH)?.toBooleanStrictOrNull() ?: defaults.bluetoothPlay,
-            bluetoothDevices = loadDevices()
+            bluetoothDevices = loadDevices(),
+            tagNotifications = store.read(KEY_TAG_NOTIFICATIONS)?.toBooleanStrictOrNull() ?: defaults.tagNotifications
         )
     }
 
@@ -58,6 +61,7 @@ class SettingsRepository(private val store: SettingsStore) {
         store.write(KEY_AUTO_RESUME, settings.autoResume.toString())
         store.write(KEY_THEME, settings.theme.name)
         store.write(KEY_BLUETOOTH, settings.bluetoothPlay.toString())
+        store.write(KEY_TAG_NOTIFICATIONS, settings.tagNotifications.toString())
         store.write(KEY_DEVICES, settings.bluetoothDevices.joinToString(RECORD_SEPARATOR.toString()) { it.encode() })
     }
 
@@ -86,6 +90,7 @@ class SettingsRepository(private val store: SettingsStore) {
         const val KEY_AUTO_RESUME = "auto_resume"
         const val KEY_THEME = "theme"
         const val KEY_BLUETOOTH = "bluetooth_resume"
+        const val KEY_TAG_NOTIFICATIONS = "tag_notifications"
         const val KEY_DEVICES = "bluetooth_devices"
         const val RECORD_SEPARATOR = '\n'
         const val FIELD_SEPARATOR = '\t'

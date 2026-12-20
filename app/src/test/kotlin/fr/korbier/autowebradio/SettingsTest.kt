@@ -29,6 +29,14 @@ class SettingsTest {
     }
 
     @Test
+    fun `les notifications de tags sont activees par defaut et memorisees`() {
+        val store = MemoryStore()
+        assertTrue(SettingsRepository(store).load().tagNotifications)
+        SettingsRepository(store).save(AppSettings(tagNotifications = false))
+        assertFalse(SettingsRepository(store).load().tagNotifications)
+    }
+
+    @Test
     fun `valeurs illisibles retombent sur les defauts`() {
         val store = MemoryStore(mutableMapOf("auto_resume" to "peut-etre", "theme" to "VIOLET"))
         assertEquals(AppSettings(), SettingsRepository(store).load())
