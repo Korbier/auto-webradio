@@ -23,7 +23,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.korbier.autowebradio.ArtistInfo
 import fr.korbier.autowebradio.ArtistInfoSource
-import fr.korbier.autowebradio.ArtistKind
 import fr.korbier.autowebradio.Lookup
 import fr.korbier.autowebradio.R
 
@@ -74,33 +73,16 @@ private fun Retry(text: String, onRetry: () -> Unit) {
 
 @Composable
 private fun InfoBody(info: ArtistInfo) {
-    val kind = when (info.kind) {
-        ArtistKind.PERSON -> stringResource(R.string.artist_kind_person)
-        ArtistKind.GROUP -> stringResource(R.string.artist_kind_group)
-        else -> null
-    }
-    val years = listOfNotNull(info.begin?.take(YEAR_CHARS), info.end?.take(YEAR_CHARS)).joinToString(" – ")
-    listOfNotNull(
-        kind?.let { stringResource(R.string.artist_field_kind) to it },
-        info.area?.let { stringResource(R.string.artist_field_area) to it },
-        years.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.artist_field_years) to it }
-    ).forEach { (label, value) ->
-        SectionLabel(label, Modifier.padding(top = 16.dp))
-        Text(value, style = AfficheText.body(16), modifier = Modifier.padding(top = 4.dp))
-    }
-    info.bio?.let { bio ->
-        val uriHandler = LocalUriHandler.current
-        SectionLabel(stringResource(R.string.artist_field_bio), Modifier.padding(top = 16.dp))
-        Text(bio.text, style = AfficheText.body(15), modifier = Modifier.padding(top = 4.dp))
-        Text(
-            stringResource(R.string.artist_bio_credit, bio.lang.uppercase()),
-            style = AfficheText.mono(11),
-            modifier = Modifier.padding(top = 8.dp)
-        )
-        AfficheTextButton(stringResource(R.string.artist_bio_read_more), { uriHandler.openUri(bio.pageUrl) }, Modifier.padding(top = 8.dp))
-    }
+    val uriHandler = LocalUriHandler.current
+    val bio = info.bio
+    info.description?.let { Text(it, style = AfficheText.mono(14), modifier = Modifier.padding(top = 16.dp)) }
+    Text(bio.text, style = AfficheText.body(15), modifier = Modifier.padding(top = 12.dp))
+    Text(
+        stringResource(R.string.artist_bio_credit, bio.lang.uppercase()),
+        style = AfficheText.mono(11),
+        modifier = Modifier.padding(top = 8.dp)
+    )
+    AfficheTextButton(stringResource(R.string.artist_bio_read_more), { uriHandler.openUri(bio.pageUrl) }, Modifier.padding(top = 8.dp))
     Rule(3.dp, Modifier.padding(top = 26.dp))
     Text(stringResource(R.string.artist_info_sources), style = AfficheText.mono(11), modifier = Modifier.padding(top = 10.dp))
 }
-
-private const val YEAR_CHARS = 4

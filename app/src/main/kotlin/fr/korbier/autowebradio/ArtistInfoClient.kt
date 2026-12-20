@@ -6,16 +6,12 @@ import java.util.Locale
 import org.json.JSONException
 
 /**
- * Fiche d'un artiste à partir de MusicBrainz (CC0, 1 requête par seconde au plus, User-Agent identifiant fourni par
- * le [TextFetcher]) puis, quand il existe, de l'article Wikipédia lié par Wikidata. Appels bloquants, déclenchés
- * uniquement à la demande de l'utilisateur ; chaque fiche trouvée est gardée en mémoire pour ne pas la redemander.
+ * Fiche d'un artiste à partir de l'API REST de Wikipédia (résumé d'article, texte CC BY-SA, User-Agent identifiant
+ * fourni par le [TextFetcher]). On essaie le nom de l'artiste puis des titres désambiguïsés (« … (groupe de musique) »),
+ * dans la langue de l'appareil puis en anglais, et on ne retient qu'un article qui parle de musique. Appels
+ * bloquants, déclenchés uniquement à la demande de l'utilisateur ; chaque réponse est gardée en mémoire.
  */
-class ArtistInfoClient(
-    private val fetcher: TextFetcher,
-    private val language: String = Locale.getDefault().language,
-    /** Attente entre deux requêtes à MusicBrainz (limite : environ une par seconde). */
-    private val pause: () -> Unit = { Thread.sleep(MUSICBRAINZ_PAUSE_MS) }
-) {
+class ArtistInfoClient(private val fetcher: TextFetcher, private val language: String = Locale.getDefault().language) {
     private val cache = object : LinkedHashMap<String, ArtistInfo?>(CACHE_SIZE, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ArtistInfo?>?) = size > CACHE_SIZE
     }
@@ -43,41 +39,31 @@ class ArtistInfoClient(
         Lookup.Offline
     }
 
-    private fun find(artist: String): ArtistInfo? {
-        val search = fetcher.fetch("$MUSICBRAINZ/artist/?query=artist:${encode("\"" + artist.replace("\"", "") + "\"")}&fmt=json&limit=5")
-        val hit = ArtistInfoJson.parseSearch(search).firstOrNull { it.score >= MIN_SCORE && it.name.equals(artist, ignoreCase = true) }
-            ?: return null
-        pause()
-        val record = ArtistInfoJson.parseArtist(fetcher.fetch("$MUSICBRAINZ/artist/${hit.id}?inc=url-rels&fmt=json"))
-        val bio = record.wikidataId?.let { bio(it) }
-        return record.info.copy(name = record.info.name.ifEmpty { hit.name }, bio = bio)
+    private fun find(name: String): ArtistInfo? = languages().firstNotNullOfOrNull { lang ->
+        titles(lang, name).firstNotNullOfOrNull { title -> summary(lang, title) }
     }
 
-    /** Extrait de l'article Wikipédia (langue de l'appareil, à défaut anglais) ; une erreur ici n'empêche pas la fiche. */
-    private fun bio(entity: String): ArtistBio? = try {
-        val langs = listOf(language, "en").distinct().filter { it.matches(Regex("[a-z]{2,3}")) }
-        val sitelinks = fetcher.fetch(
-            "$WIKIDATA?action=wbgetentities&ids=$entity&props=sitelinks&format=json&sitefilter=" + langs.joinToString("|") { "${it}wiki" }
-        )
-        ArtistInfoJson.parseSitelinks(sitelinks, entity, langs.map { "${it}wiki" })
-            .firstNotNullOfOrNull { (wiki, title) ->
-                val lang = wiki.removeSuffix("wiki")
-                val summary = fetcher.fetch("https://$lang.wikipedia.org/api/rest_v1/page/summary/${encode(title.replace(' ', '_'))}")
-                ArtistInfoJson.parseSummary(summary, lang)
-            }
-    } catch (ignored: IOException) {
-        null
-    } catch (ignored: JSONException) {
-        null
+    private fun languages(): List<String> = listOf(language, "en").distinct().filter { it.matches(LANGUAGE) }
+
+    private fun titles(lang: String, name: String): List<String> = listOf(name) + SUFFIXES[lang].orEmpty().map { "$name ($it)" }
+
+    /** Résumé de l'article [title] ; null s'il n'existe pas (404) ou ne décrit pas un artiste. */
+    private fun summary(lang: String, title: String): ArtistInfo? = try {
+        val text = fetcher.fetch("https://$lang.wikipedia.org/api/rest_v1/page/summary/${encode(title.replace(' ', '_'))}")
+        ArtistInfoJson.parseSummary(text, lang)
+    } catch (ignored: HttpStatusException) {
+        if (ignored.code == NOT_FOUND) null else throw ignored
     }
 
     private fun encode(text: String): String = URLEncoder.encode(text, Charsets.UTF_8.name()).replace("+", "%20")
 
     private companion object {
-        const val MUSICBRAINZ = "https://musicbrainz.org/ws/2"
-        const val WIKIDATA = "https://www.wikidata.org/w/api.php"
-        const val MUSICBRAINZ_PAUSE_MS = 1_100L
-        const val MIN_SCORE = 90
+        val LANGUAGE = Regex("[a-z]{2,3}")
+        val SUFFIXES = mapOf(
+            "fr" to listOf("groupe de musique", "musicien", "chanteur"),
+            "en" to listOf("band", "musician", "singer")
+        )
+        const val NOT_FOUND = 404
         const val CACHE_SIZE = 20
     }
 }
