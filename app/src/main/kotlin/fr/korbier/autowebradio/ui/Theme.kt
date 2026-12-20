@@ -18,9 +18,12 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -30,7 +33,7 @@ import fr.korbier.autowebradio.R
 import fr.korbier.autowebradio.ThemeMode
 import fr.korbier.autowebradio.ThemePalette
 
-/** Couleurs de l'identité « Affiche » (voir [AffichePalettes]) ; un seul accent, des angles droits, des filets épais. */
+/** Couleurs de l'identité « Affiche » (voir [AffichePalettes]) ; un seul accent, des angles droits, des filets fins. */
 @Immutable
 data class AfficheColors(
     val background: Color,
@@ -58,6 +61,13 @@ private fun ThemePalette.toColors() = AfficheColors(
 
 private val LocalAfficheColors = staticCompositionLocalOf { AffichePalettes.dark.toColors() }
 
+/** Épaisseurs des filets : légères, pour une affiche plus fine sur écran de téléphone. */
+object AfficheStroke {
+    val fine = 1.dp
+    val rule = 1.5.dp
+    val strong = 2.dp
+}
+
 /** Accès aux couleurs du thème courant. */
 object Affiche {
     val colors: AfficheColors
@@ -68,8 +78,16 @@ object Affiche {
 
 /** Titres : Bricolage Grotesque, très serrée. */
 private val DisplayFont = FontFamily(
-    Font(R.font.bricolage_grotesque_medium, FontWeight.Medium),
-    Font(R.font.bricolage_grotesque_extrabold, FontWeight.ExtraBold)
+    displayFont(FontWeight.Medium),
+    displayFont(FontWeight.Bold)
+)
+
+/** Une graisse de la police variable Bricolage Grotesque (Android 8+, soit le minSdk). */
+@OptIn(ExperimentalTextApi::class)
+private fun displayFont(weight: FontWeight) = Font(
+    R.font.bricolage_grotesque_variable,
+    weight,
+    variationSettings = FontVariation.Settings(weight, FontStyle.Normal)
 )
 
 /** Données (titres ICY, libellés, compteurs) : JetBrains Mono. */
@@ -83,7 +101,7 @@ object AfficheText {
     /** Titre en capitales de poster : gras, interlignage et approche très serrés. */
     fun display(sizeSp: Int, lineHeightRatio: Float = 0.92f, tracking: Float = -0.045f): TextStyle = TextStyle(
         fontFamily = DisplayFont,
-        fontWeight = FontWeight.ExtraBold,
+        fontWeight = FontWeight.Bold,
         fontSize = sizeSp.sp,
         lineHeight = (sizeSp * lineHeightRatio).sp,
         letterSpacing = tracking.em

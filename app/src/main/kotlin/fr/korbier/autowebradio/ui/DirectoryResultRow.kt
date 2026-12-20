@@ -69,7 +69,7 @@ internal fun DirectoryResultRow(station: DirectoryStation, phase: PreviewPhase?,
                 style = AfficheButtonStyle(filled = true, size = ButtonSize)
             )
         }
-        Rule(3.dp)
+        Rule(AfficheStroke.rule)
     }
 }
 

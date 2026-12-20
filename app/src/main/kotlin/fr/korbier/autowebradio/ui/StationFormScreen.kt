@@ -224,7 +224,7 @@ internal fun UnderlinedField(
             decorationBox = { inner ->
                 Column {
                     Box(Modifier.heightIn(min = 46.dp), contentAlignment = Alignment.CenterStart) { inner() }
-                    Rule(4.dp)
+                    Rule(AfficheStroke.strong)
                 }
             }
         )

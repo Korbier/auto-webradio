@@ -74,7 +74,7 @@ fun TagFilterBar(state: TagFilterState, actions: TagFilterActions) {
         Spacer(Modifier.weight(1f))
         AfficheIconButton(AfficheIcons.Export, stringResource(R.string.export_list), actions.onExport)
     }
-    Rule(2.dp)
+    Rule(AfficheStroke.fine)
     if (picking) TagPickerDialog(state, actions.onChange) { picking = false }
 }
 
@@ -127,7 +127,9 @@ private fun TagRow(item: TagCount, checked: Boolean, onToggle: () -> Unit) {
     ) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.size(24.dp).background(if (checked) colors.accent else colors.background).border(2.dp, colors.rule)
+            modifier = Modifier.size(24.dp)
+                .background(if (checked) colors.accent else colors.background)
+                .border(AfficheStroke.fine, colors.rule)
         ) {
             if (checked) Icon(AfficheIcons.Check, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(16.dp))
         }

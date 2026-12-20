@@ -49,7 +49,7 @@ internal fun StreamRows(streams: List<StreamVariant>, statuses: List<StreamStatu
         streams.forEachIndexed { index, stream ->
             StreamBlock(index, stream, statuses.getOrElse(index) { StreamStatus.PENDING }, streams.size, editable, actions)
         }
-        Rule(4.dp)
+        Rule(AfficheStroke.strong)
     }
 }
 
@@ -58,7 +58,7 @@ internal fun StreamRows(streams: List<StreamVariant>, statuses: List<StreamStatu
 private fun StreamBlock(index: Int, stream: StreamVariant, status: StreamStatus, count: Int, editable: Boolean, actions: StreamActions) {
     val colors = Affiche.colors
     Column {
-        Rule(4.dp)
+        Rule(AfficheStroke.strong)
         Row(Modifier.height(IntrinsicSize.Min).background(if (index % 2 == 0) colors.surfaceAlt else colors.surface)) {
             Box(Modifier.width(12.dp).fillMaxHeight().background(if (index == 0) colors.accent else colors.foreground))
             Column(Modifier.weight(1f).padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 12.dp), Arrangement.spacedBy(12.dp)) {

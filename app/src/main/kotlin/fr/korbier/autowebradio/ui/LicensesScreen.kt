@@ -34,7 +34,7 @@ fun LicensesScreen(onBack: () -> Unit) {
         LicenseBlock(R.string.licenses_libraries_title, R.string.licenses_libraries_list, R.raw.license_apache2)
         LicenseBlock(R.string.licenses_bricolage_title, null, R.raw.license_ofl_bricolage)
         LicenseBlock(R.string.licenses_jetbrains_title, null, R.raw.license_ofl_jetbrains)
-        Rule(3.dp, Modifier.padding(top = 26.dp))
+        Rule(AfficheStroke.rule, Modifier.padding(top = 26.dp))
         SectionLabel(stringResource(R.string.licenses_radio_browser_title), Modifier.padding(top = 16.dp))
         Text(stringResource(R.string.licenses_radio_browser), style = AfficheText.body(14), modifier = Modifier.padding(top = 8.dp))
     }
@@ -44,7 +44,7 @@ fun LicensesScreen(onBack: () -> Unit) {
 private fun LicenseBlock(titleRes: Int, listRes: Int?, @RawRes textRes: Int) {
     val context = LocalContext.current
     val text = remember(textRes) { context.resources.openRawResource(textRes).bufferedReader().use { it.readText() } }
-    Rule(3.dp, Modifier.padding(top = 26.dp))
+    Rule(AfficheStroke.rule, Modifier.padding(top = 26.dp))
     SectionLabel(stringResource(titleRes), Modifier.padding(top = 16.dp))
     if (listRes != null) {
         Text(stringResource(listRes), style = AfficheText.body(14), modifier = Modifier.padding(top = 8.dp))
