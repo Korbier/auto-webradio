@@ -4,6 +4,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Corrigé
+- Le titre et l'interprète du morceau ne s'affichaient pas dans l'APK de la Release (R8 renommait les méthodes de `Player.Listener` que le mandataire de `ZappingPlayer` identifie par leur nom) : règle de conservation ajoutée dans `proguard-rules.pro`.
+
 ## [1.4.1] - 2026-12-19
 
 ### Corrigé
