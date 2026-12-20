@@ -148,7 +148,7 @@ fun TagsLine(tags: List<String>, modifier: Modifier = Modifier) {
             Text(
                 text = tag.uppercase(),
                 style = AfficheText.label,
-                modifier = Modifier.border(2.dp, colors.rule).padding(horizontal = 8.dp, vertical = 6.dp)
+                modifier = Modifier.border(AfficheStroke.fine, colors.rule).padding(horizontal = 8.dp, vertical = 6.dp)
             )
         }
     }
