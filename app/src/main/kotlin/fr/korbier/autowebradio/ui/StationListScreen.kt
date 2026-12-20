@@ -233,8 +233,9 @@ private fun ListHeader(state: HeaderState, actions: HeaderActions) {
                 style = AfficheButtonStyle(filled = state.editMode)
             )
             AddMenuButton(actions.add)
-            AfficheIconButton(AfficheIcons.Help, stringResource(R.string.help_open), actions.nav.onOpenHelp)
             AfficheIconButton(AfficheIcons.Settings, stringResource(R.string.settings_title), actions.nav.onOpenSettings)
+            Spacer(Modifier.width(12.dp))
+            AfficheIconButton(AfficheIcons.Help, stringResource(R.string.help_open), actions.nav.onOpenHelp)
         }
     }
     Rule(AfficheStroke.strong)
