@@ -120,6 +120,9 @@ object RadioBrowserQuery {
         return "/json/stations/search?tagList=$list&tagExact=true$country$language$rest"
     }
 
+    /** Chemin des stations de l'annuaire qui ont exactement ce flux (pour retrouver les styles d'une station saisie). */
+    fun byUrl(url: String): String = "/json/stations/byurl?url=${encode(url)}&hidebroken=true"
+
     /** Chemin qui comptabilise un clic et renvoie l'URL du flux (bonne pratique demandée par l'annuaire). */
     fun click(uuid: String): String = "/json/url/${encode(uuid)}"
 
@@ -144,7 +147,7 @@ object DirectoryVariants {
             .sortedByDescending { it.bitrate }
             .take(MAX_STREAMS - 1)
         val streams = if (others.isEmpty()) emptyList() else (listOf(chosen) + others).map { StreamVariant(label(it), it.streamUrl) }
-        return StationDraft(chosen.name, chosen.streamUrl, chosen.logoUrl, streams)
+        return StationDraft(chosen.name, chosen.streamUrl, chosen.logoUrl, streams, chosen.tags)
     }
 
     /** « 128 kbit/s MP3 », « MP3 » sans débit connu, vide sans rien. */

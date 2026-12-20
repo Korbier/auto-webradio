@@ -62,6 +62,11 @@ class RadioBrowserClient(private val servers: () -> List<String>, private val fe
         }
     }
 
+    /** Styles de l'annuaire pour le flux de [station] (une seule requête) ; liste vide si l'annuaire ne la connaît pas. */
+    fun tagsFor(station: Station): Lookup<List<String>> = lookup(RadioBrowserQuery.byUrl(station.streams.first().url)) { text ->
+        RadioBrowserJson.parseStations(text).firstOrNull { it.tags.isNotEmpty() }?.tags.orEmpty()
+    }
+
     /**
      * Radios proches de [station] : on la retrouve dans l'annuaire (par flux, à défaut par nom), on reprend ses
      * styles, puis on classe les stations qui en partagent par nombre de styles communs et popularité. Résultat vide

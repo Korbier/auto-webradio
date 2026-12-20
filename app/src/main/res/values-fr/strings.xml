@@ -81,6 +81,12 @@
     <string name="settings_list">Liste</string>
     <string name="setting_on">OUI</string>
     <string name="setting_off">NON</string>
+    <string name="tags_pick">Filtrer par tags</string>
+    <string name="tags_random">Radio au hasard</string>
+    <string name="tags_none">Tous les tags</string>
+    <string name="tags_empty">Aucun tag pour l\'instant. Les stations ajoutées depuis l\'annuaire apportent les leurs ; les autres sont recherchées peu à peu.</string>
+    <string name="tags_done">OK</string>
+    <string name="tags_clear">Effacer</string>
     <string name="directory_open">Rechercher une station</string>
     <string name="directory_title">Rechercher une station</string>
     <string name="directory_query_label">Nom de la station</string>

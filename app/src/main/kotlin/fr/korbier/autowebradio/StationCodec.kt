@@ -18,12 +18,14 @@ object StationCodec {
     /**
      * Les stations à flux unique gardent le format d'origine (5 champs, lisible par les versions précédentes) ;
      * à plusieurs flux, deux champs s'ajoutent : la liste des flux et l'indice du flux choisi.
-     * Le champ « URL » reste le premier flux. Un ancien dernier champ « 1 » (station épinglée, fonction retirée) est ignoré.
+     * Les tags s'ajoutent en dernier champ, reconnaissable à son marqueur ([TagsField]). Le champ « URL » reste le
+     * premier flux. Un ancien dernier champ « 1 » (station épinglée, fonction retirée) est ignoré.
      */
     fun encode(stations: List<Station>): String = stations.joinToString("\n") { station ->
         val base = listOf(station.id, station.name, station.streams.first().url, station.logoUrl.orEmpty(), station.position.toString())
         val withStreams = if (station.hasChoice) base + encodeStreams(station.streams) + station.selectedIndex.toString() else base
-        withStreams.joinToString(FIELD_SEPARATOR.toString()) { escape(it) }
+        val withTags = if (station.tagsChecked || station.tags.isNotEmpty()) withStreams + TagsField.encode(station) else withStreams
+        withTags.joinToString(FIELD_SEPARATOR.toString()) { escape(it) }
     }
 
     private fun encodeStreams(streams: List<StreamVariant>): String =
@@ -41,13 +43,15 @@ object StationCodec {
     fun decode(text: String): List<Station> = text.lines().filter { it.isNotBlank() }.mapNotNull(::decodeLine)
 
     private fun decodeLine(line: String): Station? {
-        val fields = line.split(FIELD_SEPARATOR)
+        val all = line.split(FIELD_SEPARATOR)
+        val tagsField = all.takeIf { it.size > BASE_FIELD_COUNT }?.last()?.takeIf { it.startsWith(TagsField.MARKER) }
+        val fields = if (tagsField == null) all else all.dropLast(1)
         val position = fields.getOrNull(POSITION_INDEX)?.toIntOrNull()
         val id = fields.getOrNull(0)?.let(::unescape).orEmpty()
         val url = fields.getOrNull(2)?.let(::unescape).orEmpty()
         val usable = fields.size in BASE_FIELD_COUNT..MAX_FIELD_COUNT && id.isNotEmpty() && url.isNotEmpty()
         return if (usable && position != null) {
-            station(fields, id, url, position)
+            TagsField.decode(station(fields, id, url, position), tagsField?.let(::unescape))
         } else {
             null
         }

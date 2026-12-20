@@ -13,7 +13,11 @@ data class Station(
     val streams: List<StreamVariant>,
     val logoUrl: String? = null,
     val position: Int = 0,
-    val selected: Int = 0
+    val selected: Int = 0,
+    /** Styles (tags) de la station, en minuscules : ceux de Radio Browser, utilisés pour filtrer la liste. */
+    val tags: List<String> = emptyList(),
+    /** Vrai quand les tags sont connus ou que l'annuaire a déjà été interrogé (un seul essai par station). */
+    val tagsChecked: Boolean = false
 ) {
     init {
         require(streams.isNotEmpty()) { "Une station a au moins un flux" }

@@ -1,0 +1,92 @@
+package fr.korbier.autowebradio
+
+import kotlin.random.Random
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class TagFilterTest {
+    private fun station(id: String, vararg tags: String) = Station(id, id, "https://$id.example/s").copy(tags = tags.toList())
+
+    private val stations = listOf(station("a", "jazz", "rock"), station("b", "jazz"), station("c"), station("d", "rock", "pop"))
+
+    @Test
+    fun `available tags are counted and sorted`() {
+        assertEquals(
+            listOf(TagCount("jazz", 2), TagCount("rock", 2), TagCount("pop", 1)),
+            TagFilter.available(stations)
+        )
+    }
+
+    @Test
+    fun `filter keeps stations with all selected tags`() {
+        assertEquals(stations, TagFilter.apply(stations, emptyList()))
+        assertEquals(listOf("a", "b"), TagFilter.apply(stations, listOf("jazz")).map { it.id })
+        assertEquals(listOf("a"), TagFilter.apply(stations, listOf("jazz", "rock")).map { it.id })
+        assertTrue(TagFilter.apply(stations, listOf("metal")).isEmpty())
+    }
+
+    @Test
+    fun `random avoids the current station when possible`() {
+        val two = stations.take(2)
+        repeat(20) { assertEquals("b", TagFilter.random(two, "a", Random(it))?.id) }
+        assertEquals("a", TagFilter.random(listOf(stations[0]), "a")?.id)
+        assertNull(TagFilter.random(emptyList(), null))
+    }
+
+    @Test
+    fun `merge order reassigns only the visible slots`() {
+        assertEquals(listOf("d", "x", "a", "y"), TagFilter.mergeOrder(listOf("a", "x", "d", "y"), listOf("d", "a")))
+    }
+
+    @Test
+    fun `enrichment looks each station up once and stops on network failure`() = runBlocking {
+        val store = object : StationStore {
+            var text: String? = null
+            override fun read() = text
+            override fun write(value: String) {
+                text = value
+            }
+        }
+        val repository = StationRepository(store)
+        repository.add("Une", "https://une.example/s")
+        repository.add("Deux", "https://deux.example/s")
+        var calls = 0
+        val found: suspend (List<String>) -> Lookup<List<String>> = {
+            calls++
+            Lookup.Found(it)
+        }
+        val done = TagEnrichment.run(repository, { found(listOf("jazz")) }, {})
+        assertEquals(3, done)
+        assertEquals(3, calls)
+        assertEquals(0, TagEnrichment.run(repository, { found(emptyList()) }, {}))
+        assertEquals(3, calls)
+        repository.add("Trois", "https://trois.example/s")
+        assertEquals(0, TagEnrichment.run(repository, { Lookup.Offline }, {}))
+        assertEquals(false, repository.find(repository.all().last().id)!!.tagsChecked)
+    }
+
+    @Test
+    fun `codec round trips tags and reads old lines`() {
+        val tagged = station("a", "jazz", "swing").copy(tagsChecked = true)
+        val checkedEmpty = station("b").copy(tagsChecked = true)
+        val streams = listOf(StreamVariant("hi", "https://m/1"), StreamVariant("lo", "https://m/2"))
+        val multi = Station("m", "M", streams, null, 2, 1, listOf("pop"), true)
+        val all = listOf(tagged, checkedEmpty, station("c").copy(position = 3), multi.copy(position = 4))
+            .mapIndexed { i, s -> s.copy(position = i) }
+        assertEquals(all, StationCodec.decode(StationCodec.encode(all)))
+        assertEquals(listOf(Station("x", "X", "https://x/s", null, 0)), StationCodec.decode("x\tX\thttps://x/s\t\t0"))
+        assertEquals(1, StationCodec.decode("x\tX\thttps://x/s\t\t0\t1").size)
+    }
+
+    @Test
+    fun `m3u keeps tags through export and import`() {
+        val text = StationM3u.export(listOf(station("a", "jazz", "rock"), station("b")))
+        val drafts = StationM3u.parse(text)
+        assertEquals(listOf("jazz", "rock"), drafts[0].tags)
+        assertTrue(drafts[1].tags.isEmpty())
+        assertTrue("group-title" !in text.lines().last { it.startsWith("#EXTINF") })
+    }
+}

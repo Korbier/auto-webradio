@@ -62,7 +62,7 @@ private class ExploreChoice(val selected: List<String>, val tagText: String, val
 fun DirectoryExploreScreen(
     directory: DirectoryActions,
     probe: suspend (String) -> ProbeResult,
-    onSave: (name: String, streams: List<StreamVariant>, logoUrl: String?) -> Unit,
+    onSave: (name: String, streams: List<StreamVariant>, logoUrl: String?, tags: List<String>) -> Unit,
     onTab: (DirectoryTab) -> Unit,
     onDismiss: () -> Unit
 ) {

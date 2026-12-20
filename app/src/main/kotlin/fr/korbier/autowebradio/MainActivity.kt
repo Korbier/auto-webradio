@@ -107,6 +107,9 @@ private fun AutoWebradioApp(repository: StationRepository, stations: List<Statio
         launchHandled = true
     }
 
+    // Tags des stations qui n'en ont pas : quelques requêtes espacées par lancement, un seul essai par station.
+    LaunchedEffect(directory) { if (TagEnrichment.run(repository, directory.queries.tagsFor) > 0) refresh() }
+
     StationListScreen(
         stations = stations,
         playback = playback.state,
@@ -125,13 +128,13 @@ private fun AutoWebradioApp(repository: StationRepository, stations: List<Statio
             ),
             edit = EditActions(
                 probeStream = { input -> StreamProbe.probe(input) },
-                onAddStation = { name, streams, logoUrl ->
-                    repository.add(name, streams, logoUrl)
+                onAddStation = { name, streams, logoUrl, tags ->
+                    repository.add(name, streams, logoUrl, tags)
                     refresh()
                 },
-                onEditStation = { station, name, streams, logoUrl ->
+                onEditStation = { station, name, streams, logoUrl, tags ->
                     if (streams != station.streams) playback.stopIfPlaying(station.id)
-                    repository.update(station.id, name, streams, logoUrl)
+                    repository.update(station.id, name, streams, logoUrl, tags)
                     refresh()
                 },
                 onDeleteStation = { station ->
@@ -167,7 +170,8 @@ private fun rememberDirectoryActions(pausePlayback: () -> Unit): DirectoryAction
                 search = { query -> withContext(Dispatchers.IO) { client.search(query) } },
                 tags = { withContext(Dispatchers.IO) { client.tags() } },
                 searchByTags = { tags, filters -> withContext(Dispatchers.IO) { client.searchByTags(tags, filters) } },
-                similar = { station -> withContext(Dispatchers.IO) { client.similar(station) } }
+                similar = { station -> withContext(Dispatchers.IO) { client.similar(station) } },
+                tagsFor = { station -> withContext(Dispatchers.IO) { client.tagsFor(station) } }
             ),
             countClick = { uuid ->
                 withContext(Dispatchers.IO) { client.resolve(uuid) }
