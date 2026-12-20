@@ -113,7 +113,7 @@ class ScreenshotsTest {
     @Test
     fun raccourci() = shoot("raccourci", dark = true) {
         StationListScreen(stations, playback, listActions())
-        ShortcutDialog(stations[1], ShortcutActions {}, {}, {})
+        ShortcutDialog(stations[1], ShortcutActions({}, {}), {}, {})
     }
 
     @Test
@@ -173,6 +173,6 @@ class ScreenshotsTest {
             preview = preview,
             onPausePlayback = {}
         )
-        return StationListActions(noop, edit, directory, ShortcutActions {}) {}
+        return StationListActions(noop, edit, directory, ShortcutActions({}, {})) {}
     }
 }

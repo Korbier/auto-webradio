@@ -17,7 +17,9 @@ data class Station(
     /** Styles (tags) de la station, en minuscules : ceux de Radio Browser, utilisés pour filtrer la liste. */
     val tags: List<String> = emptyList(),
     /** Vrai quand les tags sont connus ou que l'annuaire a déjà été interrogé (un seul essai par station). */
-    val tagsChecked: Boolean = false
+    val tagsChecked: Boolean = false,
+    /** Station mise en favori : la liste peut être limitée aux favoris. */
+    val favorite: Boolean = false
 ) {
     init {
         require(streams.isNotEmpty()) { "Une station a au moins un flux" }

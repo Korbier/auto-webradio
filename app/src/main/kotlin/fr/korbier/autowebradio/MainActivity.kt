@@ -149,7 +149,7 @@ private fun AutoWebradioApp(repository: StationRepository, stations: List<Statio
                 }
             ),
             directory = directory,
-            shortcut = rememberShortcutActions(),
+            shortcut = rememberShortcutActions(repository, refresh),
             onOpenSettings = onOpenSettings
         )
     )

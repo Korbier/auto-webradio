@@ -91,6 +91,7 @@ fun StationListScreen(stations: List<Station>, playback: PlaybackUiState, action
     var overlay by remember { mutableStateOf<ListOverlay?>(null) }
     var editMode by remember { mutableStateOf(false) }
     var savedTags by rememberSaveable { mutableStateOf("") }
+    var favoritesOnly by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val current = stations.firstOrNull { it.id == playback.stationId }
     val close = { overlay = null }
@@ -128,7 +129,9 @@ fun StationListScreen(stations: List<Station>, playback: PlaybackUiState, action
         else -> {
             ListBody(
                 content = ListContent(stations, playback, current, listState),
-                tagFilter = TagFilterSelection(savedTags.split(TAG_JOIN).filter(String::isNotEmpty)) {
+                tagFilter = TagFilterSelection(savedTags.split(TAG_JOIN).filter(String::isNotEmpty), favoritesOnly, {
+                    favoritesOnly = it
+                }) {
                     savedTags = it.joinToString(TAG_JOIN)
                 },
                 actions = actions,
@@ -147,7 +150,12 @@ fun StationListScreen(stations: List<Station>, playback: PlaybackUiState, action
 private class ListContent(val stations: List<Station>, val playback: PlaybackUiState, val current: Station?, val listState: LazyListState)
 
 /** Tags choisis pour filtrer la liste et leur mise à jour. */
-private class TagFilterSelection(val selected: List<String>, val onChange: (List<String>) -> Unit)
+private class TagFilterSelection(
+    val selected: List<String>,
+    val favoritesOnly: Boolean,
+    val onFavoritesOnly: (Boolean) -> Unit,
+    val onChange: (List<String>) -> Unit
+)
 
 private const val TAG_JOIN = "\u001F"
 
@@ -179,11 +187,15 @@ private fun ListBody(
             ListHeader(header, headerActions)
             val available = remember(content.stations) { TagFilter.available(content.stations) }
             val selected = tagFilter.selected.filter { chosen -> available.any { it.tag == chosen } }
-            val visible = remember(content.stations, selected) { TagFilter.apply(content.stations, selected) }
+            val visible =
+                remember(content.stations, selected, tagFilter.favoritesOnly) {
+                    TagFilter.apply(content.stations, selected, tagFilter.favoritesOnly)
+                }
             TagFilterBar(
-                TagFilterState(available, selected),
+                TagFilterState(available, selected, tagFilter.favoritesOnly),
                 TagFilterActions(
                     onChange = tagFilter.onChange,
+                    onFavoritesOnly = tagFilter.onFavoritesOnly,
                     onRandom = {
                         TagFilter.random(visible, content.playback.stationId)?.let(actions.playback.onPlayStation)
                     }

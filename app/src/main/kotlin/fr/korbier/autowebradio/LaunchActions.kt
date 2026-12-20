@@ -23,13 +23,16 @@ internal fun handleLaunchIntent(context: Context, intent: Intent, repository: St
 
 /** Création du raccourci d'accueil d'une station (confirmée par l'utilisateur dans le lanceur). */
 @Composable
-internal fun rememberShortcutActions(): ShortcutActions {
+internal fun rememberShortcutActions(repository: StationRepository, onChanged: () -> Unit): ShortcutActions {
     val context = LocalContext.current
     return remember {
-        ShortcutActions { station ->
+        ShortcutActions({ station ->
             if (!StationShortcut.isSupported(context) || !StationShortcut.request(context, station)) {
                 Toast.makeText(context, R.string.shortcut_unsupported, Toast.LENGTH_LONG).show()
             }
-        }
+        }, { station ->
+            repository.setFavorite(station.id, !station.favorite)
+            onChanged()
+        })
     }
 }

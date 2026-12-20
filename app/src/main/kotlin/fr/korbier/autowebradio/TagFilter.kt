@@ -13,9 +13,9 @@ object TagFilter {
         .map { TagCount(it.key, it.value) }
         .sortedWith(compareByDescending<TagCount> { it.count }.thenBy { it.tag })
 
-    /** Stations qui portent tous les [selected] ; toute la liste quand rien n'est choisi. */
-    fun apply(stations: List<Station>, selected: List<String>): List<Station> =
-        if (selected.isEmpty()) stations else stations.filter { station -> selected.all { it in station.tags } }
+    /** Stations qui portent tous les [selected] (et, avec [favoritesOnly], qui sont des favoris) ; toute la liste sans filtre. */
+    fun apply(stations: List<Station>, selected: List<String>, favoritesOnly: Boolean = false): List<Station> =
+        stations.filter { station -> (!favoritesOnly || station.favorite) && selected.all { it in station.tags } }
 
     /** Station au hasard parmi [candidates], en évitant [currentId] quand il y a le choix. */
     fun random(candidates: List<Station>, currentId: String?, random: Random = Random): Station? {
