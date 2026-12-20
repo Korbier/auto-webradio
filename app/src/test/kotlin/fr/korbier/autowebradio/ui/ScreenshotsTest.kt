@@ -13,6 +13,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
 import fr.korbier.autowebradio.AppSettings
 import fr.korbier.autowebradio.BluetoothTrigger
+import fr.korbier.autowebradio.DirectoryInfo
 import fr.korbier.autowebradio.DirectoryPreview
 import fr.korbier.autowebradio.DirectoryStation
 import fr.korbier.autowebradio.DirectoryTag
@@ -150,7 +151,7 @@ class ScreenshotsTest {
                 tags = { Lookup.Found(tags) },
                 searchByTags = { _, _ -> SearchOutcome.Found(found) },
                 similar = { Lookup.Found(SimilarResult(listOf("jazz", "eclectic", "world"), found.drop(1))) },
-                tagsFor = { Lookup.Found(emptyList()) }
+                tagsFor = { Lookup.Found(DirectoryInfo(emptyList())) }
             ),
             countClick = {},
             preview = DirectoryPreview(ApplicationProvider.getApplicationContext()),

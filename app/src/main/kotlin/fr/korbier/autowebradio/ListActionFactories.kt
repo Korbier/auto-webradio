@@ -37,7 +37,7 @@ internal fun editActions(
             val added = repository.add(name, streams, logoUrl, tags)
             refresh()
             // Sans tags à l'ajout, l'annuaire est interrogé tout de suite pour cette station (sans attendre le prochain lancement).
-            if (!added.tagsChecked) scope.launch { if (TagEnrichment.runOne(repository, added, directory.queries.tagsFor)) refresh() }
+            if (!added.infoChecked) scope.launch { if (TagEnrichment.runOne(repository, added, directory.queries.tagsFor)) refresh() }
         },
         onEditStation = { station, name, streams, logoUrl, tags ->
             if (streams != station.streams) playback.stopIfPlaying(station.id)

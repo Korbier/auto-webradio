@@ -54,9 +54,9 @@ class TagFilterTest {
         repository.add("Une", "https://une.example/s")
         repository.add("Deux", "https://deux.example/s")
         var calls = 0
-        val found: suspend (List<String>) -> Lookup<List<String>> = {
+        val found: suspend (List<String>) -> Lookup<DirectoryInfo> = {
             calls++
-            Lookup.Found(it)
+            Lookup.Found(DirectoryInfo(it))
         }
         val done = TagEnrichment.run(repository, { found(listOf("jazz")) }, {})
         assertEquals(3, done)
@@ -80,9 +80,33 @@ class TagFilterTest {
         val repository = StationRepository(store)
         val added = repository.add("Une", listOf(StreamVariant("", "https://une.example/s")))
         assertEquals(false, TagEnrichment.runOne(repository, added) { Lookup.Offline })
-        assertEquals(true, TagEnrichment.runOne(repository, added) { Lookup.Found(listOf("jazz")) })
+        val details = StationInfo("https://une.example", "français", "France", "MP3", 128, 42)
+        val info = DirectoryInfo(listOf("jazz"), "https://une.example/logo.png", details)
+        assertEquals(true, TagEnrichment.runOne(repository, added) { Lookup.Found(info) })
+        assertEquals(details, repository.find(added.id)!!.info)
+        val reread = StationCodec.decode(StationCodec.encode(repository.all())).first { it.id == added.id }
+        assertEquals(details, reread.info)
+        assertEquals(true, reread.infoChecked)
         assertEquals(listOf("jazz"), repository.find(added.id)!!.tags)
-        assertEquals(false, TagEnrichment.runOne(repository, repository.find(added.id)!!) { Lookup.Found(listOf("x")) })
+        assertEquals("https://une.example/logo.png", repository.find(added.id)!!.logoUrl)
+        assertEquals(false, TagEnrichment.runOne(repository, repository.find(added.id)!!) { Lookup.Found(DirectoryInfo(listOf("x"))) })
+    }
+
+    @Test
+    fun `directory logo never replaces a logo already set`() = runBlocking {
+        val store = object : StationStore {
+            var text: String? = null
+            override fun read() = text
+
+            override fun write(text: String) {
+                this.text = text
+            }
+        }
+        val repository = StationRepository(store)
+        val own = repository.add("Une", "https://une.example/s", "https://une.example/mien.png")
+        TagEnrichment.runOne(repository, own) { Lookup.Found(DirectoryInfo(listOf("jazz"), "https://annuaire.example/logo.png")) }
+        assertEquals("https://une.example/mien.png", repository.find(own.id)!!.logoUrl)
+        assertEquals(listOf("jazz"), repository.find(own.id)!!.tags)
     }
 
     @Test
