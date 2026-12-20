@@ -41,9 +41,7 @@ object AutoLibrary {
         else -> null
     }
 
-    private fun folder(id: String, stations: List<Station>): AutoEntry.Folder {
-        return AutoEntry.Folder(id, inFolder(id, stations).size)
-    }
+    private fun folder(id: String, stations: List<Station>) = AutoEntry.Folder(id, inFolder(id, stations).size)
 
     /** Le dossier [id], ou null pour tout autre identifiant. */
     fun entry(id: String, stations: List<Station>): AutoEntry? =
