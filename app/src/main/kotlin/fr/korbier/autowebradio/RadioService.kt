@@ -435,7 +435,12 @@ class RadioService : MediaLibraryService() {
             val item = mediaItems.singleOrNull()
             val searchQuery = item?.requestMetadata?.searchQuery
             if (searchQuery != null) return resolveVoiceSearch(stations, searchQuery)
-            val queue = item?.let { StationQueue.of(filters.load().visible(stations, it.mediaId), it.mediaId) }
+            val randomFolder = item?.let { AutoLibrary.randomFolder(it.mediaId) }
+            val queue = if (randomFolder != null) {
+                AutoLibrary.randomQueueIn(randomFolder, stations, player.currentMediaItem?.mediaId)
+            } else {
+                item?.let { StationQueue.of(filters.load().visible(stations, it.mediaId), it.mediaId) }
+            }
             // Un élément inconnu n'est jamais transmis tel quel au lecteur (#88).
             val resolved = mediaItems.mapNotNull { repository.find(it.mediaId)?.item() }
             return when {

@@ -24,9 +24,30 @@ class AutoLibraryTest {
 
     @Test
     fun `folders hold the matching stations`() {
-        fun ids(parent: String) = AutoLibrary.children(parent, stations)!!.map { (it as AutoEntry.Item).station.id }
+        fun ids(parent: String) = AutoLibrary.children(parent, stations)!!.filterIsInstance<AutoEntry.Item>().map { it.station.id }
         assertEquals(listOf("a"), ids(AutoLibrary.FAVORITES_ID))
         assertEquals(listOf("a", "b", "c"), ids(AutoLibrary.ALL_ID))
+    }
+
+    @Test
+    fun `each folder starts with a random entry`() {
+        for (id in listOf(AutoLibrary.FAVORITES_ID, AutoLibrary.ALL_ID)) {
+            assertEquals(AutoEntry.RandomStation(id), AutoLibrary.children(id, stations)!!.first())
+            assertEquals(id, AutoLibrary.randomFolder(AutoLibrary.randomId(id)))
+        }
+        assertNull(AutoLibrary.randomFolder("random:nope"))
+        assertNull(AutoLibrary.randomFolder("a"))
+        assertEquals(AutoEntry.RandomStation("all"), AutoLibrary.entry("random:all", stations))
+    }
+
+    @Test
+    fun `random in a folder picks inside that folder`() {
+        val fav = AutoLibrary.randomQueueIn(AutoLibrary.FAVORITES_ID, stations, null, Random(1))!!
+        assertEquals(listOf("a"), fav.stations.map { it.id })
+        val all = AutoLibrary.randomQueueIn(AutoLibrary.ALL_ID, stations, "a", Random(1))!!
+        assertEquals(listOf("a", "b", "c"), all.stations.map { it.id })
+        assertEquals(true, all.stations[all.startIndex].id != "a")
+        assertNull(AutoLibrary.randomQueueIn(AutoLibrary.FAVORITES_ID, listOf(station("x")), null))
     }
 
     @Test

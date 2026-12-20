@@ -11,6 +11,17 @@ import androidx.media3.session.SessionCommand
 /** Élément média d'une entrée de l'arbre d'Android Auto ; [stationItem] fournit celui d'une station (avec sa pochette). */
 fun AutoEntry.toMediaItem(context: Context, stationItem: (Station) -> MediaItem): MediaItem = when (this) {
     is AutoEntry.Item -> stationItem(station)
+    is AutoEntry.RandomStation -> MediaItem.Builder()
+        .setMediaId(AutoLibrary.randomId(folderId))
+        .setMediaMetadata(
+            MediaMetadata.Builder()
+                .setTitle(context.getString(R.string.auto_random))
+                .setIsPlayable(true)
+                .setIsBrowsable(false)
+                .setMediaType(MediaMetadata.MEDIA_TYPE_RADIO_STATION)
+                .build()
+        )
+        .build()
     is AutoEntry.Folder -> MediaItem.Builder()
         .setMediaId(id)
         .setMediaMetadata(
