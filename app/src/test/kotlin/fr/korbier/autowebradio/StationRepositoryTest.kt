@@ -66,7 +66,7 @@ class StationRepositoryTest {
         val b = repository.add("B", "https://b.example/s")
         val updated = repository.update(b.id, "B2", "https://b2.example/s", "https://b2.example/logo.png")
         assertEquals(b.id, updated?.id)
-        assertEquals(1, updated?.position)
+        assertEquals(0, updated?.position)
         assertEquals(updated, repository.find(b.id))
         assertEquals("https://b2.example/s", repository.find(b.id)?.url)
     }

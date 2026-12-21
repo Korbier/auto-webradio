@@ -59,10 +59,10 @@ class TagFilterTest {
             Lookup.Found(DirectoryInfo(it))
         }
         val done = TagEnrichment.run(repository, { found(listOf("jazz")) }, {})
-        assertEquals(3, done)
-        assertEquals(3, calls)
+        assertEquals(2, done)
+        assertEquals(2, calls)
         assertEquals(0, TagEnrichment.run(repository, { found(emptyList()) }, {}))
-        assertEquals(3, calls)
+        assertEquals(2, calls)
         repository.add("Trois", "https://trois.example/s")
         assertEquals(0, TagEnrichment.run(repository, { Lookup.Offline }, {}))
         assertEquals(false, repository.find(repository.all().last().id)!!.tagsChecked)
@@ -152,7 +152,7 @@ class TagFilterTest {
             }
         }
         val repository = StationRepository(store)
-        val id = repository.all().first().id
+        val id = repository.add("Une", "https://une.example/s").id
         assertEquals(true, repository.setFavorite(id, true)?.favorite)
         assertEquals(true, StationRepository(store).find(id)?.favorite)
         assertEquals(false, repository.setFavorite(id, false)?.favorite)
