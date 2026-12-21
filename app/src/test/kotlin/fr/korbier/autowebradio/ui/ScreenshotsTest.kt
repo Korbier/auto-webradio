@@ -46,13 +46,13 @@ class ScreenshotsTest {
     private val dir: String? = System.getenv("SCREENSHOTS_DIR")
 
     private val stations = listOf(
-        Station("1", "Algorythme Drum n Bass", "https://example.org/a", position = 0),
-        Station("2", "FIP", "https://example.org/b", position = 1),
-        Station("3", "Radio Paradise", "https://example.org/c", position = 2),
-        Station("4", "Nova", "https://example.org/d", position = 3),
-        Station("5", "Jazz Radio", "https://example.org/e", position = 4)
+        Station("1", "Webradio Drum n Bass", "https://example.org/a", position = 0),
+        Station("2", "Ma Radio Rock", "https://example.org/b", position = 1),
+        Station("3", "Radio Détente", "https://example.org/c", position = 2),
+        Station("4", "Webradio Soul", "https://example.org/d", position = 3),
+        Station("5", "Webradio Jazz", "https://example.org/e", position = 4)
     )
-    private val playback = PlaybackUiState(stationId = "2", mediaTitle = "Khruangbin - Maria También", isPlaying = true)
+    private val playback = PlaybackUiState(stationId = "2", mediaTitle = "Artiste Exemple - Titre Exemple", isPlaying = true)
     private val noop = PlaybackActions({}, {}, {}, {}, {}, { _, _ -> })
 
     private fun shoot(name: String, dark: Boolean, interact: ComposeContentTestRule.() -> Unit = {}, content: @Composable () -> Unit) {
@@ -68,6 +68,11 @@ class ScreenshotsTest {
     @Test
     fun liste() = shoot("liste", dark = true) {
         StationListScreen(stations, playback, listActions())
+    }
+
+    @Test
+    fun vide() = shoot("vide", dark = true) {
+        StationListScreen(emptyList(), PlaybackUiState(), listActions())
     }
 
     @Test
@@ -137,10 +142,10 @@ class ScreenshotsTest {
     }
 
     private val found = listOf(
-        DirectoryStation("u1", "FIP", "https://example.org/b", null, "France", "MP3", 128, listOf("jazz", "eclectic", "world"), 5200),
-        DirectoryStation("u2", "Radio Swiss Jazz", "https://example.org/j", null, "Suisse", "AAC", 128, listOf("jazz", "swing"), 3100),
-        DirectoryStation("u3", "TSF Jazz", "https://example.org/t", null, "France", "MP3", 192, listOf("jazz", "news"), 2800),
-        DirectoryStation("u4", "Jazz24", "https://example.org/k", null, "Etats-Unis", "MP3", 128, listOf("jazz"), 2500)
+        DirectoryStation("u1", "Ma Radio Rock", "https://example.org/b", null, "France", "MP3", 128, listOf("jazz", "eclectic"), 5200),
+        DirectoryStation("u2", "Jazz Suisse Live", "https://example.org/j", null, "Suisse", "AAC", 128, listOf("jazz", "swing"), 3100),
+        DirectoryStation("u3", "Jazz Café FM", "https://example.org/t", null, "France", "MP3", 192, listOf("jazz", "news"), 2800),
+        DirectoryStation("u4", "Webradio Jazz Club", "https://example.org/k", null, "Belgique", "MP3", 128, listOf("jazz"), 2500)
     )
 
     private fun directoryActions(): DirectoryActions {

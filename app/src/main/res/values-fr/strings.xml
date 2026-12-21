@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="stations_empty">Aucune station pour le moment.</string>
+    <string name="empty_title">Aucune station</string>
+    <string name="empty_body">AutoWebradio est livrée sans aucune station : trouvez-en une dans l\'annuaire Radio Browser, ou ajoutez l\'URL d\'un flux ou un fichier .m3u.</string>
+    <string name="empty_search">Rechercher une station</string>
+    <string name="empty_manual">Saisir une URL à la main</string>
     <string name="now_playing">En lecture</string>
     <string name="paused">En pause</string>
     <string name="connecting">Connexion…</string>
@@ -73,7 +77,7 @@
     <string name="licenses_bricolage_title">Police Bricolage Grotesque — SIL OFL 1.1</string>
     <string name="licenses_jetbrains_title">Police JetBrains Mono — SIL OFL 1.1</string>
     <string name="licenses_radio_browser_title">Radio Browser</string>
-    <string name="licenses_radio_browser">La recherche d\'annuaire utilise la base communautaire Radio Browser (radio-browser.info). AutoWebradio n\'est affiliée ni à Radio Browser ni à Google. Android Auto est une marque de Google LLC.</string>
+    <string name="licenses_radio_browser">La recherche d\'annuaire utilise la base communautaire Radio Browser (radio-browser.info). AutoWebradio n\'est affiliée ni à Radio Browser ni à Google. Les résultats signalés comme réservés aux adultes sont masqués, cette base communautaire n\'étant pas modérée ; les stations que vous ajoutez vous-même ne sont jamais filtrées. Android Auto est une marque de Google LLC.</string>
     <plurals name="stations_count">
         <item quantity="one">%1$d station</item>
         <item quantity="many">%1$d stations</item>
@@ -165,7 +169,7 @@
     <string name="help_1_title">Écouter et zapper</string>
     <string name="help_1_body">Touchez une radio pour la lancer. Le lecteur s\'ouvre en touchant le bandeau du bas ; les boutons précédent et suivant zappent dans la liste affichée, filtres compris.</string>
     <string name="help_2_title">Ajouter une radio</string>
-    <string name="help_2_body">Le bouton + propose de rechercher une station dans l\'annuaire Radio Browser (par nom ou par style), de la saisir à la main avec une ou plusieurs URL de flux, ou d\'importer un fichier .m3u.</string>
+    <string name="help_2_body">Le bouton + propose de rechercher une station dans l\'annuaire Radio Browser (par nom ou par style), de la saisir à la main avec une ou plusieurs URL de flux, ou d\'importer un fichier .m3u. Les résultats de l\'annuaire signalés comme réservés aux adultes sont masqués (l\'annuaire n\'est pas modéré).</string>
     <string name="help_3_title">Appui long sur une radio</string>
     <string name="help_3_body">Un appui long ouvre un menu : créer un raccourci sur l\'écran d\'accueil du téléphone, ou chercher des radios similaires.</string>
     <string name="help_4_title">Mode Modifier</string>

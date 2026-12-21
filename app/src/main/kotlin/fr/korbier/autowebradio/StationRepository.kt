@@ -19,8 +19,8 @@ class StationRepository(private val store: StationStore) {
 
     private val stored: List<Station>
         get() {
-            // Au premier lancement, la station de référence est pré-enregistrée (ST-08) ; elle reste supprimable.
-            val raw = store.read() ?: return save(listOf(DEFAULT_STATION))
+            // Au premier lancement la liste est vide : aucune station n'est fournie avec l'appli (#114).
+            val raw = store.read() ?: return emptyList()
             return StationCodec.decode(raw).sortedBy { it.position }
         }
 
@@ -117,14 +117,6 @@ class StationRepository(private val store: StationStore) {
         val normalized = stations.mapIndexed { index, station -> station.copy(position = index) }
         store.write(StationCodec.encode(normalized))
         return normalized
-    }
-
-    companion object {
-        val DEFAULT_STATION = Station(
-            id = "algorythme",
-            name = "Algorythme Drum n Bass",
-            url = "https://radio9.pro-fhi.net/live/Drum&Bass"
-        )
     }
 }
 

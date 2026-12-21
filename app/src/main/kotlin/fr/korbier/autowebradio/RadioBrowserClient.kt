@@ -42,7 +42,7 @@ class RadioBrowserClient(private val servers: () -> List<String>, private val fe
 
     fun search(name: String): SearchOutcome {
         val path = RadioBrowserQuery.search(name) ?: return SearchOutcome.Found(emptyList())
-        return when (val reply = request(path, RadioBrowserJson::parseStations)) {
+        return when (val reply = request(path, ContentFilter::stations)) {
             is Reply.Ok -> SearchOutcome.Found(reply.value)
             Reply.NoAnswer -> SearchOutcome.Offline
             Reply.BadAnswer -> SearchOutcome.Unavailable
@@ -50,12 +50,12 @@ class RadioBrowserClient(private val servers: () -> List<String>, private val fe
     }
 
     /** Les styles de l'annuaire, du plus fourni au plus rare. */
-    fun tags(): Lookup<List<DirectoryTag>> = lookup(RadioBrowserQuery.tags(), RadioBrowserJson::parseTags)
+    fun tags(): Lookup<List<DirectoryTag>> = lookup(RadioBrowserQuery.tags(), ContentFilter::tags)
 
     /** Les stations qui portent tous les [tags] (et respectent les [filters]), les plus écoutées d'abord. */
     fun searchByTags(tags: List<String>, filters: DirectoryFilters = DirectoryFilters()): SearchOutcome {
         if (tags.isEmpty()) return SearchOutcome.Found(emptyList())
-        return when (val reply = request(RadioBrowserQuery.byTags(tags, filters), RadioBrowserJson::parseStations)) {
+        return when (val reply = request(RadioBrowserQuery.byTags(tags, filters), ContentFilter::stations)) {
             is Reply.Ok -> SearchOutcome.Found(reply.value)
             Reply.NoAnswer -> SearchOutcome.Offline
             Reply.BadAnswer -> SearchOutcome.Unavailable
@@ -80,7 +80,7 @@ class RadioBrowserClient(private val servers: () -> List<String>, private val fe
     fun similar(station: Station): Lookup<SimilarResult> {
         val none = Lookup.Found(SimilarResult(emptyList(), emptyList()))
         val path = RadioBrowserQuery.search(station.name) ?: return none
-        val reply = request(path, RadioBrowserJson::parseStations)
+        val reply = request(path, ContentFilter::stations)
         val reference = (reply as? Reply.Ok)?.let { SimilarStations.reference(station, it.value) }
         return when {
             reply is Reply.NoAnswer -> Lookup.Offline
@@ -95,7 +95,7 @@ class RadioBrowserClient(private val servers: () -> List<String>, private val fe
     /** Stations qui portent chacun des premiers styles de [reference] ; null si aucune requête n'a abouti. */
     private fun candidates(reference: DirectoryStation): List<DirectoryStation>? {
         val replies = reference.tags.take(SimilarStations.MAX_TAGS).map {
-            request(RadioBrowserQuery.byTags(listOf(it), limit = RadioBrowserQuery.SIMILAR_POOL), RadioBrowserJson::parseStations)
+            request(RadioBrowserQuery.byTags(listOf(it), limit = RadioBrowserQuery.SIMILAR_POOL), ContentFilter::stations)
         }
         val ok = replies.filterIsInstance<Reply.Ok<List<DirectoryStation>>>()
         return if (ok.isEmpty()) null else ok.flatMap { it.value }

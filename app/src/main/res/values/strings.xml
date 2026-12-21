@@ -2,6 +2,10 @@
 <resources>
     <string name="app_name" translatable="false">AutoWebradio</string>
     <string name="stations_empty">No stations yet.</string>
+    <string name="empty_title">No station yet</string>
+    <string name="empty_body">AutoWebradio comes with no station: find one in the Radio Browser directory, or add your own stream URL or .m3u file.</string>
+    <string name="empty_search">Search for a station</string>
+    <string name="empty_manual">Enter a URL by hand</string>
     <string name="now_playing">Now playing</string>
     <string name="paused">Paused</string>
     <string name="connecting">Connecting…</string>
@@ -74,7 +78,7 @@
     <string name="licenses_bricolage_title">Font Bricolage Grotesque — SIL OFL 1.1</string>
     <string name="licenses_jetbrains_title">Font JetBrains Mono — SIL OFL 1.1</string>
     <string name="licenses_radio_browser_title">Radio Browser</string>
-    <string name="licenses_radio_browser">Directory search uses the community database Radio Browser (radio-browser.info). AutoWebradio is not affiliated with Radio Browser or Google. Android Auto is a trademark of Google LLC.</string>
+    <string name="licenses_radio_browser">Directory search uses the community database Radio Browser (radio-browser.info). AutoWebradio is not affiliated with Radio Browser or Google. Results flagged as adult content are hidden, because this community database is not moderated; stations you add yourself are never filtered. Android Auto is a trademark of Google LLC.</string>
     <plurals name="stations_count">
         <item quantity="one">%1$d station</item>
         <item quantity="other">%1$d stations</item>
@@ -165,7 +169,7 @@
     <string name="help_1_title">Listen and zap</string>
     <string name="help_1_body">Tap a station to play it. Tap the bottom bar to open the player; previous and next zap through the displayed list, filters included.</string>
     <string name="help_2_title">Add a station</string>
-    <string name="help_2_body">The + button lets you search the Radio Browser directory (by name or by style), enter a station by hand with one or more stream URLs, or import an .m3u file.</string>
+    <string name="help_2_body">The + button lets you search the Radio Browser directory (by name or by style), enter a station by hand with one or more stream URLs, or import an .m3u file. Directory results flagged as adult content are hidden (the directory is not moderated).</string>
     <string name="help_3_title">Long press on a station</string>
     <string name="help_3_body">A long press opens a menu: create a shortcut on the phone\'s home screen, or look for similar stations.</string>
     <string name="help_4_title">Edit mode</string>

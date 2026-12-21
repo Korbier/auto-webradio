@@ -17,18 +17,10 @@ class StationRepositoryTest {
     }
 
     @Test
-    fun `au premier lancement la station de reference est pre-enregistree`() {
-        val repository = StationRepository(MemoryStore())
-        assertEquals(listOf("Algorythme Drum n Bass"), repository.all().map { it.name })
-    }
-
-    @Test
-    fun `la station de reference est supprimable et ne revient pas`() {
+    fun `au premier lancement la liste est vide et rien n'est ecrit`() {
         val store = MemoryStore()
-        val repository = StationRepository(store)
-        assertTrue(repository.remove(StationRepository.DEFAULT_STATION.id))
-        assertTrue(repository.all().isEmpty())
         assertTrue(StationRepository(store).all().isEmpty())
+        assertNull(store.value)
     }
 
     @Test
@@ -48,8 +40,8 @@ class StationRepositoryTest {
         repository.add("B", "https://b.example/s")
         repository.remove(a.id)
         val stations = repository.all()
-        assertEquals(listOf("Algorythme Drum n Bass", "B"), stations.map { it.name })
-        assertEquals(listOf(0, 1), stations.map { it.position })
+        assertEquals(listOf("B"), stations.map { it.name })
+        assertEquals(listOf(0), stations.map { it.position })
     }
 
     @Test
@@ -74,7 +66,7 @@ class StationRepositoryTest {
         val b = repository.add("B", "https://b.example/s")
         val updated = repository.update(b.id, "B2", "https://b2.example/s", "https://b2.example/logo.png")
         assertEquals(b.id, updated?.id)
-        assertEquals(1, updated?.position)
+        assertEquals(0, updated?.position)
         assertEquals(updated, repository.find(b.id))
         assertEquals("https://b2.example/s", repository.find(b.id)?.url)
     }
@@ -90,10 +82,10 @@ class StationRepositoryTest {
         val repository = StationRepository(store)
         val a = repository.add("A", "https://a.example/s")
         val b = repository.add("B", "https://b.example/s")
-        repository.reorder(listOf(b.id, a.id, StationRepository.DEFAULT_STATION.id))
+        repository.reorder(listOf(b.id, a.id))
         val reloaded = StationRepository(store).all()
-        assertEquals(listOf("B", "A", "Algorythme Drum n Bass"), reloaded.map { it.name })
-        assertEquals(listOf(0, 1, 2), reloaded.map { it.position })
+        assertEquals(listOf("B", "A"), reloaded.map { it.name })
+        assertEquals(listOf(0, 1), reloaded.map { it.position })
     }
 
     @Test
@@ -101,21 +93,22 @@ class StationRepositoryTest {
         val repository = StationRepository(MemoryStore())
         val a = repository.add("A", "https://a.example/s")
         repository.reorder(listOf("inconnue", a.id))
-        assertEquals(listOf("A", "Algorythme Drum n Bass"), repository.all().map { it.name })
+        assertEquals(listOf("A"), repository.all().map { it.name })
     }
 
     @Test
     fun `import ajoute seulement les flux absents de la liste`() {
         val repository = StationRepository(MemoryStore())
+        repository.add("Déjà là", "https://deja.example/s")
         val added = repository.import(
             listOf(
                 StationDraft("A", "https://a.example/s", null),
                 StationDraft("Doublon de A", "https://a.example/s", null),
-                StationDraft("Déjà là", StationRepository.DEFAULT_STATION.url, null)
+                StationDraft("Déjà là bis", "https://deja.example/s", null)
             )
         )
         assertEquals(1, added)
-        assertEquals(listOf("Algorythme Drum n Bass", "A"), repository.all().map { it.name })
+        assertEquals(listOf("Déjà là", "A"), repository.all().map { it.name })
     }
 
     private val high = StreamVariant("Haute", "https://r.example/high")
