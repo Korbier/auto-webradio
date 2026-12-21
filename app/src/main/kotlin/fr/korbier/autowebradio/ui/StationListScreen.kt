@@ -205,7 +205,11 @@ private fun ListBody(
                 { show(ListOverlay.Delete(it)) },
                 { show(ListOverlay.Shortcut(it)) }
             )
-            StationList(visible, content.stations, content.playback, content.listState, editing.enabled, callbacks)
+            if (content.stations.isEmpty()) {
+                EmptyLibrary(headerActions.add)
+            } else {
+                StationList(visible, content.stations, content.playback, content.listState, editing.enabled, callbacks)
+            }
         }
     }
 }
@@ -250,6 +254,17 @@ private class ListCallbacks(
     val onDelete: (Station) -> Unit,
     val onShortcut: (Station) -> Unit
 )
+
+/** Liste vide (aucune station n'est fournie avec l'appli) : la recherche dans l'annuaire est mise en avant. */
+@Composable
+private fun EmptyLibrary(add: AddMenuActions) {
+    Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Text(text = stringResource(R.string.empty_title), style = AfficheText.display(32), color = Affiche.colors.foreground)
+        Text(text = stringResource(R.string.empty_body), style = AfficheText.body(), color = Affiche.colors.foreground)
+        AfficheTextButton(stringResource(R.string.empty_search), add.onSearch, Modifier.fillMaxWidth(), filled = true)
+        AfficheTextButton(stringResource(R.string.empty_manual), add.onManual, Modifier.fillMaxWidth())
+    }
+}
 
 @Composable
 private fun StationList(

@@ -14,7 +14,11 @@ Composants embarqués :
 
 Service tiers : Radio Browser (https://www.radio-browser.info/), base
 communautaire de stations. AutoWebradio n'est affiliée ni à Radio Browser
-ni à Google. Android Auto est une marque de Google LLC.
+ni à Google. Les résultats signalés comme réservés aux adultes y sont masqués
+(base non modérée) ; les stations ajoutées par l'utilisateur ne sont pas filtrées.
+Les flux et logos des stations appartiennent à leurs ayants droit et à leurs
+exploitants ; AutoWebradio ne fournit aucun contenu et n'enregistre aucun flux.
+Android Auto est une marque de Google LLC.
 
 Ces mêmes textes sont accessibles dans l'application : Réglages > À propos >
 Licences open source.

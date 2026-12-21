@@ -49,7 +49,7 @@ Priorités : **M** = indispensable pour la version concernée, **S** = souhaitab
 | ST-05 | Test de lecture à l'ajout : la station n'est enregistrée qu'après vérification que le flux répond, avec message clair sinon | V1 | M |
 | ST-06 | Nom pré-rempli automatiquement quand le flux le fournit (en-tête ICY), modifiable | V1 | S |
 | ST-07 | Modifier, supprimer, réorganiser les stations (glisser-déposer) | V1 | M |
-| ST-08 | Station de référence pré-enregistrée au premier lancement (Algorythme Drum n Bass), supprimable | V1 | M |
+| ST-08 | ~~Station de référence pré-enregistrée au premier lancement~~ retirée (#114) : la liste est vide au premier lancement, avec un accès à la recherche d'annuaire | V1 | M |
 | ST-09 | Import / export de la liste (fichier .m3u ou JSON) | V1 | S |
 | ST-10 | Ajout par recherche dans l'annuaire Radio Browser : nom, logo et URL récupérés automatiquement | V2 | M |
 | ST-11 | Dossiers / groupes de stations (ex. « Musique », « Infos »), visibles dans Android Auto | V3 | S |

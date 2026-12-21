@@ -38,11 +38,15 @@ Bluetooth.*
 
 ## Fonctionnalités
 
+- **Aucune station fournie** : l'appli démarre avec une liste vide (un écran d'accueil
+  propose la recherche d'annuaire) ; vous choisissez vous-même vos stations.
 - **Stations de votre choix** : ajout par URL de flux (MP3, AAC, OGG, HLS) ou de
   playlist `.m3u` / `.pls`, avec test de lecture avant l'enregistrement.
 - **Rechercher une station** dans l'annuaire
   [Radio Browser](https://www.radio-browser.info/) (bouton 🔍) : écoute d'essai,
-  puis ajout en un geste.
+  puis ajout en un geste. Radio Browser étant une base communautaire non modérée,
+  les stations et styles signalés comme réservés aux adultes (d'après leurs tags
+  ou leur nom) sont masqués des résultats ; vos propres stations ne sont jamais filtrées.
 - **Explorer par style** : sur l'écran « Rechercher une station », deux onglets
   « Nom » et « Style » permettent de basculer librement d'un mode à l'autre (chacun
   garde sa recherche). L'onglet « Style » liste les styles de Radio Browser par popularité ; choisissez-en un à trois,
