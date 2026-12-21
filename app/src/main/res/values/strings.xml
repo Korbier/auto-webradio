@@ -110,7 +110,7 @@
     <string name="directory_offline">The directory cannot be reached. Check your connection.</string>
     <string name="directory_unavailable">The directory returned an error. Try again in a moment.</string>
     <string name="directory_retry">Retry</string>
-    <string name="directory_source">Data: radio-browser.info · Adult content filtered out</string>
+    <string name="directory_source">Data: radio-browser.info</string>
     <string name="directory_bitrate">%1$d kbit/s</string>
     <string name="directory_preview_named">Preview %1$s</string>
     <string name="directory_stop_named">Stop the preview of %1$s</string>

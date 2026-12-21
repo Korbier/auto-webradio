@@ -8,7 +8,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Conformité Google Play (#114) : l'appli ne fournit plus aucune station (la station « Algorythme Drum n Bass » du premier lancement est retirée) ; la liste vide affiche un écran d'accueil qui propose en grand la recherche dans l'annuaire ou la saisie à la main ; les captures du dépôt n'utilisent plus que des stations fictives.
 
 ### Ajouté
-- Filtre des contenus pour adultes de l'annuaire Radio Browser (#114) : les stations et styles dont un tag ou le nom est réservé aux adultes sont masqués de la recherche, de l'exploration par style et des radios similaires ; la mention figure sous les résultats, dans l'aide, dans À propos > Licences, dans `docs/privacy.md` (qui précise aussi les conditions d'utilisation), le README et le NOTICE. Les stations ajoutées par l'utilisateur ne sont jamais filtrées.
+- Filtre des contenus pour adultes de l'annuaire Radio Browser (#114) : les stations et styles dont un tag ou le nom est réservé aux adultes sont masqués de la recherche, de l'exploration par style et des radios similaires ; la mention figure dans l'aide, dans À propos > Licences, dans `docs/privacy.md` (qui précise aussi les conditions d'utilisation), le README et le NOTICE. Les stations ajoutées par l'utilisateur ne sont jamais filtrées.
 
 ## [1.5.0] - 2026-12-20
 

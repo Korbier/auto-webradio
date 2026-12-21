@@ -110,7 +110,7 @@
     <string name="directory_offline">L\'annuaire est injoignable. Vérifiez votre connexion.</string>
     <string name="directory_unavailable">L\'annuaire a renvoyé une erreur. Réessayez dans un instant.</string>
     <string name="directory_retry">Réessayer</string>
-    <string name="directory_source">Données : radio-browser.info · Contenus pour adultes filtrés</string>
+    <string name="directory_source">Données : radio-browser.info</string>
     <string name="directory_bitrate">%1$d kbit/s</string>
     <string name="directory_preview_named">Écouter %1$s</string>
     <string name="directory_stop_named">Arrêter l\'écoute de %1$s</string>
