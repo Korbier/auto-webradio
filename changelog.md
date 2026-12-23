@@ -4,6 +4,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Corrigé
+- Lecture des flux HLS (`.m3u8`) : le module HLS de Media3 manquait, d'où un plantage (`ClassNotFoundException: HlsMediaSource$Factory`) à la sélection d'une radio comme Tune Tribe Radio.
+
 ### Modifié
 - Conformité Google Play (#114) : l'appli ne fournit plus aucune station (la station « Algorythme Drum n Bass » du premier lancement est retirée) ; la liste vide affiche un écran d'accueil qui propose en grand la recherche dans l'annuaire ou la saisie à la main ; les captures du dépôt n'utilisent plus que des stations fictives.
 
