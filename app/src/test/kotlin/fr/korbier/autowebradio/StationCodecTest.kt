@@ -77,4 +77,23 @@ class StationCodecTest {
         assertEquals(1, decoded.selectedIndex)
         assertEquals("https://a.example/low", decoded.url)
     }
+
+    @Test
+    fun `un tag piege ne peut pas falsifier le site de la station`() {
+        val tag = "rock\u001Ctel:0899000000\u001Cfr\u001Cfr\u001Cmp3\u001C0\u001C0"
+        val station = Station("a", "A", "https://a.example/s").copy(tags = listOf(tag), tagsChecked = true)
+        val decoded = StationCodec.decode(StationCodec.encode(listOf(station))).single()
+        assertEquals(StationInfo(), decoded.info)
+        assertEquals(1, decoded.tags.size)
+    }
+
+    @Test
+    fun `seul un site http est conserve`() {
+        val station = Station("a", "A", "https://a.example/s")
+        val sites = listOf("tel:0899000000", "https://a.example").map { site ->
+            val withSite = station.copy(info = StationInfo(site, "fr"), infoChecked = true)
+            StationCodec.decode(StationCodec.encode(listOf(withSite))).single().info.website
+        }
+        assertEquals(listOf(null, "https://a.example"), sites)
+    }
 }

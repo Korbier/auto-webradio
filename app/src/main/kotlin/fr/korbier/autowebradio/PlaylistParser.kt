@@ -24,10 +24,12 @@ object PlaylistParser {
     }
 
     private fun parsePls(lines: List<String>): PlaylistEntry? {
+        // Un numéro démesuré vient d'un serveur mal intentionné ou cassé : la ligne est ignorée, sans exception.
         val files = lines.mapNotNull { PLS_FILE.matchEntire(it) }
-            .map { it.groupValues[1].toInt() to it.groupValues[2].trim() }
+            .mapNotNull { match -> match.groupValues[1].toIntOrNull()?.let { it to match.groupValues[2].trim() } }
             .filter { it.second.isNotEmpty() }
-        val titles = lines.mapNotNull { PLS_TITLE.matchEntire(it) }.associate { it.groupValues[1].toInt() to it.groupValues[2].trim() }
+        val titles = lines.mapNotNull { PLS_TITLE.matchEntire(it) }
+            .associate { it.groupValues[1].toIntOrNull() to it.groupValues[2].trim() }
         val first = files.minByOrNull { it.first }
         return first?.let { PlaylistEntry(it.second, titles[it.first]?.ifEmpty { null }) }
     }

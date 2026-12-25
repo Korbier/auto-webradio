@@ -18,9 +18,12 @@ internal object TagsField {
         if (!checked && !station.favorite && !station.infoChecked) return emptyList()
         val info = if (station.info.isEmpty) "" else "${StationInfo.SEPARATOR}${station.info.encode()}"
         val flags = (if (checked) CHECKED else 0) + (if (station.favorite) FAVORITE else 0) + (if (station.infoChecked) INFO_CHECKED else 0)
-        val tags = station.tags.joinToString(SEPARATOR.toString()) { it.replace(SEPARATOR, ' ') }
+        val tags = station.tags.joinToString(SEPARATOR.toString()) { clean(it) }
         return listOf("$MARKER$flags$tags$info")
     }
+
+    /** Les tags viennent d'un fichier ou de l'annuaire : un séparateur glissé dedans falsifierait les champs suivants. */
+    private fun clean(tag: String): String = tag.map { if (it == SEPARATOR || it.isISOControl()) ' ' else it }.joinToString("").trim()
 
     fun decode(station: Station, field: String?): Station {
         if (field == null) return station

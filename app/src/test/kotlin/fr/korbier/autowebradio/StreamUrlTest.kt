@@ -38,4 +38,27 @@ class StreamUrlTest {
         assertEquals(false, StreamUrl.isDowngrade("http://radio.example/live", "http://autre.example/live"))
         assertEquals(false, StreamUrl.isDowngrade("https://radio.example/live", "https://autre.example/live"))
     }
+
+    @Test
+    fun `une adresse publique sans secret peut etre envoyee a l annuaire`() {
+        listOf("https://radio.example/live", "http://93.184.216.34:8000/stream", "http://172.32.0.1/live", "http://100.128.0.1/live")
+            .forEach { assertEquals(it, true, StreamUrl.isShareable(it)) }
+    }
+
+    @Test
+    fun `une adresse avec identifiants, parametres ou locale n est jamais envoyee a l annuaire`() {
+        listOf(
+            "https://user:secret@radio.example/live",
+            "https://radio.example/live?token=secret",
+            "http://192.168.1.20:8000/live",
+            "http://10.0.0.5/live",
+            "http://172.16.0.1/live",
+            "http://100.101.102.103/live",
+            "http://127.0.0.1/live",
+            "http://localhost:8000/live",
+            "http://nas.local/live",
+            "http://[fd00::1]/live",
+            "pas une url"
+        ).forEach { assertEquals(it, false, StreamUrl.isShareable(it)) }
+    }
 }
