@@ -9,8 +9,8 @@ import java.net.URL
 /**
  * Requêtes HTTP vers l'annuaire. Le User-Agent identifie l'appli et sa version, sans aucune donnée personnelle
  * (demande de Radio Browser). Pas de cookie ni d'identifiant d'appareil : seuls partent la recherche ou les filtres,
- * le nom et les styles d'une station pour les radios similaires, et l'identifiant d'une station de l'annuaire écoutée
- * ou ajoutée (comptage des clics). Voir docs/privacy.md.
+ * l'adresse publique d'un flux dont on cherche les styles, le nom et les styles d'une station pour les radios
+ * similaires, et l'identifiant d'une station de l'annuaire écoutée ou ajoutée (comptage des clics). Voir docs/privacy.md.
  */
 class UrlTextFetcher(versionName: String) : TextFetcher {
     private val userAgent = "AutoWebradio/${versionName.ifBlank { "0" }}"

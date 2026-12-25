@@ -33,6 +33,26 @@ object StreamUrl {
         return if (explicit && text.length <= MAX_URL_LENGTH) normalize(text) else null
     }
 
+    /**
+     * Vrai si l'adresse d'un flux peut être envoyée à l'annuaire public. Ne partent jamais : une adresse avec identifiants
+     * (`user:mot-de-passe@`) ou paramètres (`?token=…`), ni celle d'un serveur du réseau local.
+     */
+    fun isShareable(url: String): Boolean {
+        val uri = try {
+            URI(url)
+        } catch (ignored: URISyntaxException) {
+            null
+        }
+        val host = uri?.host?.lowercase()?.trimEnd('.')
+        return host != null && uri.rawUserInfo == null && uri.rawQuery == null && !isLocalHost(host)
+    }
+
+    private fun isLocalHost(host: String): Boolean =
+        '.' !in host || LOCAL_SUFFIXES.any(host::endsWith) || LOCAL_IPV4.containsMatchIn(host) || host.startsWith("[")
+
+    private val LOCAL_SUFFIXES = listOf(".local", ".lan", ".home", ".internal", ".localdomain", ".home.arpa")
+    private val LOCAL_IPV4 = Regex("""^(10|127|192\.168|169\.254|172\.(1[6-9]|2\d|3[01])|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\.[\d.]+$""")
+
     /** Longueur maximale d'une URL importée ou saisie (#91). */
     const val MAX_URL_LENGTH = 2_048
 

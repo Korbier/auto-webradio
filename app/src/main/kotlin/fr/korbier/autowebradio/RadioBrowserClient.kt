@@ -64,12 +64,16 @@ class RadioBrowserClient(private val servers: () -> List<String>, private val fe
 
     /**
      * Styles et logo de l'annuaire pour le flux de [station] (une seule requête, le logo est dans la même réponse) ;
-     * rien si l'annuaire ne la connaît pas.
+     * rien si l'annuaire ne la connaît pas. Une adresse privée ([StreamUrl.isShareable]) n'est jamais envoyée.
      */
-    fun tagsFor(station: Station): Lookup<DirectoryInfo> = lookup(RadioBrowserQuery.byUrl(station.streams.first().url)) { text ->
-        val found = RadioBrowserJson.parseStations(text)
-        val main = found.firstOrNull { it.tags.isNotEmpty() } ?: found.firstOrNull()
-        DirectoryInfo(main?.tags.orEmpty(), found.firstNotNullOfOrNull { it.logoUrl }, main?.info() ?: StationInfo())
+    fun tagsFor(station: Station): Lookup<DirectoryInfo> {
+        val url = station.streams.first().url
+        if (!StreamUrl.isShareable(url)) return Lookup.Found(DirectoryInfo(emptyList()))
+        return lookup(RadioBrowserQuery.byUrl(url)) { text ->
+            val found = RadioBrowserJson.parseStations(text)
+            val main = found.firstOrNull { it.tags.isNotEmpty() } ?: found.firstOrNull()
+            DirectoryInfo(main?.tags.orEmpty(), found.firstNotNullOfOrNull { it.logoUrl }, main?.info() ?: StationInfo())
+        }
     }
 
     /**
