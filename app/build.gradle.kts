@@ -78,7 +78,7 @@ dependencies {
     testImplementation("org.json:json:20261213")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
     // Captures d'écran du README (docs/screenshots), générées sur la JVM : voir ScreenshotsTest.
-    testImplementation("org.robolectric:robolectric:4.16.1")
+    testImplementation("org.robolectric:robolectric:4.18.1")
     testImplementation("io.github.takahirom.roborazzi:roborazzi:1.59.0")
     testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.82.0")
     testImplementation("androidx.compose.ui:ui-test-junit4")
