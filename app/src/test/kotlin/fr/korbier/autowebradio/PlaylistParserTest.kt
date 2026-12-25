@@ -69,4 +69,13 @@ class PlaylistParserTest {
             PlaylistParser.parse("https://a.example/live\n", "https://radio.example/radio.m3u")
         )
     }
+
+    @Test
+    fun `un numero d entree demesure est ignore sans exception`() {
+        assertNull(PlaylistParser.parse("[playlist]\nFile99999999999=https://a.example/live\n", base))
+        assertEquals(
+            PlaylistEntry("https://a.example/live", null),
+            PlaylistParser.parse("[playlist]\nTitle99999999999=x\nFile1=https://a.example/live\n", base)
+        )
+    }
 }
