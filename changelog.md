@@ -4,6 +4,11 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Sécurité
+- L'adresse d'un flux qui contient des identifiants ou des paramètres (jeton d'accès), ou qui désigne un serveur du réseau local, n'est plus envoyée à Radio Browser pour chercher tags et logo ; `docs/privacy.md` décrit désormais cette recherche automatique.
+- Une playlist `.pls` au numéro d'entrée démesuré ne fait plus planter l'appli au test du flux.
+- Un tag piégé (fichier `.m3u` ou annuaire) ne peut plus remplacer le site web affiché sur le lecteur ; seule une adresse http(s) s'ouvre.
+
 ### Corrigé
 - Lecture des flux HLS (`.m3u8`) : le module HLS de Media3 manquait, d'où un plantage (`ClassNotFoundException: HlsMediaSource$Factory`) à la sélection d'une radio comme Tune Tribe Radio.
 
