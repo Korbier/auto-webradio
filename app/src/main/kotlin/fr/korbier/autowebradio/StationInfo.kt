@@ -37,7 +37,8 @@ data class StationInfo(
             return if (p.size < SIZE) {
                 StationInfo()
             } else {
-                StationInfo(p[0].ifEmpty { null }, p[1], p[2], p[3], p[4].toIntOrNull() ?: 0, p[5].toIntOrNull() ?: 0)
+                // Le site s'ouvre au toucher : seule une adresse http(s) est gardée.
+                StationInfo(StreamUrl.logo(p[0]), p[1], p[2], p[3], p[4].toIntOrNull() ?: 0, p[5].toIntOrNull() ?: 0)
             }
         }
     }
