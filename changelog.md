@@ -4,6 +4,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+## [1.5.1] - 2027-01-01
+
 ### Sécurité
 - L'adresse d'un flux qui contient des identifiants ou des paramètres (jeton d'accès), ou qui désigne un serveur du réseau local, n'est plus envoyée à Radio Browser pour chercher tags et logo ; `docs/privacy.md` décrit désormais cette recherche automatique.
 - Une playlist `.pls` au numéro d'entrée démesuré ne fait plus planter l'appli au test du flux.
@@ -17,6 +19,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ### Ajouté
 - Filtre des contenus pour adultes de l'annuaire Radio Browser (#114) : les stations et styles dont un tag ou le nom est réservé aux adultes sont masqués de la recherche, de l'exploration par style et des radios similaires ; la mention figure dans l'aide, dans À propos > Licences, dans `docs/privacy.md` (qui précise aussi les conditions d'utilisation), le README et le NOTICE. Les stations ajoutées par l'utilisateur ne sont jamais filtrées.
+- Version 1.5.1 (`versionName`, `versionCode` 10501).
 
 ## [1.5.0] - 2026-12-20
 
@@ -160,7 +163,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ### Supprimé
 - Réglage « Lire au branchement Bluetooth du véhicule », qui n'avait aucun effet : son interrupteur, ses textes et le champ `bluetoothPlay` sont retirés ; une ancienne valeur enregistrée est simplement ignorée (#46).
 
-[Non publié]: https://github.com/Korbier/auto-webradio/compare/1.5.0...HEAD
+[Non publié]: https://github.com/Korbier/auto-webradio/compare/1.5.1...HEAD
+[1.5.1]: https://github.com/Korbier/auto-webradio/compare/1.5.0...1.5.1
 [1.5.0]: https://github.com/Korbier/auto-webradio/compare/1.4.2...1.5.0
 [1.4.2]: https://github.com/Korbier/auto-webradio/compare/1.4.1...1.4.2
 [1.4.1]: https://github.com/Korbier/auto-webradio/compare/1.4.0...1.4.1
